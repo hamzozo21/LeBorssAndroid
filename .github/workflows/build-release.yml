@@ -4,6 +4,9 @@ on:
   push:
     branches: [ main ]
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -51,7 +54,7 @@ jobs:
         run: |
           TAG=${{ steps.ver.outputs.name }}
           APK_URL="https://github.com/hamzozo21/LeBorssAndroid/releases/download/${TAG}/app-release.apk"
-          cat > /tmp/version.json <<EOF
+          cat > hosting/version.json << EOF
           {
             "versionCode": ${{ steps.ver.outputs.vcode }},
             "versionName": "${{ steps.ver.outputs.vname }}",
@@ -60,5 +63,4 @@ jobs:
           }
           EOF
           npm install -g firebase-tools
-          cp /tmp/version.json version.json
           firebase deploy --only hosting --project olympique-du-montcel --token "$FIREBASE_TOKEN"

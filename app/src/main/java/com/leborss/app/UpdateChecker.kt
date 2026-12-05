@@ -19,7 +19,7 @@ import kotlin.coroutines.resume
 
 object UpdateChecker {
 
-    private const val VERSION_URL = "https://leborss-app.web.app/version.json"
+    private const val VERSION_URL = "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/main/hosting/version.json"
 
     data class VersionInfo(
         val versionCode: Int,

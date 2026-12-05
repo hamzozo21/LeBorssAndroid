@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeBorss — Télécharger l'APK</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#070A0D;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;}
+.card{background:#0D1318;border:1px solid rgba(46,230,166,.15);border-radius:20px;padding:40px 32px;max-width:420px;width:100%;text-align:center;}
+.icon{width:72px;height:72px;background:#2EE6A6;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;color:#000;margin:0 auto 20px;}
+h1{font-size:24px;font-weight:800;margin-bottom:6px;}
+.version{font-size:12px;color:#2EE6A6;margin-bottom:4px;}
+.size{font-size:11px;color:#3a4a5a;margin-bottom:28px;}
+.btn-download{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px;background:#2EE6A6;color:#000;font-size:16px;font-weight:800;border:none;border-radius:12px;cursor:pointer;text-decoration:none;transition:background .15s;}
+.btn-download:hover{background:#4dffc0;}
+.steps{margin-top:28px;text-align:left;border-top:1px solid rgba(255,255,255,.05);padding-top:24px;}
+.steps h2{font-size:11px;color:#555;text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;}
+.step{display:flex;gap:12px;margin-bottom:12px;align-items:flex-start;}
+.step-num{width:22px;height:22px;background:rgba(46,230,166,.12);color:#2EE6A6;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.step-text{font-size:13px;color:#778a9a;line-height:1.5;}
+.step-text b{color:#ccc;}
+.note{margin-top:20px;font-size:11px;color:#2a3a4a;line-height:1.6;padding:12px;background:rgba(255,255,255,.02);border-radius:8px;}
+</style>
+<script>
+var APK_URL = 'https://drive.google.com/uc?export=download&id=1H-cvUBDdz2N5A_gH3ZLD0rYXzfQleHS1';
+function showQr(){
+  var box = document.getElementById('qr-box');
+  var img = document.getElementById('qr-img');
+  var txt = document.getElementById('apk-url-text');
+  box.style.display = 'block';
+  img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(APK_URL);
+  txt.textContent = APK_URL;
+  document.getElementById('dl-btn').href = APK_URL;
+  document.getElementById('dl-btn').removeAttribute('onclick');
+  document.getElementById('dl-btn').textContent = '⬇ Télécharger l\'APK';
+}
+</script>
+</head>
+<body>
+<div class="card">
+  <div class="icon">B</div>
+  <h1>LeBorss IPTV</h1>
+  <div class="version">Version 5.0 — Natif Kotlin</div>
+  <div class="size">8.5 Mo · APK Android — Interface 100% native</div>
+  <a class="btn-download" id="dl-btn" href="#" onclick="showQr();return false;">
+    ⬇ Télécharger l'APK
+  </a>
+  <div id="qr-box" style="display:none;margin-top:20px;padding:16px;background:rgba(255,255,255,.04);border-radius:12px;">
+    <div style="font-size:12px;color:#778a9a;margin-bottom:10px">Scannez avec votre téléphone ou TV Box :</div>
+    <img id="qr-img" src="" alt="QR Code" style="width:160px;height:160px;border-radius:8px;background:#fff;padding:8px;">
+    <div style="margin-top:10px;font-size:11px;color:#2a3a4a;word-break:break-all" id="apk-url-text"></div>
+  </div>
+  <div class="steps">
+    <h2>Comment installer</h2>
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-text">Téléchargez l'APK sur votre appareil Android / TV Box</div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-text">Allez dans <b>Paramètres → Sécurité</b> et activez <b>Sources inconnues</b></div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-text">Ouvrez le fichier APK depuis votre gestionnaire de fichiers et installez</div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-text">Lancez LeBorss — votre code d'activation s'affiche à l'écran</div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-text">Communiquez ce code à votre administrateur pour activer l'application</div>
+    </div>
+  </div>
+  <div class="note">
+    ⚙️ Activation gérée via le panneau administrateur<br>
+    <a href="/admin.html" style="color:#2EE6A6;text-decoration:none">→ Accéder à l'admin</a>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carte poster horizontale pour Films/Séries (style Netflix) -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="120dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_marginRight="12dp"
+    android:focusable="true"
+    android:focusableInTouchMode="true">
+
+    <!-- Shell externe (double-bezel) -->
+    <FrameLayout
+        android:id="@+id/card_shell"
+        android:layout_width="120dp"
+        android:layout_height="168dp"
+        android:background="@drawable/card_shell_bg">
+
+        <!-- Image poster -->
+        <ImageView
+            android:id="@+id/poster_img"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:scaleType="centerCrop"
+            android:contentDescription="Poster"/>
+
+        <!-- Overlay sombre en bas -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="60dp"
+            android:layout_gravity="bottom"
+            android:background="@drawable/poster_bottom_gradient"/>
+
+        <!-- Badge type -->
+        <TextView
+            android:id="@+id/poster_badge"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|end"
+            android:layout_margin="6dp"
+            android:text="HD"
+            android:textColor="@color/accent"
+            android:textSize="9sp"
+            android:textStyle="bold"
+            android:background="@drawable/badge_bg"
+            android:paddingLeft="5dp" android:paddingRight="5dp"
+            android:paddingTop="2dp" android:paddingBottom="2dp"/>
+    </FrameLayout>
+
+    <!-- Titre -->
+    <TextView
+        android:id="@+id/poster_title"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Titre"
+        android:textColor="@color/text_primary"
+        android:textSize="12sp"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:layout_marginTop="6dp"/>
+
+</LinearLayout>

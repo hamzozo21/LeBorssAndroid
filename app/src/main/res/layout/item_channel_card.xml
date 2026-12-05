@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Carte chaîne live — grille carrée premium -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="110dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:layout_marginRight="12dp"
+    android:focusable="true"
+    android:focusableInTouchMode="true">
+
+    <!-- Conteneur logo avec bordure accent -->
+    <FrameLayout
+        android:id="@+id/card_shell"
+        android:layout_width="110dp"
+        android:layout_height="70dp"
+        android:background="@drawable/channel_card_bg">
+
+        <ImageView
+            android:id="@+id/channel_logo"
+            android:layout_width="64dp"
+            android:layout_height="40dp"
+            android:layout_gravity="center"
+            android:scaleType="fitCenter"
+            android:contentDescription="Logo"/>
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/channel_name"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Chaîne"
+        android:textColor="@color/text_secondary"
+        android:textSize="11sp"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:layout_marginTop="5dp"/>
+
+</LinearLayout>

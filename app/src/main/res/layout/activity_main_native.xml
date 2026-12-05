@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="horizontal"
+    android:background="#05080A">
+
+    <!-- ══ SIDEBAR — exactement comme le web ══ -->
+    <LinearLayout
+        android:id="@+id/sidebar_nav"
+        android:layout_width="72dp"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:background="#030608"
+        android:paddingTop="10dp"
+        android:paddingBottom="10dp">
+
+        <!-- Logo LeBorss -->
+        <FrameLayout
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/logo_bg">
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:gravity="center"
+                android:text="B"
+                android:textColor="#020C02"
+                android:textSize="18sp"
+                android:textStyle="bold"/>
+        </FrameLayout>
+
+        <!-- Séparateur -->
+        <View android:layout_width="36dp" android:layout_height="1dp"
+            android:background="#33004020" android:layout_marginBottom="4dp"/>
+
+        <!-- HOME -->
+        <LinearLayout android:id="@+id/nav_btn_home"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:orientation="vertical" android:gravity="center"
+            android:focusable="true" android:focusableInTouchMode="true"
+            android:background="@drawable/sidebar_item_bg">
+            <TextView android:layout_width="22dp" android:layout_height="22dp"
+                android:gravity="center" android:text="⌂" android:textSize="16sp"
+                android:textColor="#FFFFFF" android:id="@+id/nav_ico_home"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="HOME" android:textSize="8sp" android:textStyle="bold"
+                android:letterSpacing="0.1" android:textColor="#40FFFFFF"
+                android:id="@+id/nav_lbl_home"/>
+        </LinearLayout>
+
+        <!-- LIVE -->
+        <LinearLayout android:id="@+id/nav_btn_live"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:orientation="vertical" android:gravity="center"
+            android:focusable="true" android:focusableInTouchMode="true"
+            android:background="@drawable/sidebar_item_bg">
+            <TextView android:layout_width="22dp" android:layout_height="22dp"
+                android:gravity="center" android:text="▶" android:textSize="14sp"
+                android:textColor="#FFFFFF" android:id="@+id/nav_ico_live"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="LIVE" android:textSize="8sp" android:textStyle="bold"
+                android:letterSpacing="0.1" android:textColor="#40FFFFFF"
+                android:id="@+id/nav_lbl_live"/>
+        </LinearLayout>
+
+        <!-- FILMS -->
+        <LinearLayout android:id="@+id/nav_btn_movies"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:orientation="vertical" android:gravity="center"
+            android:focusable="true" android:focusableInTouchMode="true"
+            android:background="@drawable/sidebar_item_bg">
+            <TextView android:layout_width="22dp" android:layout_height="22dp"
+                android:gravity="center" android:text="◉" android:textSize="14sp"
+                android:textColor="#FFFFFF" android:id="@+id/nav_ico_movies"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="FILMS" android:textSize="8sp" android:textStyle="bold"
+                android:letterSpacing="0.1" android:textColor="#40FFFFFF"
+                android:id="@+id/nav_lbl_movies"/>
+        </LinearLayout>
+
+        <!-- SÉRIES -->
+        <LinearLayout android:id="@+id/nav_btn_series"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:orientation="vertical" android:gravity="center"
+            android:focusable="true" android:focusableInTouchMode="true"
+            android:background="@drawable/sidebar_item_bg">
+            <TextView android:layout_width="22dp" android:layout_height="22dp"
+                android:gravity="center" android:text="▣" android:textSize="14sp"
+                android:textColor="#FFFFFF" android:id="@+id/nav_ico_series"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="SÉRIES" android:textSize="8sp" android:textStyle="bold"
+                android:letterSpacing="0.1" android:textColor="#40FFFFFF"
+                android:id="@+id/nav_lbl_series"/>
+        </LinearLayout>
+
+        <View android:layout_width="0dp" android:layout_height="0dp" android:layout_weight="1"/>
+
+        <!-- PARAMÈTRES en bas -->
+        <LinearLayout android:id="@+id/nav_btn_settings"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:orientation="vertical" android:gravity="center"
+            android:focusable="true" android:focusableInTouchMode="true"
+            android:background="@drawable/sidebar_item_bg">
+            <TextView android:layout_width="22dp" android:layout_height="22dp"
+                android:gravity="center" android:text="✦" android:textSize="14sp"
+                android:textColor="#FFFFFF" android:id="@+id/nav_ico_settings"/>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:text="PARAM" android:textSize="8sp" android:textStyle="bold"
+                android:letterSpacing="0.1" android:textColor="#40FFFFFF"
+                android:id="@+id/nav_lbl_settings"/>
+        </LinearLayout>
+
+    </LinearLayout>
+
+    <!-- Bordure droite verte fine -->
+    <View android:layout_width="1dp" android:layout_height="match_parent"
+        android:background="#1A00E676"/>
+
+    <!-- ══ CONTENU ══ -->
+    <FrameLayout
+        android:id="@+id/fragment_container"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="#05080A"/>
+
+</LinearLayout>

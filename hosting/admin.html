@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeBorss — Admin</title>
+<link rel="manifest" href="/manifest.json">
+<meta name="theme-color" content="#2EE6A6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LeBorss Admin">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#070A0D;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;min-height:100vh;}
+.container{max-width:860px;margin:0 auto;padding:24px 16px 48px;}
+
+/* Header */
+.header{display:flex;align-items:center;gap:14px;margin-bottom:28px;}
+.logo-icon{width:46px;height:46px;background:#2EE6A6;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;color:#000;flex-shrink:0;}
+.header h1{font-size:20px;font-weight:700;}
+.header p{font-size:12px;color:#2EE6A6;opacity:.7;margin-top:2px;}
+
+/* Boxes */
+.box{background:#0D1318;border:1px solid rgba(46,230,166,.12);border-radius:14px;padding:22px;margin-bottom:16px;overflow:hidden;}
+
+/* Typography */
+.section-title{font-size:12px;font-weight:700;color:#2EE6A6;text-transform:uppercase;letter-spacing:.1em;}
+h2{font-size:13px;color:#2EE6A6;text-transform:uppercase;letter-spacing:.08em;margin-bottom:18px;}
+
+/* Forms */
+label{display:block;font-size:11px;color:#777;margin-bottom:4px;margin-top:12px;}
+label:first-child{margin-top:0;}
+input,select{width:100%;background:#0A0E12;border:1px solid rgba(255,255,255,.08);border-radius:8px;color:#fff;font-size:14px;padding:10px 13px;outline:none;transition:border-color .2s;}
+input:focus,select:focus{border-color:#2EE6A6;}
+input::placeholder{color:#2a3340;}
+select option{background:#0A0E12;}
+.row{display:flex;gap:10px;}
+.row>*{flex:1;min-width:0;}
+@media(max-width:420px){.row{flex-direction:column;gap:0;}}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 18px;background:#2EE6A6;color:#000;font-size:13px;font-weight:700;border:none;border-radius:9px;cursor:pointer;white-space:nowrap;transition:background .15s,transform .1s;}
+.btn:active{transform:scale(.97);}
+.btn:hover{background:#4dffc0;}
+.btn-sm{padding:7px 13px;font-size:12px;border-radius:7px;}
+.btn-outline{background:transparent;color:#2EE6A6;border:1px solid rgba(46,230,166,.3);}
+.btn-outline:hover{background:rgba(46,230,166,.08);}
+.btn-danger{background:transparent;color:#ff5252;border:1px solid rgba(255,82,82,.3);}
+.btn-danger:hover{background:rgba(255,82,82,.08);}
+.btn-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+
+/* Status */
+.status{margin-top:10px;font-size:13px;padding:10px 13px;border-radius:8px;display:none;}
+.status.ok{background:rgba(46,230,166,.1);color:#2EE6A6;border:1px solid rgba(46,230,166,.2);display:block;}
+.status.err{background:rgba(255,80,80,.1);color:#ff5252;border:1px solid rgba(255,82,82,.2);display:block;}
+
+/* Login */
+#login-section,#admin-section{display:none;}
+#login-section.show,#admin-section.show{display:block;}
+.login-box{max-width:380px;margin:0 auto;}
+
+/* Section header (clients) */
+.sec-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:16px;}
+.sec-header-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.count-badge{font-size:11px;color:#444;background:#0A0E12;padding:3px 8px;border-radius:20px;border:1px solid rgba(255,255,255,.05);}
+
+/* Add form */
+.add-form{display:none;background:#070A0D;border:1px solid rgba(46,230,166,.1);border-radius:10px;padding:18px;margin-top:14px;}
+.add-form.show{display:block;}
+
+/* Client cards */
+.client-list{display:flex;flex-direction:column;gap:8px;margin-top:4px;}
+.client-card{background:#070A0D;border:1px solid rgba(255,255,255,.06);border-radius:10px;padding:14px;transition:border-color .2s;}
+.client-card.deleting{border-color:rgba(255,82,82,.4);background:rgba(255,82,82,.04);}
+.client-top{display:flex;align-items:flex-start;gap:10px;}
+.client-info{flex:1;min-width:0;}
+.client-name{font-size:14px;font-weight:600;margin-bottom:3px;}
+.client-id{font-size:10px;color:#3a4a5a;font-family:monospace;word-break:break-all;line-height:1.4;}
+.client-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:7px;}
+.badge{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:600;}
+.badge-active{background:rgba(46,230,166,.12);color:#2EE6A6;}
+.badge-inactive{background:rgba(255,82,82,.1);color:#ff5252;}
+.badge-info{background:rgba(255,255,255,.05);color:#666;}
+.client-actions{display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0;}
+@media(max-width:480px){
+  .client-top{flex-direction:column;}
+  .client-actions{width:100%;}
+  .box{padding:14px;}
+}
+.confirm-bar{margin-top:10px;padding:10px 12px;background:rgba(255,82,82,.06);border:1px solid rgba(255,82,82,.2);border-radius:8px;display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:12px;color:#ff5252;}
+
+/* M3U preview */
+.m3u-preview{display:none;margin-top:8px;background:#0A0E12;border:1px solid rgba(46,230,166,.1);border-radius:7px;padding:9px 12px;font-size:11px;color:#2EE6A6;word-break:break-all;line-height:1.5;}
+.m3u-preview.show{display:block;}
+
+.empty-state{text-align:center;padding:36px 20px;color:#2a3a4a;font-size:13px;line-height:1.6;}
+
+/* Separator */
+.sep{border:none;border-top:1px solid rgba(255,255,255,.05);margin:18px 0;}
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="header">
+    <div class="logo-icon">B</div>
+    <div>
+      <h1>LeBorss Admin</h1>
+      <p>Panneau Administrateur</p>
+    </div>
+  </div>
+
+  <!-- Connexion -->
+  <div id="login-section" class="show">
+    <div class="box login-box">
+      <h2>🔐 Connexion</h2>
+      <label>Mot de passe</label>
+      <input id="pw-input" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')login()">
+      <button class="btn" style="width:100%;margin-top:14px" onclick="login()">Se connecter</button>
+      <div id="login-err" class="status err" style="display:none">Mot de passe incorrect</div>
+    </div>
+  </div>
+
+  <!-- Panneau admin -->
+  <div id="admin-section">
+
+    <!-- Clients Android/TV -->
+    <div class="box">
+      <div class="sec-header">
+        <span class="section-title">📱 Clients Android / TV</span>
+        <div class="sec-header-actions">
+          <span class="count-badge" id="clients-count">—</span>
+          <button class="btn btn-sm" onclick="toggleForm('add-form')">+ Ajouter</button>
+          <button class="btn btn-sm btn-outline" onclick="loadClients()">↻</button>
+        </div>
+      </div>
+
+      <div class="add-form" id="add-form">
+        <h2>Nouveau client Android</h2>
+        <div class="row">
+          <div>
+            <label>Nom du client</label>
+            <input id="new-name" type="text" placeholder="ex : Jean TV">
+          </div>
+          <div>
+            <label>Android ID <span id="id-len" style="color:#444"></span></label>
+            <input id="new-device-id" type="text" placeholder="a1b2c3d4e5f60718" style="font-family:monospace" maxlength="32" oninput="checkIdLen(this,'id-len','id-hint')">
+          </div>
+        </div>
+        <div id="id-hint" style="font-size:11px;margin-top:4px;color:#ff5252;display:none">⚠️ Entre 8 et 32 caractères</div>
+        <label>Type de source</label>
+        <select id="new-source-type" onchange="toggleSource('new-xtream-fields','new-m3u-fields',this.value)">
+          <option value="xtream">🔑 Xtream Codes</option>
+          <option value="m3u">📋 URL M3U directe</option>
+        </select>
+        <div id="new-xtream-fields">
+          <label>Serveur Xtream</label>
+          <input id="new-server" type="url" placeholder="http://serveur.com:8080">
+          <div class="row">
+            <div><label>Identifiant</label><input id="new-username" type="text" placeholder="username"></div>
+            <div><label>Mot de passe</label><input id="new-xpassword" type="text" placeholder="password"></div>
+          </div>
+        </div>
+        <div id="new-m3u-fields" style="display:none">
+          <label>URL M3U</label>
+          <input id="new-m3u-url" type="url" placeholder="http://serveur.com/playlist.m3u">
+        </div>
+        <div class="m3u-preview" id="new-m3u-preview"></div>
+        <div class="btn-actions">
+          <button class="btn" onclick="addClient()">✅ Activer le client</button>
+          <button class="btn btn-outline" onclick="toggleForm('add-form')">Annuler</button>
+        </div>
+        <div id="add-status" class="status"></div>
+      </div>
+
+      <div class="client-list" id="client-list"><div class="empty-state">Chargement…</div></div>
+    </div>
+
+    <!-- Modifier client Android -->
+    <div class="box" id="edit-box" style="display:none">
+      <h2>✏️ Modifier : <span id="edit-client-name" style="text-transform:none;letter-spacing:0;font-weight:600"></span></h2>
+      <input type="hidden" id="edit-device-id-old">
+      <div class="row">
+        <div>
+          <label>Nom du client</label>
+          <input id="edit-name" type="text" placeholder="Nom">
+        </div>
+        <div>
+          <label>Android ID <span id="edit-id-len" style="color:#444"></span></label>
+          <input id="edit-device-id" type="text" style="font-family:monospace" oninput="checkIdLen(this,'edit-id-len','edit-id-hint')">
+        </div>
+      </div>
+      <div id="edit-id-hint" style="font-size:11px;margin-top:4px;color:#ff5252;display:none">⚠️ Entre 8 et 32 caractères</div>
+      <label>Type de source</label>
+      <select id="edit-source-type" onchange="toggleSource('edit-xtream-fields','edit-m3u-fields',this.value)">
+        <option value="xtream">🔑 Xtream Codes</option>
+        <option value="m3u">📋 URL M3U directe</option>
+      </select>
+      <div id="edit-xtream-fields">
+        <label>Serveur Xtream</label>
+        <input id="edit-server" type="url">
+        <div class="row">
+          <div><label>Identifiant</label><input id="edit-username" type="text"></div>
+          <div><label>Mot de passe</label><input id="edit-xpassword" type="text"></div>
+        </div>
+      </div>
+      <div id="edit-m3u-fields" style="display:none">
+        <label>URL M3U</label>
+        <input id="edit-m3u-url" type="url">
+      </div>
+      <div class="m3u-preview" id="edit-m3u-preview"></div>
+      <div class="btn-actions">
+        <button class="btn" onclick="saveEdit()">💾 Enregistrer</button>
+        <button class="btn btn-outline" onclick="closeBox('edit-box')">Annuler</button>
+      </div>
+      <div id="edit-status" class="status"></div>
+    </div>
+
+    <!-- Clients Web -->
+    <div class="box">
+      <div class="sec-header">
+        <span class="section-title">🌐 Clients Web</span>
+        <div class="sec-header-actions">
+          <span class="count-badge" id="web-clients-count">—</span>
+          <button class="btn btn-sm" onclick="toggleForm('web-add-form')">+ Ajouter</button>
+          <button class="btn btn-sm btn-outline" onclick="loadWebClients()">↻</button>
+        </div>
+      </div>
+
+      <div class="add-form" id="web-add-form">
+        <h2>Nouveau client web</h2>
+        <p style="font-size:12px;color:#555;margin-bottom:12px;line-height:1.5">L'ID s'affiche sur l'écran d'attente du navigateur du client. Ex : <code style="color:#2EE6A6">web-m5x2k1ab-xyz789</code></p>
+        <div class="row">
+          <div>
+            <label>Nom du client</label>
+            <input id="web-new-name" type="text" placeholder="ex : Jean PC">
+          </div>
+          <div>
+            <label>Type d'appareil</label>
+            <select id="web-new-type">
+              <option value="phone">📱 Téléphone</option>
+              <option value="tv">📺 TV</option>
+              <option value="pc" selected>💻 PC</option>
+              <option value="tablet">📱 Tablette</option>
+            </select>
+          </div>
+        </div>
+        <label>Identifiant appareil</label>
+        <input id="web-new-device-id" type="text" placeholder="web-m5x2k1ab-xyz789" style="font-family:monospace">
+        <label>Type de source</label>
+        <select id="web-new-source-type" onchange="toggleSource('web-new-xtream-fields','web-new-m3u-fields',this.value)">
+          <option value="xtream">🔑 Xtream Codes</option>
+          <option value="m3u">📋 URL M3U directe</option>
+        </select>
+        <div id="web-new-xtream-fields">
+          <label>Serveur Xtream</label>
+          <input id="web-new-server" type="url" placeholder="http://serveur.com:8080">
+          <div class="row">
+            <div><label>Identifiant</label><input id="web-new-username" type="text" placeholder="username"></div>
+            <div><label>Mot de passe</label><input id="web-new-xpassword" type="text" placeholder="password"></div>
+          </div>
+        </div>
+        <div id="web-new-m3u-fields" style="display:none">
+          <label>URL M3U</label>
+          <input id="web-new-m3u-url" type="url" placeholder="http://serveur.com/playlist.m3u">
+        </div>
+        <div class="m3u-preview" id="web-new-m3u-preview"></div>
+        <div class="btn-actions">
+          <button class="btn" onclick="addWebClient()">✅ Activer ce client</button>
+          <button class="btn btn-outline" onclick="toggleForm('web-add-form')">Annuler</button>
+        </div>
+        <div id="web-add-status" class="status"></div>
+      </div>
+
+      <div class="client-list" id="web-client-list"><div class="empty-state">Chargement…</div></div>
+    </div>
+
+    <!-- Modifier client Web -->
+    <div class="box" id="web-edit-box" style="display:none">
+      <h2>✏️ Modifier web : <span id="web-edit-client-name" style="text-transform:none;letter-spacing:0;font-weight:600"></span></h2>
+      <input type="hidden" id="web-edit-device-id-old">
+      <label>Type de source</label>
+      <select id="web-edit-source-type" onchange="toggleSource('web-edit-xtream-fields','web-edit-m3u-fields',this.value)">
+        <option value="xtream">🔑 Xtream Codes</option>
+        <option value="m3u">📋 URL M3U directe</option>
+      </select>
+      <div id="web-edit-xtream-fields">
+        <label>Serveur Xtream</label>
+        <input id="web-edit-server" type="url">
+        <div class="row">
+          <div><label>Identifiant</label><input id="web-edit-username" type="text"></div>
+          <div><label>Mot de passe</label><input id="web-edit-xpassword" type="text"></div>
+        </div>
+      </div>
+      <div id="web-edit-m3u-fields" style="display:none">
+        <label>URL M3U</label>
+        <input id="web-edit-m3u-url" type="url">
+      </div>
+      <div class="m3u-preview" id="web-edit-m3u-preview"></div>
+      <div class="btn-actions">
+        <button class="btn" onclick="saveWebEdit()">💾 Enregistrer</button>
+        <button class="btn btn-outline" onclick="closeBox('web-edit-box')">Annuler</button>
+      </div>
+      <div id="web-edit-status" class="status"></div>
+    </div>
+
+    <!-- Paramètres -->
+    <div class="box">
+      <h2>⚙️ Paramètres Admin</h2>
+      <label>Nouveau mot de passe</label>
+      <input id="new-pw" type="password" placeholder="Nouveau mot de passe">
+      <div class="btn-actions">
+        <button class="btn" onclick="changePw()">Changer le mot de passe</button>
+        <button class="btn btn-outline" onclick="logout()">Déconnexion</button>
+      </div>
+      <div id="pw-status" class="status"></div>
+    </div>
+
+  </div><!-- /admin-section -->
+</div><!-- /container -->
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, remove, update } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+const FB = {
+  apiKey:"AIzaSyAh8cDo_H_2_qFuxW2QW2lmESLL0Zm6snU",
+  authDomain:"olympique-du-montcel.firebaseapp.com",
+  databaseURL:"https://olympique-du-montcel-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:"olympique-du-montcel",
+  storageBucket:"olympique-du-montcel.firebasestorage.app",
+  messagingSenderId:"844541109069",
+  appId:"1:844541109069:web:a4441dd6e153b478cdcd04"
+};
+
+const db = getDatabase(initializeApp(FB));
+const DEFAULT_PW = "2110";
+const WEB_PATH = "leborss/web_clients";
+const TYPE_LABELS = {phone:"📱 Téléphone",tv:"📺 TV",pc:"💻 PC",tablet:"📱 Tablette"};
+let adminPw = null;
+
+/* ── Utilitaires ── */
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function $(id){return document.getElementById(id);}
+function st(id,type,msg){const el=$(id);el.className='status '+type;el.textContent=msg;}
+function normalizeServer(raw){if(!raw)return '';let s=raw.replace(/^[\s\S]*?Host:\s*/i,'').trim().replace(/^['"]|['"]$/g,'').trim();if(s&&!/^https?:\/\//i.test(s))s='http://'+s;return s.replace(/\/+$/,'');}
+function buildM3u(server,user,pass){if(!server||!user||!pass)return null;return `${normalizeServer(server)}/get.php?username=${user}&password=${pass}&type=m3u_plus&output=ts`;}
+function hostOf(url){try{return new URL(url).hostname;}catch(e){return url;}}
+
+/* ── Auth ── */
+async function loadAdminPw(){try{const s=await get(ref(db,"leborss/admin_pw"));adminPw=s.exists()?s.val():DEFAULT_PW;}catch(e){adminPw=DEFAULT_PW;}}
+loadAdminPw();
+
+window.login=async function(){
+  const entered=$('pw-input').value;
+  if(adminPw===null)await loadAdminPw();
+  if(entered===adminPw){
+    $('login-section').classList.remove('show');
+    $('admin-section').classList.add('show');
+    $('login-err').style.display='none';
+    loadClients();loadWebClients();
+  }else{
+    $('login-err').style.display='block';
+  }
+};
+
+window.logout=function(){
+  $('admin-section').classList.remove('show');
+  $('login-section').classList.add('show');
+  $('pw-input').value='';
+};
+
+window.changePw=async function(){
+  const v=$('new-pw').value.trim();
+  if(!v||v.length<4){st('pw-status','err','Mot de passe trop court (min 4 caractères).');return;}
+  try{await set(ref(db,"leborss/admin_pw"),v);adminPw=v;st('pw-status','ok','✅ Mot de passe changé.');$('new-pw').value='';}
+  catch(e){st('pw-status','err','Erreur : '+e.message);}
+};
+
+/* ── UI helpers ── */
+window.toggleForm=function(id){$(id).classList.toggle('show');};
+window.closeBox=function(id){$(id).style.display='none';};
+window.toggleSource=function(xtId,m3Id,val){$(xtId).style.display=val==='xtream'?'':'none';$(m3Id).style.display=val==='m3u'?'':'none';};
+window.checkIdLen=function(input,counterId,hintId){
+  const len=input.value.trim().length;
+  $(counterId).textContent=`(${len}/32)`;
+  $(counterId).style.color=(len>=8&&len<=32)?'#2EE6A6':'#ff5252';
+  $(hintId).style.display=(len>0&&(len<8||len>32))?'block':'none';
+};
+
+/* ── Live M3U preview ── */
+function wirePreview(srvId,usrId,pwId,previewId){
+  [srvId,usrId,pwId].forEach(id=>{
+    const el=$(id);
+    if(el)el.addEventListener('input',()=>{
+      const url=buildM3u($(srvId).value,$(usrId).value,$(pwId).value);
+      const p=$(previewId);
+      if(url){p.textContent='🔗 '+url;p.classList.add('show');}else p.classList.remove('show');
+    });
+  });
+}
+wirePreview('new-server','new-username','new-xpassword','new-m3u-preview');
+wirePreview('edit-server','edit-username','edit-xpassword','edit-m3u-preview');
+wirePreview('web-new-server','web-new-username','web-new-xpassword','web-new-m3u-preview');
+wirePreview('web-edit-server','web-edit-username','web-edit-xpassword','web-edit-m3u-preview');
+
+/* ── Source data helpers ── */
+function getSourceInputs(prefix){
+  const type=$(prefix+'-source-type').value;
+  if(type==='xtream'){
+    const server=normalizeServer($(prefix+'-server').value);
+    const user=$(prefix+'-username').value.trim();
+    const pass=$(prefix+'-xpassword').value.trim();
+    if(!server||!user||!pass)return null;
+    return {server,username:user,password:pass,m3u:buildM3u(server,user,pass),sourceType:'xtream'};
+  }else{
+    const m3u=$(prefix+'-m3u-url').value.trim();
+    if(!m3u)return null;
+    return {server:'',username:'',password:'',m3u,sourceType:'m3u'};
+  }
+}
+
+/* ── Render client card ── */
+function renderCard(deviceId,c,isWeb){
+  const card=document.createElement('div');
+  card.className='client-card';
+  card.dataset.id=deviceId;
+  card.dataset.web=isWeb?'1':'0';
+  const serverBadge=c.server?`<span class="badge badge-info">${esc(hostOf(c.server))}</span>`:(c.m3u?'<span class="badge badge-info">M3U</span>':'');
+  const typeBadge=isWeb?`<span class="badge badge-info">${TYPE_LABELS[c.type]||'🌐 Web'}</span>`:'';
+  card.innerHTML=`
+    <div class="client-top">
+      <div class="client-info">
+        <div class="client-name">${esc(c.name||'Sans nom')}</div>
+        <div class="client-id">${esc(deviceId)}</div>
+        <div class="client-badges">
+          <span class="badge ${c.active?'badge-active':'badge-inactive'}">${c.active?'✅ Actif':'❌ Inactif'}</span>
+          ${typeBadge}${serverBadge}
+        </div>
+      </div>
+      <div class="client-actions">
+        <button class="btn btn-sm btn-outline" data-action="edit">Modifier</button>
+        <button class="btn btn-sm ${c.active?'btn-danger':''}\" data-action="toggle">${c.active?'Désactiver':'Activer'}</button>
+        <button class="btn btn-sm btn-danger" data-action="delete">🗑</button>
+      </div>
+    </div>`;
+  card.addEventListener('click',e=>{
+    const btn=e.target.closest('[data-action]');
+    if(!btn)return;
+    const action=btn.dataset.action;
+    if(action==='edit') isWeb?editWebClient(deviceId):editClient(deviceId);
+    if(action==='toggle') isWeb?toggleWebActive(deviceId,!c.active):toggleActive(deviceId,!c.active);
+    if(action==='delete') confirmDelete(card,deviceId,isWeb);
+  });
+  return card;
+}
+
+function confirmDelete(card,deviceId,isWeb){
+  if(card.querySelector('.confirm-bar')){
+    card.classList.remove('deleting');
+    card.querySelector('.confirm-bar').remove();
+    return;
+  }
+  card.classList.add('deleting');
+  const bar=document.createElement('div');
+  bar.className='confirm-bar';
+  bar.innerHTML=`<span style="flex:1">Supprimer ce client ?</span>
+    <button class="btn btn-sm btn-danger" data-role="yes">Oui, supprimer</button>
+    <button class="btn btn-sm btn-outline" data-role="no">Annuler</button>`;
+  bar.querySelector('[data-role="yes"]').onclick=async()=>{
+    try{
+      await remove(ref(db,(isWeb?WEB_PATH:'leborss/clients')+'/'+deviceId));
+      isWeb?loadWebClients():loadClients();
+    }catch(e){bar.innerHTML=`<span style="color:#ff5252">Erreur : ${esc(e.message)}</span>`;}
+  };
+  bar.querySelector('[data-role="no"]').onclick=()=>{card.classList.remove('deleting');bar.remove();};
+  card.appendChild(bar);
+}
+
+/* ── Clients Android ── */
+window.loadClients=async function(){
+  const list=$('client-list');
+  list.innerHTML='<div class="empty-state">Chargement…</div>';
+  try{
+    const snap=await get(ref(db,'leborss/clients'));
+    if(!snap.exists()){list.innerHTML='<div class="empty-state">Aucun client.<br>Ajoutez un client pour commencer.</div>';$('clients-count').textContent='0';return;}
+    const clients=snap.val();
+    const ids=Object.keys(clients);
+    $('clients-count').textContent=ids.length+' client'+(ids.length>1?'s':'');
+    list.innerHTML='';
+    ids.forEach(id=>list.appendChild(renderCard(id,clients[id],false)));
+  }catch(e){list.innerHTML=`<div class="empty-state" style="color:#ff5252">Erreur : ${esc(e.message)}</div>`;}
+};
+
+window.addClient=async function(){
+  const name=$('new-name').value.trim();
+  const deviceId=$('new-device-id').value.trim();
+  const src=getSourceInputs('new');
+  if(!name||!deviceId){st('add-status','err','Nom et Android ID requis.');return;}
+  if(deviceId.length<8||deviceId.length>32){st('add-status','err','Android ID : entre 8 et 32 caractères.');return;}
+  if(!src){st('add-status','err','Remplissez tous les champs de source.');return;}
+  try{
+    await set(ref(db,'leborss/clients/'+deviceId),{name,...src,active:true,added:new Date().toISOString()});
+    st('add-status','ok','✅ '+name+' activé !');
+    ['new-name','new-device-id','new-server','new-username','new-xpassword','new-m3u-url'].forEach(id=>{const el=$(id);if(el)el.value='';});
+    $('new-m3u-preview').classList.remove('show');
+    loadClients();
+  }catch(e){st('add-status','err','Erreur Firebase : '+e.message);}
+};
+
+window.toggleActive=async function(deviceId,active){
+  try{await update(ref(db,'leborss/clients/'+deviceId),{active});loadClients();}
+  catch(e){st('add-status','err','Erreur : '+e.message);}
+};
+
+window.editClient=async function(deviceId){
+  const snap=await get(ref(db,'leborss/clients/'+deviceId));
+  if(!snap.exists())return;
+  const c=snap.val();
+  $('edit-device-id-old').value=deviceId;
+  $('edit-device-id').value=deviceId;
+  $('edit-name').value=c.name||'';
+  $('edit-client-name').textContent=c.name||deviceId;
+  $('edit-id-len').textContent=`(${deviceId.length}/32)`;
+  $('edit-id-len').style.color=(deviceId.length>=8&&deviceId.length<=32)?'#2EE6A6':'#ff5252';
+  const isM3u=!c.server&&!!c.m3u;
+  $('edit-source-type').value=isM3u?'m3u':'xtream';
+  toggleSource('edit-xtream-fields','edit-m3u-fields',isM3u?'m3u':'xtream');
+  $('edit-server').value=c.server||'';
+  $('edit-username').value=c.username||'';
+  $('edit-xpassword').value=c.password||'';
+  $('edit-m3u-url').value=isM3u?(c.m3u||''):'';
+  $('edit-status').className='status';$('edit-status').textContent='';
+  $('edit-box').style.display='block';
+  $('edit-box').scrollIntoView({behavior:'smooth'});
+};
+
+window.saveEdit=async function(){
+  const oldId=$('edit-device-id-old').value;
+  const newId=$('edit-device-id').value.trim();
+  const name=$('edit-name').value.trim();
+  const src=getSourceInputs('edit');
+  if(!newId||newId.length<8){st('edit-status','err','Android ID invalide.');return;}
+  if(!src){st('edit-status','err','Remplissez tous les champs de source.');return;}
+  try{
+    const snap=await get(ref(db,'leborss/clients/'+oldId));
+    const existing=snap.exists()?snap.val():{};
+    const newData={...existing,...src,updated:new Date().toISOString()};
+    if(name)newData.name=name;
+    if(newId!==oldId){
+      await set(ref(db,'leborss/clients/'+newId),newData);
+      await remove(ref(db,'leborss/clients/'+oldId));
+    }else{
+      await update(ref(db,'leborss/clients/'+oldId),newData);
+    }
+    st('edit-status','ok','✅ Mis à jour !');
+    loadClients();
+  }catch(e){st('edit-status','err','Erreur Firebase : '+e.message);}
+};
+
+/* ── Clients Web ── */
+window.loadWebClients=async function(){
+  const list=$('web-client-list');
+  list.innerHTML='<div class="empty-state">Chargement…</div>';
+  try{
+    const snap=await get(ref(db,WEB_PATH));
+    if(!snap.exists()){list.innerHTML='<div class="empty-state">Aucun client web.<br>Ajoutez un client pour commencer.</div>';$('web-clients-count').textContent='0';return;}
+    const clients=snap.val();
+    const ids=Object.keys(clients);
+    $('web-clients-count').textContent=ids.length+' client'+(ids.length>1?'s':'');
+    list.innerHTML='';
+    ids.forEach(id=>list.appendChild(renderCard(id,clients[id],true)));
+  }catch(e){list.innerHTML=`<div class="empty-state" style="color:#ff5252">Erreur : ${esc(e.message)}</div>`;}
+};
+
+window.addWebClient=async function(){
+  const name=$('web-new-name').value.trim();
+  const deviceId=$('web-new-device-id').value.trim();
+  const type=$('web-new-type').value;
+  const src=getSourceInputs('web-new');
+  if(!name||!deviceId){st('web-add-status','err','Nom et identifiant appareil requis.');return;}
+  if(!deviceId.startsWith('web-')){st('web-add-status','err',"L'identifiant doit commencer par 'web-'.");return;}
+  if(!src){st('web-add-status','err','Remplissez tous les champs de source.');return;}
+  try{
+    await set(ref(db,WEB_PATH+'/'+deviceId),{name,...src,active:true,type,added:new Date().toISOString()});
+    st('web-add-status','ok','✅ '+name+' activé !');
+    ['web-new-name','web-new-device-id','web-new-server','web-new-username','web-new-xpassword','web-new-m3u-url'].forEach(id=>{const el=$(id);if(el)el.value='';});
+    $('web-new-m3u-preview').classList.remove('show');
+    loadWebClients();
+  }catch(e){st('web-add-status','err','Erreur Firebase : '+e.message);}
+};
+
+window.toggleWebActive=async function(deviceId,active){
+  try{await update(ref(db,WEB_PATH+'/'+deviceId),{active});loadWebClients();}
+  catch(e){st('web-add-status','err','Erreur : '+e.message);}
+};
+
+window.editWebClient=async function(deviceId){
+  const snap=await get(ref(db,WEB_PATH+'/'+deviceId));
+  if(!snap.exists())return;
+  const c=snap.val();
+  $('web-edit-device-id-old').value=deviceId;
+  $('web-edit-client-name').textContent=c.name||deviceId;
+  const isM3u=!c.server&&!!c.m3u;
+  $('web-edit-source-type').value=isM3u?'m3u':'xtream';
+  toggleSource('web-edit-xtream-fields','web-edit-m3u-fields',isM3u?'m3u':'xtream');
+  $('web-edit-server').value=c.server||'';
+  $('web-edit-username').value=c.username||'';
+  $('web-edit-xpassword').value=c.password||'';
+  $('web-edit-m3u-url').value=isM3u?(c.m3u||''):'';
+  $('web-edit-status').className='status';$('web-edit-status').textContent='';
+  $('web-edit-box').style.display='block';
+  $('web-edit-box').scrollIntoView({behavior:'smooth'});
+};
+
+window.saveWebEdit=async function(){
+  const oldId=$('web-edit-device-id-old').value;
+  const src=getSourceInputs('web-edit');
+  if(!src){st('web-edit-status','err','Remplissez tous les champs de source.');return;}
+  try{
+    const snap=await get(ref(db,WEB_PATH+'/'+oldId));
+    const existing=snap.exists()?snap.val():{};
+    await update(ref(db,WEB_PATH+'/'+oldId),{...existing,...src,updated:new Date().toISOString()});
+    st('web-edit-status','ok','✅ Mis à jour !');
+    loadWebClients();
+  }catch(e){st('web-edit-status','err','Erreur Firebase : '+e.message);}
+};
+
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js');</script>
+</body>
+</html>

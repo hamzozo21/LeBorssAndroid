@@ -1,0 +1,215 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/bg"
+    android:overScrollMode="never">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <!-- ══ HERO CINÉMATIQUE ══ -->
+        <FrameLayout
+            android:id="@+id/hero_container"
+            android:layout_width="match_parent"
+            android:layout_height="280dp"
+            android:background="@color/bg3">
+
+            <!-- Image backdrop -->
+            <ImageView
+                android:id="@+id/hero_img"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:scaleType="centerCrop"
+                android:contentDescription="Hero"/>
+
+            <!-- Dégradé bas vers haut -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="@drawable/hero_gradient"/>
+
+            <!-- Infos hero -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="bottom"
+                android:orientation="vertical"
+                android:paddingLeft="20dp"
+                android:paddingRight="20dp"
+                android:paddingBottom="20dp">
+
+                <!-- Badge LIVE -->
+                <TextView
+                    android:id="@+id/hero_badge"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="● EN DIRECT"
+                    android:textColor="@color/accent"
+                    android:textSize="10sp"
+                    android:textStyle="bold"
+                    android:letterSpacing="0.15"
+                    android:background="@drawable/badge_bg"
+                    android:paddingLeft="8dp" android:paddingRight="8dp"
+                    android:paddingTop="4dp" android:paddingBottom="4dp"
+                    android:layout_marginBottom="8dp"/>
+
+                <TextView
+                    android:id="@+id/hero_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="LeBorss TV"
+                    android:textColor="@color/text_primary"
+                    android:textSize="26sp"
+                    android:textStyle="bold"
+                    android:maxLines="2"
+                    android:ellipsize="end"/>
+
+                <TextView
+                    android:id="@+id/hero_meta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Chargement..."
+                    android:textColor="@color/text_secondary"
+                    android:textSize="13sp"
+                    android:layout_marginTop="4dp"/>
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- ══ ROW : LIVE ══ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingLeft="20dp"
+                android:paddingRight="20dp"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="12dp">
+
+                <View android:layout_width="3dp" android:layout_height="18dp"
+                    android:background="#00E676" android:layout_marginRight="8dp"/>
+
+                <TextView
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="📡 Chaînes Live"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp" android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/see_all_live"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Tout voir →"
+                    android:textColor="@color/accent" android:textSize="12sp"
+                    android:focusable="true" android:focusableInTouchMode="true"/>
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_live"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingLeft="20dp"
+                android:paddingRight="20dp"
+                android:clipToPadding="false"
+                android:overScrollMode="never"/>
+        </LinearLayout>
+
+        <!-- ══ ROW : FILMS ══ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="28dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingLeft="20dp"
+                android:paddingRight="20dp"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="12dp">
+
+                <View android:layout_width="3dp" android:layout_height="18dp"
+                    android:background="#00E676" android:layout_marginRight="8dp"/>
+
+                <TextView
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="🎬 Films"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp" android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/see_all_movies"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Tout voir →"
+                    android:textColor="@color/accent" android:textSize="12sp"
+                    android:focusable="true" android:focusableInTouchMode="true"/>
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_movies"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingLeft="20dp"
+                android:paddingRight="20dp"
+                android:clipToPadding="false"
+                android:overScrollMode="never"/>
+        </LinearLayout>
+
+        <!-- ══ ROW : SÉRIES ══ -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="28dp"
+            android:paddingBottom="24dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:paddingLeft="20dp"
+                android:paddingRight="20dp"
+                android:gravity="center_vertical"
+                android:layout_marginBottom="12dp">
+
+                <View android:layout_width="3dp" android:layout_height="18dp"
+                    android:background="#00E676" android:layout_marginRight="8dp"/>
+
+                <TextView
+                    android:layout_width="0dp" android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="📺 Séries"
+                    android:textColor="@color/text_primary"
+                    android:textSize="16sp" android:textStyle="bold"/>
+
+                <TextView
+                    android:id="@+id/see_all_series"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="Tout voir →"
+                    android:textColor="@color/accent" android:textSize="12sp"
+                    android:focusable="true" android:focusableInTouchMode="true"/>
+            </LinearLayout>
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_series"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:paddingLeft="20dp"
+                android:paddingRight="20dp"
+                android:clipToPadding="false"
+                android:overScrollMode="never"/>
+        </LinearLayout>
+
+    </LinearLayout>
+</ScrollView>

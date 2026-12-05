@@ -49,18 +49,16 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Update version.json on Firebase
-        env:
-          FIREBASE_TOKEN: ${{ secrets.FIREBASE_TOKEN }}
         run: |
           TAG=${{ steps.ver.outputs.name }}
           APK_URL="https://github.com/hamzozo21/LeBorssAndroid/releases/download/${TAG}/app-release.apk"
-          cat > hosting/version.json << EOF
+          cat > hosting/version.json << 'JSONEOF'
           {
             "versionCode": ${{ steps.ver.outputs.vcode }},
             "versionName": "${{ steps.ver.outputs.vname }}",
-            "apkUrl": "${APK_URL}",
+            "apkUrl": "https://github.com/hamzozo21/LeBorssAndroid/releases/download/${{ steps.ver.outputs.name }}/app-release.apk",
             "changelog": "Nouvelle version disponible"
           }
-          EOF
+          JSONEOF
           npm install -g firebase-tools
-          firebase deploy --only hosting --project olympique-du-montcel --token "$FIREBASE_TOKEN"
+          FIREBASE_TOKEN="${{ secrets.FIREBASE_TOKEN }}" firebase deploy --only hosting --project olympique-du-montcel

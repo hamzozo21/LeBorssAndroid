@@ -1,6 +1,6 @@
 {
-  "versionCode": 54,
-  "versionName": "5.4",
-  "apkUrl": "https://leborss-app.web.app/app.apk",
-  "changelog": "Sidebar redesignée, fond noir corrigé, playlist volumineuse corrigée"
+  "versionCode": 57,
+  "versionName": "5.7",
+  "apkUrl": "https://github.com/hamzozo21/LeBorssAndroid/releases/download/v5.7/app-release.apk",
+  "changelog": "Navigation TV corrigée"
 }

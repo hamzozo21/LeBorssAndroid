@@ -10,12 +10,20 @@ import kotlinx.coroutines.flow.emptyFlow
 fun SeriesScreen(nav: NavController) {
     val c = container()
     val sourceId by produceState(initialValue = null as Long?) { value = c.channelRepo.activeSource()?.id }
-    val series by remember(sourceId) {
-        sourceId?.let { c.channelRepo.series(it) } ?: emptyFlow()
+    var cat by remember { mutableStateOf<String?>(null) }
+    val categories by remember(sourceId) {
+        sourceId?.let { c.channelRepo.seriesCategories(it) } ?: emptyFlow()
     }.collectAsState(initial = emptyList())
-    BrowseScreen(
-        items = series.map { BrowseItem(it.id, it.title, it.poster, it.category) },
-        loading = sourceId == null,
-        emptyText = "Aucune série dans cette source",
-    ) { id -> series.firstOrNull { it.id == id }?.let { nav.navigate(Routes.seriesDetail(it.seriesRef, it.title)) } }
+    val series by remember(sourceId, cat) {
+        val sid = sourceId
+        when {
+            sid == null -> emptyFlow()
+            cat == null -> c.channelRepo.seriesRecent(sid)
+            else -> c.channelRepo.seriesByCategory(sid, cat!!)
+        }
+    }.collectAsState(initial = emptyList())
+    CatalogLayout("Séries", categories, cat, { cat = it },
+        series.map { BrowseItem(it.id, it.title, it.poster, it.category) }) { id ->
+        series.firstOrNull { it.id == id }?.let { nav.navigate(Routes.seriesDetail(it.seriesRef, it.title)) }
+    }
 }

@@ -3,6 +3,8 @@ package com.leborss.app.data.db
 import androidx.room.*
 import kotlinx.coroutines.flow.Flow
 
+data class CategoryCount(val name: String, val count: Int)
+
 @Dao
 interface VodDao {
     @Insert suspend fun insertMovies(movies: List<MovieEntity>)
@@ -15,6 +17,24 @@ interface VodDao {
     fun searchMovies(sourceId: Long, q: String): Flow<List<MovieEntity>>
     @Query("SELECT * FROM series WHERE sourceId = :sourceId AND title LIKE '%' || :q || '%' ORDER BY title LIMIT 200")
     fun searchSeries(sourceId: Long, q: String): Flow<List<SeriesEntity>>
+
+    @Query("""SELECT category AS name, COUNT(*) AS count FROM movie
+        WHERE sourceId = :sourceId AND category IS NOT NULL AND category != ''
+        GROUP BY category ORDER BY count DESC""")
+    fun movieCategories(sourceId: Long): Flow<List<CategoryCount>>
+    @Query("SELECT * FROM movie WHERE sourceId = :sourceId AND category = :cat ORDER BY title LIMIT 500")
+    fun moviesByCategory(sourceId: Long, cat: String): Flow<List<MovieEntity>>
+    @Query("SELECT * FROM movie WHERE sourceId = :sourceId ORDER BY id DESC LIMIT 500")
+    fun moviesRecent(sourceId: Long): Flow<List<MovieEntity>>
+
+    @Query("""SELECT category AS name, COUNT(*) AS count FROM series
+        WHERE sourceId = :sourceId AND category IS NOT NULL AND category != ''
+        GROUP BY category ORDER BY count DESC""")
+    fun seriesCategories(sourceId: Long): Flow<List<CategoryCount>>
+    @Query("SELECT * FROM series WHERE sourceId = :sourceId AND category = :cat ORDER BY title LIMIT 500")
+    fun seriesByCategory(sourceId: Long, cat: String): Flow<List<SeriesEntity>>
+    @Query("SELECT * FROM series WHERE sourceId = :sourceId ORDER BY id DESC LIMIT 500")
+    fun seriesRecent(sourceId: Long): Flow<List<SeriesEntity>>
 
     @Transaction
     suspend fun replaceVod(sourceId: Long, movies: List<MovieEntity>, series: List<SeriesEntity>) {

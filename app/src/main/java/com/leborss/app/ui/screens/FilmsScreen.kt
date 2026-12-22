@@ -10,12 +10,20 @@ import kotlinx.coroutines.flow.emptyFlow
 fun FilmsScreen(nav: NavController) {
     val c = container()
     val sourceId by produceState(initialValue = null as Long?) { value = c.channelRepo.activeSource()?.id }
-    val movies by remember(sourceId) {
-        sourceId?.let { c.channelRepo.movies(it) } ?: emptyFlow()
+    var cat by remember { mutableStateOf<String?>(null) }
+    val categories by remember(sourceId) {
+        sourceId?.let { c.channelRepo.movieCategories(it) } ?: emptyFlow()
     }.collectAsState(initial = emptyList())
-    BrowseScreen(
-        items = movies.map { BrowseItem(it.id, it.title, it.poster, it.category) },
-        loading = sourceId == null,
-        emptyText = "Aucun film dans cette source",
-    ) { id -> movies.firstOrNull { it.id == id }?.let { nav.navigate(Routes.player(it.streamUrl, it.title)) } }
+    val movies by remember(sourceId, cat) {
+        val sid = sourceId
+        when {
+            sid == null -> emptyFlow()
+            cat == null -> c.channelRepo.moviesRecent(sid)
+            else -> c.channelRepo.moviesByCategory(sid, cat!!)
+        }
+    }.collectAsState(initial = emptyList())
+    CatalogLayout("Films", categories, cat, { cat = it },
+        movies.map { BrowseItem(it.id, it.title, it.poster, it.category) }) { id ->
+        movies.firstOrNull { it.id == id }?.let { nav.navigate(Routes.player(it.streamUrl, it.title)) }
+    }
 }

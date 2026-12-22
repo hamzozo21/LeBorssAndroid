@@ -2,8 +2,10 @@ package com.leborss.app.ui.screens
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
@@ -13,6 +15,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
@@ -30,9 +34,7 @@ private const val FAVS = "\u2605 Favoris"
 fun LiveScreen(nav: NavController) {
     val c = container()
     val scope = rememberCoroutineScope()
-    val sourceId by produceState(initialValue = null as Long?) {
-        value = c.channelRepo.activeSource()?.id
-    }
+    val sourceId by produceState(initialValue = null as Long?) { value = c.channelRepo.activeSource()?.id }
     val channels by remember(sourceId) {
         sourceId?.let { c.channelRepo.channels(it) } ?: emptyFlow()
     }.collectAsState(initial = emptyList())
@@ -66,11 +68,11 @@ fun LiveScreen(nav: NavController) {
                 focusedTextColor = LeBorss.colors.text, unfocusedTextColor = LeBorss.colors.text,
                 cursorColor = LeBorss.colors.accent,
             ),
-            modifier = Modifier.fillMaxWidth().padding(16.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         )
         if (groups.isNotEmpty()) {
             LazyRow(
-                Modifier.fillMaxWidth().padding(bottom = 8.dp),
+                Modifier.fillMaxWidth().padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 contentPadding = PaddingValues(horizontal = 16.dp),
             ) {
@@ -84,13 +86,15 @@ fun LiveScreen(nav: NavController) {
                 CircularProgressIndicator(color = LeBorss.colors.accent)
             }
         } else {
-            LazyColumn(
+            LazyVerticalGrid(
+                columns = GridCells.Adaptive(minSize = 104.dp),
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(12.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
-                items(shown, key = { it.id }) { ch ->
-                    ChannelRow(
+                gridItems(shown, key = { it.id }) { ch ->
+                    ChannelTile(
                         ch = ch, now = epg[ch.epgChannelId], isFav = ch.id in favSet,
                         onToggleFav = { scope.launch { c.channelRepo.toggleFavorite(ch.id, ch.id in favSet) } },
                         onClick = { nav.navigate(Routes.player(ch.streamUrl, ch.name)) },
@@ -114,7 +118,7 @@ private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) 
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ChannelRow(
+private fun ChannelTile(
     ch: ChannelEntity, now: String?, isFav: Boolean,
     onToggleFav: () -> Unit, onClick: () -> Unit,
 ) {
@@ -124,38 +128,39 @@ private fun ChannelRow(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Row(
-            Modifier.padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Surface(
-                color = LeBorss.colors.surface2,
-                shape = MaterialTheme.shapes.small,
-                modifier = Modifier.size(52.dp),
+        Box {
+            Column(
+                Modifier.fillMaxWidth().padding(8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                AsyncImage(
-                    model = ch.logo, contentDescription = null,
-                    modifier = Modifier.padding(6.dp),
+                Box(
+                    Modifier.fillMaxWidth().height(64.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    AsyncImage(
+                        model = ch.logo, contentDescription = null,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize().padding(8.dp),
+                    )
+                }
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    ch.name, style = MaterialTheme.typography.labelMedium,
+                    color = LeBorss.colors.text, maxLines = 1, textAlign = TextAlign.Center,
+                )
+                Text(
+                    now ?: " ", style = MaterialTheme.typography.labelMedium,
+                    color = if (now != null) LeBorss.colors.accent else LeBorss.colors.textMuted,
+                    maxLines = 1, textAlign = TextAlign.Center,
                 )
             }
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(ch.name, style = MaterialTheme.typography.bodyLarge, color = LeBorss.colors.text, maxLines = 1)
-                if (now != null) Text(
-                    now, style = MaterialTheme.typography.labelMedium,
-                    color = LeBorss.colors.accent, maxLines = 1,
-                ) else Text(
-                    "Pas de guide", style = MaterialTheme.typography.labelMedium,
-                    color = LeBorss.colors.textMuted, maxLines = 1,
-                )
-            }
-            IconButton(onClick = onToggleFav) {
-                Icon(
-                    if (isFav) Icons.Filled.Star else Icons.Outlined.StarBorder,
-                    contentDescription = "Favori",
-                    tint = if (isFav) LeBorss.colors.accent else LeBorss.colors.textMuted,
-                )
-            }
+            Icon(
+                imageVector = if (isFav) Icons.Filled.Star else Icons.Outlined.StarBorder,
+                contentDescription = "Favori",
+                tint = if (isFav) LeBorss.colors.accent else LeBorss.colors.textMuted,
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(18.dp)
+                    .clickable(onClick = onToggleFav),
+            )
         }
     }
 }

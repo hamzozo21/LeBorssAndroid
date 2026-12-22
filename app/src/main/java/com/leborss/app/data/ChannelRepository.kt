@@ -55,25 +55,42 @@ class ChannelRepository(
             )
         )
         db.channelDao().clear(id)
+        db.vodDao().clearMovies(id)
         var total = 0
-        val batch = ArrayList<ChannelEntity>(BATCH)
+        val live = ArrayList<ChannelEntity>(BATCH)
+        val vod = ArrayList<MovieEntity>(BATCH)
         http.newCall(Request.Builder().url(url).build()).execute().use { r ->
             if (!r.isSuccessful) throw XtreamException("HTTP ${r.code}")
             val reader = r.body?.charStream()?.buffered() ?: throw XtreamException("Réponse vide")
             reader.use { br ->
                 val it = br.lineSequence().iterator()
                 M3uLoader.parseStreaming(id, it) { ch ->
-                    batch.add(ch)
-                    if (batch.size >= BATCH) {
-                        db.channelDao().insertAll(batch.toList()); total += batch.size; batch.clear()
+                    if (isVodEntry(ch.groupName, ch.name, ch.streamUrl)) {
+                        vod.add(MovieEntity(sourceId = id, title = ch.name, poster = ch.logo,
+                            category = ch.groupName, streamUrl = ch.streamUrl))
+                        if (vod.size >= BATCH) { db.vodDao().insertMovies(vod.toList()); vod.clear() }
+                    } else {
+                        live.add(ch)
+                        if (live.size >= BATCH) { db.channelDao().insertAll(live.toList()); live.clear() }
                     }
+                    total++
                 }
             }
         }
-        if (batch.isNotEmpty()) { db.channelDao().insertAll(batch.toList()); total += batch.size }
+        if (live.isNotEmpty()) db.channelDao().insertAll(live.toList())
+        if (vod.isNotEmpty()) db.vodDao().insertMovies(vod.toList())
         if (total == 0) throw XtreamException("Aucune chaîne trouvée (format M3U invalide ?)")
         db.sourceDao().setActive(id)
         id
+    }
+
+    /** Détecte une entrée VOD/film/série dans un M3U (groupe, nom ou URL). */
+    private fun isVodEntry(group: String?, name: String, url: String): Boolean {
+        val hay = ((group ?: "") + " " + name).lowercase()
+        val byMeta = VOD_WORDS.any { hay.contains(it) }
+        val byUrl = url.contains("/movie/") || url.contains("/series/") ||
+            url.endsWith(".mp4") || url.endsWith(".mkv") || url.endsWith(".avi")
+        return byMeta || byUrl
     }
 
     fun channels(sourceId: Long): Flow<List<ChannelEntity>> = db.channelDao().bySource(sourceId)
@@ -91,7 +108,11 @@ class ChannelRepository(
     suspend fun currentEpg(): Map<String, String> =
         epgRepo.currentMap().mapValues { it.value.title }
 
-    private companion object { const val BATCH = 2000 }
+    private companion object {
+        const val BATCH = 2000
+        val VOD_WORDS = listOf("vod", "film", "movie", "cinema", "ciné", "serie", "série", "séries",
+            "saison", "season", "replay")
+    }
 
     fun favoriteIds(): Flow<List<Long>> = db.favoriteDao().channelIds()
 

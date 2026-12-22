@@ -1,12 +1,15 @@
 package com.leborss.app.ui.screens
 
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.leborss.app.ui.theme.LeBorss
 
@@ -21,6 +24,7 @@ fun HomeScaffold(nav: NavController) {
     var tab by remember { mutableStateOf(Tab.LIVE) }
     Scaffold(
         containerColor = LeBorss.colors.bg,
+        topBar = { BrandHeader() },
         bottomBar = {
             NavigationBar(containerColor = LeBorss.colors.surface) {
                 Tab.entries.forEach { t ->
@@ -41,10 +45,22 @@ fun HomeScaffold(nav: NavController) {
             }
         },
     ) { pad ->
-        when (tab) {
-            Tab.LIVE -> androidx.compose.foundation.layout.Box(Modifier.padding(pad)) { LiveScreen(nav) }
-            Tab.FILMS -> androidx.compose.foundation.layout.Box(Modifier.padding(pad)) { FilmsScreen(nav) }
-            Tab.SERIES -> androidx.compose.foundation.layout.Box(Modifier.padding(pad)) { SeriesScreen(nav) }
+        Box(Modifier.padding(pad)) {
+            when (tab) {
+                Tab.LIVE -> LiveScreen(nav)
+                Tab.FILMS -> FilmsScreen(nav)
+                Tab.SERIES -> SeriesScreen(nav)
+            }
         }
+    }
+}
+
+@Composable
+private fun BrandHeader() {
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
+        Text("Le Borss", style = MaterialTheme.typography.headlineSmall,
+            color = LeBorss.colors.accent, fontWeight = FontWeight.Bold)
+        Text("Votre univers IPTV", style = MaterialTheme.typography.labelMedium,
+            color = LeBorss.colors.textMuted)
     }
 }

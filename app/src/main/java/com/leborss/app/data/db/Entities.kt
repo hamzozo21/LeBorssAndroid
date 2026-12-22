@@ -1,0 +1,66 @@
+package com.leborss.app.data.db
+
+import androidx.room.Entity
+import androidx.room.Index
+import androidx.room.PrimaryKey
+
+@Entity(tableName = "source")
+data class SourceEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val type: String,            // m3u | xtream | stalker
+    val name: String,
+    val url: String? = null,
+    val server: String? = null,
+    val username: String? = null,
+    val password: String? = null,
+    val active: Boolean = false,
+    val createdAt: Long,
+    val updatedAt: Long,
+)
+
+@Entity(tableName = "channel_group", indices = [Index("sourceId")])
+data class ChannelGroupEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sourceId: Long,
+    val name: String,
+    val sortOrder: Int = 0,
+)
+
+@Entity(
+    tableName = "channel",
+    indices = [Index("sourceId"), Index("groupId"), Index("epgChannelId")]
+)
+data class ChannelEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sourceId: Long,
+    val groupId: Long? = null,
+    val number: Int? = null,
+    val name: String,
+    val logo: String? = null,
+    val streamUrl: String,
+    val epgChannelId: String? = null,
+    val isAdult: Boolean = false,
+)
+
+@Entity(tableName = "epg_programme", indices = [Index(value = ["epgChannelId", "startAt"])])
+data class EpgProgrammeEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val epgChannelId: String,
+    val startAt: Long,
+    val stopAt: Long,
+    val title: String,
+    val description: String? = null,
+)
+
+@Entity(tableName = "favorite")
+data class FavoriteEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val channelId: Long,
+    val createdAt: Long,
+)
+
+@Entity(tableName = "setting")
+data class SettingEntity(
+    @PrimaryKey val key: String,
+    val value: String,
+)

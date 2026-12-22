@@ -1,0 +1,32 @@
+feature,area,priority,original,clone,notes
+Ajouter une source M3U (URL),sources,must,yes,no,M3uParser existe déjà dans v5.4
+Ajouter une source M3U (fichier local),sources,must,yes,no,
+Ajouter une source Xtream Codes (serveur/user/pass),sources,must,yes,no,Xtream partiel dans v5.4
+Ajouter un portail Stalker,sources,should,yes,no,nouveau
+Playlist démo,sources,could,yes,no,
+Essai gratuit (compte à rebours jours),licence,must,yes,no,backend leborss-licence réutilisable
+Activation licence (paiement unique),licence,must,yes,no,ActivationActivity réutilisable
+Licence liée à l'appareil (QR/deviceId),licence,should,yes,no,zxing dans l'original
+Liste des chaînes live par groupe/catégorie,live,must,yes,no,
+Lecteur live Media3/ExoPlayer,live,must,yes,no,PlayerActivity v5.4 base
+Zapping chaîne précédente/suivante,live,must,yes,no,
+EPG now/next sur la liste,epg,must,yes,no,nouveau
+Guide EPG complet (grille),epg,should,yes,no,nouveau
+Rafraîchissement EPG en arrière-plan,epg,should,yes,no,WorkManager
+Catch-up / timeshift,catchup,should,yes,no,nouveau
+VOD / Films (grille de posters),vod,must,yes,no,ébauche v5.4
+Fiche film (détail + lecture),vod,must,yes,no,
+Séries (saisons / épisodes),series,must,yes,no,nouveau
+Reprendre la lecture (continue watching),vod,could,yes,no,
+Favoris,favorites,should,yes,no,nouveau
+Récents,home,should,yes,no,
+Recherche,search,should,yes,no,ébauche v5.4
+Contrôle parental (PIN + verrouillage catégories),parental,should,yes,no,nouveau
+Sauvegarde / restauration des réglages,backup,could,yes,no,nouveau
+Multi-langue FR / EN / AR,settings,must,yes,no,cible validée
+Enregistrement d'une chaîne,recording,could,yes,no,RecordingService v5.4 (menu masqué pour l'instant)
+Mise à jour hors store,updates,must,yes,no,UpdateChecker v5.4
+Support Android TV (focus D-pad),tv,must,yes,no,leanback déjà déclaré
+DRM Widevine (flux protégés),drm,could,yes,skip,optionnel ; dépend des sources ; pas prioritaire
+Les flux / le contenu IPTV eux-mêmes,content,-,-,skip,fournis par l'utilisateur ; jamais inclus dans l'app
+Marque / assets de l'app d'origine,branding,-,-,skip,on utilise TA marque Le Borss

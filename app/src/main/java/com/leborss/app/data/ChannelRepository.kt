@@ -185,8 +185,8 @@ class ChannelRepository(
         db.historyDao().insertIfNew(com.leborss.app.data.db.WatchHistoryEntity(url, title, poster, now, 0))
         db.historyDao().touch(url, title, poster, now)
     }
-    suspend fun savePosition(url: String, pos: Long) =
-        db.historyDao().savePosition(url, pos, System.currentTimeMillis())
+    suspend fun savePosition(url: String, pos: Long, dur: Long) =
+        db.historyDao().savePosition(url, pos, dur, System.currentTimeMillis())
     suspend fun resumePosition(url: String): Long = db.historyDao().position(url) ?: 0L
 
     fun favoriteIds(): Flow<List<Long>> = db.favoriteDao().channelIds()

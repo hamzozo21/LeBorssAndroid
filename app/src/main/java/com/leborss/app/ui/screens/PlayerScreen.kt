@@ -105,7 +105,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
             kotlinx.coroutines.delay(10_000)
             val d = player.duration
             if (d > 0 && d != androidx.media3.common.C.TIME_UNSET)
-                runCatching { c.channelRepo.savePosition(currentUrl, player.currentPosition) }
+                runCatching { c.channelRepo.savePosition(currentUrl, player.currentPosition, d) }
         }
     }
 

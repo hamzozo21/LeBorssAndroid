@@ -110,7 +110,15 @@ private fun ContinueRow(items: List<WatchHistoryEntity>, onOpen: (WatchHistoryEn
                             .background(LeBorss.colors.accent.copy(alpha = 0.85f), RoundedCornerShape(50)).padding(6.dp))
                     Text(h.title, color = LeBorss.colors.text, style = MaterialTheme.typography.labelMedium,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.align(Alignment.BottomStart).padding(8.dp))
+                        modifier = Modifier.align(Alignment.BottomStart).padding(start = 8.dp, end = 8.dp, bottom = 10.dp))
+                    // Barre de progression (reprise)
+                    if (h.duration > 0 && h.position > 0) {
+                        val ratio = (h.position.toFloat() / h.duration).coerceIn(0f, 1f)
+                        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp)
+                            .background(LeBorss.colors.text.copy(alpha = 0.25f))) {
+                            Box(Modifier.fillMaxWidth(ratio).fillMaxHeight().background(LeBorss.colors.accent))
+                        }
+                    }
                 }
             }
         }

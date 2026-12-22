@@ -13,7 +13,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         EpgProgrammeEntity::class, FavoriteEntity::class, SettingEntity::class,
         MovieEntity::class, SeriesEntity::class, WatchHistoryEntity::class,
     ],
-    version = 6,
+    version = 7,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -40,12 +40,17 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE watch_history ADD COLUMN position INTEGER NOT NULL DEFAULT 0")
             }
         }
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("ALTER TABLE watch_history ADD COLUMN duration INTEGER NOT NULL DEFAULT 0")
+            }
+        }
 
         @Volatile private var INSTANCE: AppDatabase? = null
         fun get(context: Context): AppDatabase = INSTANCE ?: synchronized(this) {
             INSTANCE ?: Room.databaseBuilder(
                 context.applicationContext, AppDatabase::class.java, "leborss.db"
-            ).addMigrations(MIGRATION_4_5, MIGRATION_5_6).fallbackToDestructiveMigration().build().also { INSTANCE = it }
+            ).addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7).fallbackToDestructiveMigration().build().also { INSTANCE = it }
         }
     }
 }

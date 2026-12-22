@@ -47,10 +47,19 @@ fun AddXtreamScreen(nav: NavController) {
     }
 
     Column(
-        modifier = Modifier.fillMaxSize().padding(24.dp).verticalScroll(rememberScrollState()),
+        modifier = Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 20.dp)
+            .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
     ) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(com.leborss.app.R.drawable.leborss_logo),
+            contentDescription = "Le Borss",
+            modifier = Modifier.height(64.dp).padding(bottom = 4.dp),
+        )
         Text("Ajouter une source", style = MaterialTheme.typography.titleLarge, color = LeBorss.colors.text)
+        Text("Connecte ton abonnement IPTV", style = MaterialTheme.typography.bodyMedium,
+            color = LeBorss.colors.textMuted, modifier = Modifier.padding(bottom = 4.dp))
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             SourceType.entries.forEachIndexed { i, t ->
                 SegmentedButton(

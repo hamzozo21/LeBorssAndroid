@@ -95,4 +95,5 @@ data class WatchHistoryEntity(
     val poster: String? = null,
     val updatedAt: Long,
     val position: Long = 0,
+    val duration: Long = 0,
 )

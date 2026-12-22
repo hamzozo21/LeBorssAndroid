@@ -69,8 +69,8 @@ interface HistoryDao {
     suspend fun insertIfNew(h: WatchHistoryEntity)
     @androidx.room.Query("UPDATE watch_history SET title = :title, poster = COALESCE(:poster, poster), updatedAt = :ts WHERE url = :url")
     suspend fun touch(url: String, title: String, poster: String?, ts: Long)
-    @androidx.room.Query("UPDATE watch_history SET position = :pos, updatedAt = :ts WHERE url = :url")
-    suspend fun savePosition(url: String, pos: Long, ts: Long)
+    @androidx.room.Query("UPDATE watch_history SET position = :pos, duration = :dur, updatedAt = :ts WHERE url = :url")
+    suspend fun savePosition(url: String, pos: Long, dur: Long, ts: Long)
     @androidx.room.Query("SELECT position FROM watch_history WHERE url = :url")
     suspend fun position(url: String): Long?
     @androidx.room.Query("SELECT * FROM watch_history ORDER BY updatedAt DESC LIMIT 20")

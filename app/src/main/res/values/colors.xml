@@ -11,4 +11,5 @@
     <color name="text_secondary">#80FFFFFF</color>
     <color name="text_accent">#00E676</color>
     <color name="border">#1A00E676</color>
+    <color name="ic_launcher_bg">#05080A</color>
 </resources>

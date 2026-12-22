@@ -32,7 +32,7 @@ private val LABEL_W = 150.dp
 @Composable
 fun GuideScreen(nav: NavController) {
     val c = container()
-    val sourceId by produceState(initialValue = null as Long?) { value = c.channelRepo.activeSource()?.id }
+    val sourceId by produceState(initialValue = com.leborss.app.ui.HomeCache.sourceId) { value = c.channelRepo.activeSource()?.id?.also { com.leborss.app.ui.HomeCache.sourceId = it } }
     val channels by remember(sourceId) {
         sourceId?.let { c.channelRepo.filteredChannels(it, null, "") } ?: emptyFlow()
     }.collectAsState(initial = emptyList())

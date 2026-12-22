@@ -21,7 +21,7 @@ import kotlinx.coroutines.flow.emptyFlow
 @Composable
 fun FavorisScreen(nav: NavController) {
     val c = container()
-    val sourceId by produceState(initialValue = null as Long?) { value = c.channelRepo.activeSource()?.id }
+    val sourceId by produceState(initialValue = com.leborss.app.ui.HomeCache.sourceId) { value = c.channelRepo.activeSource()?.id?.also { com.leborss.app.ui.HomeCache.sourceId = it } }
     val favs by remember(sourceId) {
         val sid = sourceId
         if (sid == null) emptyFlow() else c.channelRepo.favoriteChannels(sid, "")

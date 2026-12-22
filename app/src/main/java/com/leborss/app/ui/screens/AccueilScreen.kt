@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.leborss.app.data.db.WatchHistoryEntity
+import com.leborss.app.ui.HomeCache
 import com.leborss.app.ui.container
 import com.leborss.app.ui.nav.Routes
 import com.leborss.app.ui.theme.LeBorss
@@ -29,13 +30,15 @@ import kotlinx.coroutines.flow.emptyFlow
 @Composable
 fun AccueilScreen(nav: NavController) {
     val c = container()
-    val sourceId by produceState(initialValue = null as Long?) { value = c.channelRepo.activeSource()?.id }
+    val sourceId by produceState(initialValue = com.leborss.app.ui.HomeCache.sourceId) { value = c.channelRepo.activeSource()?.id?.also { com.leborss.app.ui.HomeCache.sourceId = it } }
     val movies by remember(sourceId) {
         sourceId?.let { c.channelRepo.movies(it) } ?: emptyFlow()
-    }.collectAsState(initial = emptyList())
+    }.collectAsState(initial = HomeCache.movies)
     val series by remember(sourceId) {
         sourceId?.let { c.channelRepo.series(it) } ?: emptyFlow()
-    }.collectAsState(initial = emptyList())
+    }.collectAsState(initial = HomeCache.series)
+    LaunchedEffect(movies) { if (movies.isNotEmpty()) HomeCache.movies = movies }
+    LaunchedEffect(series) { if (series.isNotEmpty()) HomeCache.series = series }
 
     val history by c.channelRepo.history().collectAsState(initial = emptyList())
     val movieItems = movies.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }

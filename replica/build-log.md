@@ -72,3 +72,14 @@ serveur/appareil.
 - [ ] EPG now/next (XMLTV / get_short_epg)
 - [ ] Stalker, catch-up, favoris, parental, recherche
 - [ ] Polices Inter/Roboto, focus TV fin, reprise de lecture
+
+## 2026-12-22 — EPG + recherche + favoris
+
+- **EPG now/next** : EpgLoader (XMLTV), EpgDao, chargement xmltv.php best-effort,
+  programme en cours affiché sous chaque chaîne.
+- **Recherche** : filtre par nom dans Live.
+- **Favoris** : étoile par chaîne + chip « ★ Favoris » (FavoriteDao).
+
+### Reste
+- [ ] Licence Firebase (bloqué sans google-services.json + contrat endpoint)
+- [ ] Stalker, catch-up, contrôle parental, focus TV fin, polices Inter, reprise

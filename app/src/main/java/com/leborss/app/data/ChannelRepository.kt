@@ -2,6 +2,7 @@ package com.leborss.app.data
 
 import com.leborss.app.data.db.AppDatabase
 import com.leborss.app.data.db.ChannelEntity
+import com.leborss.app.data.db.FavoriteEntity
 import com.leborss.app.data.db.MovieEntity
 import com.leborss.app.data.db.SeriesEntity
 import com.leborss.app.data.db.SourceEntity
@@ -92,5 +93,12 @@ class ChannelRepository(
     /** Programme en cours par epgChannelId, à l'instant présent. */
     suspend fun currentEpg(): Map<String, String> =
         db.epgDao().currentAt(System.currentTimeMillis()).associate { it.epgChannelId to it.title }
+
+
+    fun favoriteIds(): Flow<List<Long>> = db.favoriteDao().channelIds()
+    suspend fun toggleFavorite(channelId: Long, isFav: Boolean) {
+        if (isFav) db.favoriteDao().remove(channelId)
+        else db.favoriteDao().add(FavoriteEntity(channelId = channelId, createdAt = System.currentTimeMillis()))
+    }
 
 }

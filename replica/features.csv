@@ -10,7 +10,7 @@ Licence liée à l'appareil (QR/deviceId),licence,should,yes,no,zxing dans l'ori
 Liste des chaînes live par groupe/catégorie,live,must,yes,partial,
 Lecteur live Media3/ExoPlayer,live,must,yes,partial,PlayerActivity v5.4 base
 Zapping chaîne précédente/suivante,live,must,yes,no,
-EPG now/next sur la liste,epg,must,yes,no,nouveau
+EPG now/next sur la liste,epg,must,yes,partial,nouveau
 Guide EPG complet (grille),epg,should,yes,no,nouveau
 Rafraîchissement EPG en arrière-plan,epg,should,yes,no,WorkManager
 Catch-up / timeshift,catchup,should,yes,no,nouveau
@@ -18,9 +18,9 @@ VOD / Films (grille de posters),vod,must,yes,partial,ébauche v5.4
 Fiche film (détail + lecture),vod,must,yes,partial,
 Séries (saisons / épisodes),series,must,yes,partial,nouveau
 Reprendre la lecture (continue watching),vod,could,yes,no,
-Favoris,favorites,should,yes,no,nouveau
+Favoris,favorites,should,yes,partial,nouveau
 Récents,home,should,yes,no,
-Recherche,search,should,yes,no,ébauche v5.4
+Recherche,search,should,yes,partial,ébauche v5.4
 Contrôle parental (PIN + verrouillage catégories),parental,should,yes,no,nouveau
 Sauvegarde / restauration des réglages,backup,could,yes,no,nouveau
 Multi-langue FR / EN / AR,settings,must,yes,no,cible validée

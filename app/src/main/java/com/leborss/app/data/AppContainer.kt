@@ -17,7 +17,13 @@ class AppContainer(context: Context) {
 
     val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
+        .readTimeout(30, TimeUnit.SECONDS)
+        .addInterceptor { chain ->
+            val req = chain.request().newBuilder()
+                .header("User-Agent", "VLC/3.0.20 LibVLC/3.0.20")
+                .build()
+            chain.proceed(req)
+        }
         .build()
 
     val xtream = XtreamClient(http, json)

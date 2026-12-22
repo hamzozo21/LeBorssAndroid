@@ -40,7 +40,7 @@ fun AddXtreamScreen(nav: NavController) {
             try { block(); loading = false
                 nav.navigate(Routes.HOME) { popUpTo(Routes.ADD_XTREAM) { inclusive = true } }
             } catch (e: XtreamException) { loading = false; error = e.message ?: "Échec."
-            } catch (e: Exception) { loading = false; error = "Serveur injoignable." }
+            } catch (e: Exception) { loading = false; error = "Erreur : " + (e.message ?: e.javaClass.simpleName) }
         }
     }
 

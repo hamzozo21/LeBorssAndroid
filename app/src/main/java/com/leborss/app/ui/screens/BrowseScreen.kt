@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -20,6 +21,7 @@ import com.leborss.app.ui.theme.LeBorss
 
 data class BrowseItem(val id: Long, val title: String, val poster: String?, val category: String?)
 
+/** Liste type Netflix : grande affiche + rangées par catégorie (Films/Séries). */
 @Composable
 fun BrowseScreen(items: List<BrowseItem>, loading: Boolean, emptyText: String, onOpen: (Long) -> Unit) {
     if (loading) {
@@ -37,45 +39,44 @@ fun BrowseScreen(items: List<BrowseItem>, loading: Boolean, emptyText: String, o
     val featured = items.first()
     val byCat = items.groupBy { it.category ?: "Autres" }
     LazyColumn(Modifier.fillMaxSize()) {
-        item { Hero(featured, onOpen) }
+        item { HeroBanner(featured) { onOpen(featured.id) } }
         byCat.forEach { (cat, list) ->
-            item {
-                Text(cat, style = MaterialTheme.typography.titleLarge, color = LeBorss.colors.text,
-                    modifier = Modifier.padding(start = 16.dp, top = 18.dp, bottom = 8.dp))
-            }
-            item {
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    items(list, key = { it.id }) { PosterCard(it, onOpen) }
-                }
-            }
+            item { PosterRail(cat, list, onOpen) }
         }
         item { Spacer(Modifier.height(16.dp)) }
     }
 }
 
 @Composable
-private fun Hero(item: BrowseItem, onOpen: (Long) -> Unit) {
-    Box(Modifier.fillMaxWidth().height(240.dp).clickable { onOpen(item.id) }) {
+fun HeroBanner(item: BrowseItem, onPlay: () -> Unit) {
+    Box(Modifier.fillMaxWidth().height(240.dp).clickable { onPlay() }) {
         AsyncImage(
             model = item.poster, contentDescription = item.title,
             contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
         )
-        Box(
-            Modifier.fillMaxSize().background(
-                Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, LeBorss.colors.bg))
-            )
-        )
+        Box(Modifier.fillMaxSize().background(
+            Brush.verticalGradient(listOf(Color.Transparent, LeBorss.colors.bg))))
         Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
             Text(item.title, style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text, maxLines = 2)
             Spacer(Modifier.height(8.dp))
-            Button(
-                onClick = { onOpen(item.id) },
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent),
-            ) { Text("Lecture") }
+            Button(onClick = onPlay, colors = ButtonDefaults.buttonColors(
+                containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent)) {
+                Text("Lecture")
+            }
+        }
+    }
+}
+
+@Composable
+fun PosterRail(title: String, items: List<BrowseItem>, onOpen: (Long) -> Unit) {
+    Column {
+        Text(title, style = MaterialTheme.typography.titleLarge, color = LeBorss.colors.text,
+            modifier = Modifier.padding(start = 16.dp, top = 18.dp, bottom = 8.dp))
+        LazyRow(
+            contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            items(items, key = { it.id }) { PosterCard(it, onOpen) }
         }
     }
 }

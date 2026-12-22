@@ -14,6 +14,7 @@ import androidx.navigation.NavController
 import com.leborss.app.ui.theme.LeBorss
 
 private enum class Tab(val label: String, val icon: ImageVector) {
+    ACCUEIL("Accueil", Icons.Filled.Home),
     LIVE("Live", Icons.Filled.LiveTv),
     FILMS("Films", Icons.Filled.Movie),
     SERIES("Séries", Icons.Filled.Tv),
@@ -21,7 +22,7 @@ private enum class Tab(val label: String, val icon: ImageVector) {
 
 @Composable
 fun HomeScaffold(nav: NavController) {
-    var tab by remember { mutableStateOf(Tab.LIVE) }
+    var tab by remember { mutableStateOf(Tab.ACCUEIL) }
     Scaffold(
         containerColor = LeBorss.colors.bg,
         topBar = { BrandHeader() },
@@ -47,6 +48,7 @@ fun HomeScaffold(nav: NavController) {
     ) { pad ->
         Box(Modifier.padding(pad)) {
             when (tab) {
+                Tab.ACCUEIL -> AccueilScreen(nav)
                 Tab.LIVE -> LiveScreen(nav)
                 Tab.FILMS -> FilmsScreen(nav)
                 Tab.SERIES -> SeriesScreen(nav)

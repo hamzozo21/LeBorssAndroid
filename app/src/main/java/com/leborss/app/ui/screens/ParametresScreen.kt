@@ -6,8 +6,11 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -16,27 +19,32 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.leborss.app.data.AppContainer
 import com.leborss.app.data.db.SettingEntity
 import com.leborss.app.data.license.LicenseState
 import com.leborss.app.ui.components.LeField
 import com.leborss.app.ui.components.PrimaryButton
 import com.leborss.app.ui.container
+import com.leborss.app.ui.nav.Routes
+import com.leborss.app.ui.theme.AccentChoices
 import com.leborss.app.ui.theme.LeBorss
 import kotlinx.coroutines.launch
+import kotlinx.serialization.builtins.MapSerializer
+import kotlinx.serialization.builtins.serializer
+import java.io.File
 
 private enum class Sec(val label: String) {
-    GENERAL("Général"), PLAYLISTS("Listes de lecture"), GUIDE("EPG (guide TV)"),
-    APPARENCE("Apparence"), LECTURE("Lecteur"), TELECOMMANDE("Télécommande"),
-    PARENTAL("Contrôle parental"), SAUVEGARDE("Sauvegarde"),
+    GENERAL("Général"), PLAYLISTS("Listes de lecture"), EPG("EPG (guide TV)"),
+    APPARENCE("Apparence"), LECTEUR("Lecteur"), TELECOMMANDE("Télécommande"),
+    PARENTAL("Contrôle parental"), DVR("Enregistrement"), SAUVEGARDE("Sauvegarde"),
     LICENCE("Licence"), APROPOS("À propos")
 }
 
 @Composable
 fun ParametresScreen(nav: NavController) {
-    var sec by remember { mutableStateOf(Sec.GENERAL) }
+    var sec by rememberSaveable { mutableStateOf(Sec.GENERAL) }
     Row(Modifier.fillMaxSize()) {
-        // Volet gauche : sections
-        Column(Modifier.width(210.dp).fillMaxHeight().background(LeBorss.colors.surface)
+        Column(Modifier.width(220.dp).fillMaxHeight().background(LeBorss.colors.surface)
             .verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
             Text("PARAMÈTRES", style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.textMuted,
                 modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
@@ -50,103 +58,283 @@ fun ParametresScreen(nav: NavController) {
                         .padding(horizontal = 16.dp, vertical = 12.dp))
             }
         }
-        // Volet droit : contenu
-        Box(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(20.dp)) {
-            when (sec) {
-                Sec.GENERAL -> GeneralSec()
-                Sec.APPARENCE -> ApparenceSec()
-                Sec.LECTURE -> LectureSec()
-                Sec.PLAYLISTS -> SimpleSec("Listes de lecture", "Gérez vos sources M3U / Xtream / Stalker. Ajout multi-playlists bientôt.")
-                Sec.TELECOMMANDE -> SimpleSec("Télécommande", "Raccourcis télécommande (chaîne +/-, OK, retour) — bientôt configurables.")
-                Sec.GUIDE -> GuideSec()
-                Sec.PARENTAL -> ParentalSec()
-                Sec.SAUVEGARDE -> SimpleSec("Sauvegarde", "Export / import des réglages et favoris — bientôt disponible.")
-                Sec.LICENCE -> LicenceSec()
-                Sec.APROPOS -> SimpleSec("À propos", "Le Borss — Votre univers IPTV\nVersion 5.4")
+        Box(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState())
+            .padding(horizontal = 24.dp, vertical = 20.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                SecTitle(sec.label)
+                when (sec) {
+                    Sec.GENERAL -> GeneralSec()
+                    Sec.PLAYLISTS -> PlaylistsSec(nav)
+                    Sec.EPG -> EpgSec()
+                    Sec.APPARENCE -> ApparenceSec()
+                    Sec.LECTEUR -> LecteurSec()
+                    Sec.TELECOMMANDE -> TelecommandeSec()
+                    Sec.PARENTAL -> ParentalSec()
+                    Sec.DVR -> DvrSec()
+                    Sec.SAUVEGARDE -> SauvegardeSec()
+                    Sec.LICENCE -> LicenceSec()
+                    Sec.APROPOS -> AproposSec()
+                }
             }
         }
     }
 }
+
+/* ---------------- Composants réutilisables ---------------- */
 
 @Composable private fun SecTitle(t: String) =
-    Text(t, style = MaterialTheme.typography.titleLarge, color = LeBorss.colors.text, modifier = Modifier.padding(bottom = 12.dp))
+    Text(t, style = MaterialTheme.typography.titleLarge, color = LeBorss.colors.text,
+        modifier = Modifier.padding(bottom = 10.dp))
 
-@Composable private fun SimpleSec(title: String, body: String) {
-    Column { SecTitle(title); Text(body, color = LeBorss.colors.textMuted, style = MaterialTheme.typography.bodyMedium) }
+@Composable private fun GroupLabel(t: String) =
+    Text(t, color = LeBorss.colors.accent, style = MaterialTheme.typography.labelMedium,
+        fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 14.dp, bottom = 4.dp))
+
+@Composable private fun RowShell(onClick: (() -> Unit)?, content: @Composable RowScope.() -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .padding(vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically, content = content)
+    Divider(color = LeBorss.colors.border, thickness = 0.5.dp)
 }
 
-@Composable private fun Chips(options: List<String>, selected: String, onSelect: (String) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        options.forEach { o ->
-            val sel = o == selected
-            Surface(color = if (sel) LeBorss.colors.accent else LeBorss.colors.surface2,
-                shape = MaterialTheme.shapes.small, modifier = Modifier.clickable { onSelect(o) }) {
-                Text(o, color = if (sel) LeBorss.colors.onAccent else LeBorss.colors.textMuted,
-                    style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+@Composable private fun TitleCol(title: String, subtitle: String?) {
+    Column {
+        Text(title, color = LeBorss.colors.text, style = MaterialTheme.typography.bodyLarge)
+        if (subtitle != null)
+            Text(subtitle, color = LeBorss.colors.textMuted, style = MaterialTheme.typography.labelMedium)
+    }
+}
+
+@Composable private fun SwitchRow(st: AppContainer, title: String, key: String, def: Boolean, subtitle: String? = null) {
+    val v = st.settings.bool(key, def)
+    RowShell(onClick = { st.settings.setBool(key, !v) }) {
+        Box(Modifier.weight(1f)) { TitleCol(title, subtitle) }
+        Switch(checked = v, onCheckedChange = { st.settings.setBool(key, it) })
+    }
+}
+
+@Composable private fun SelectRow(st: AppContainer, title: String, key: String, options: List<String>, def: String, subtitle: String? = null) {
+    val cur = st.settings.get(key, def)
+    var open by remember { mutableStateOf(false) }
+    RowShell(onClick = { open = true }) {
+        Box(Modifier.weight(1f)) { TitleCol(title, subtitle) }
+        Text(cur, color = LeBorss.colors.textMuted, style = MaterialTheme.typography.bodyMedium)
+        Icon(Icons.Filled.ChevronRight, null, tint = LeBorss.colors.textMuted)
+    }
+    if (open) {
+        AlertDialog(
+            onDismissRequest = { open = false },
+            confirmButton = {},
+            title = { Text(title, color = LeBorss.colors.text) },
+            containerColor = LeBorss.colors.surface,
+            text = {
+                Column {
+                    options.forEach { o ->
+                        Row(Modifier.fillMaxWidth().clickable { st.settings.set(key, o); open = false }
+                            .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = o == cur, onClick = { st.settings.set(key, o); open = false })
+                            Spacer(Modifier.width(8.dp))
+                            Text(o, color = LeBorss.colors.text)
+                        }
+                    }
+                }
+            })
+    }
+}
+
+@Composable private fun TextRow(st: AppContainer, title: String, key: String, def: String, placeholder: String, keyboard: KeyboardType = KeyboardType.Text) {
+    val cur = st.settings.get(key, def)
+    var open by remember { mutableStateOf(false) }
+    RowShell(onClick = { open = true }) {
+        Box(Modifier.weight(1f)) { TitleCol(title, cur.ifBlank { "Non définie" }) }
+        Icon(Icons.Filled.ChevronRight, null, tint = LeBorss.colors.textMuted)
+    }
+    if (open) {
+        var draft by remember { mutableStateOf(cur) }
+        AlertDialog(
+            onDismissRequest = { open = false },
+            containerColor = LeBorss.colors.surface,
+            title = { Text(title, color = LeBorss.colors.text) },
+            text = { LeField(draft, { draft = it }, placeholder, keyboard = keyboard) },
+            confirmButton = { TextButton({ st.settings.set(key, draft.trim()); open = false }) { Text("OK") } },
+            dismissButton = { TextButton({ open = false }) { Text("Annuler") } })
+    }
+}
+
+@Composable private fun ActionRow(title: String, subtitle: String? = null, onClick: () -> Unit) {
+    RowShell(onClick = onClick) {
+        Box(Modifier.weight(1f)) {
+            Column {
+                Text(title, color = LeBorss.colors.accent, style = MaterialTheme.typography.bodyLarge)
+                if (subtitle != null) Text(subtitle, color = LeBorss.colors.textMuted, style = MaterialTheme.typography.labelMedium)
             }
         }
     }
 }
 
-@Composable private fun Setting(key: String, default: String): Pair<String, (String) -> Unit> {
-    val c = container(); val scope = rememberCoroutineScope()
-    var v by remember { mutableStateOf(default) }
-    LaunchedEffect(key) { c.db.settingDao().get(key)?.let { v = it } }
-    return v to { nv: String -> v = nv; scope.launch { c.db.settingDao().put(SettingEntity(key, nv)) } }
+@Composable private fun InfoRow(title: String, value: String) {
+    RowShell(onClick = null) {
+        Box(Modifier.weight(1f)) { TitleCol(title, null) }
+        Text(value, color = LeBorss.colors.textMuted, style = MaterialTheme.typography.bodyMedium)
+    }
 }
 
+/* ---------------- Sections ---------------- */
+
 @Composable private fun GeneralSec() {
-    Column(verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        SecTitle("Général")
-        val (lang, setLang) = Setting("lang", "Français")
-        Column { Label("Langue de l'interface"); Chips(listOf("Français", "English", "العربية"), lang, setLang) }
-        val (start, setStart) = Setting("start_screen", "Accueil")
-        Column { Label("Au lancement de l'app"); Chips(listOf("Accueil", "Live", "Reprendre"), start, setStart) }
+    val c = container()
+    SelectRow(c, "Langue de l'interface", "lang", listOf("Système", "Français", "English", "العربية"), "Système")
+    SelectRow(c, "Au lancement de l'app", "start_screen", listOf("Accueil", "Live", "Dernière chaîne"), "Accueil")
+    SwitchRow(c, "Démarrer au démarrage d'Android", "autostart_boot", false)
+    SwitchRow(c, "Démarrer au réveil de la mise en veille", "autostart_wake", false, "Peut ne pas fonctionner sur tous les appareils")
+    SwitchRow(c, "Lancer la dernière chaîne au démarrage", "autoplay_last", false)
+    SwitchRow(c, "Mode image dans l'image (PiP) sur Accueil", "pip_home", false)
+    SwitchRow(c, "Confirmer la sortie par une 2ᵉ pression sur Retour", "confirm_exit", true)
+    GroupLabel("Réseau")
+    TextRow(c, "User-Agent", "user_agent", "", "VLC/3.0.20 LibVLC/3.0.20")
+    TextRow(c, "UDP proxy (adresse:port)", "udp_proxy", "", "192.168.1.10:8080")
+}
+
+@Composable private fun PlaylistsSec(nav: NavController) {
+    val c = container(); val scope = rememberCoroutineScope()
+    val sources by c.channelRepo.sources().collectAsState(initial = emptyList())
+    if (sources.isEmpty()) {
+        Text("Aucune liste pour le moment.", color = LeBorss.colors.textMuted,
+            modifier = Modifier.padding(vertical = 8.dp))
+    } else {
+        sources.forEach { s ->
+            RowShell(onClick = { scope.launch { c.db.sourceDao().setActive(s.id) } }) {
+                Box(Modifier.weight(1f)) {
+                    TitleCol(s.name, "${s.type.uppercase()}${if (s.active) " · active" else ""}")
+                }
+                if (s.active) Text("✓", color = LeBorss.colors.accent, style = MaterialTheme.typography.titleLarge)
+            }
+        }
     }
+    ActionRow("Ajouter une liste de lecture", "Xtream Codes / M3U") { nav.navigate(Routes.ADD_XTREAM) }
+    SwitchRow(c, "Mise à jour au démarrage de l'application", "pl_update_boot", false)
+}
+
+@Composable private fun EpgSec() {
+    val c = container(); val scope = rememberCoroutineScope()
+    var count by remember { mutableStateOf(-1) }
+    var busy by remember { mutableStateOf(false) }
+    var msg by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(Unit) { count = runCatching { c.channelRepo.epgCount() }.getOrDefault(0) }
+    GroupLabel("Sources EPG")
+    SelectRow(c, "Jours d'EPG à conserver", "epg_days", listOf("1", "3", "7", "14"), "3")
+    SwitchRow(c, "Stocker les descriptions des programmes", "epg_store_desc", true)
+    GroupLabel("Options de mise à jour")
+    SelectRow(c, "Intervalle de mise à jour (heures)", "epg_interval", listOf("Aucun", "6", "12", "24"), "12")
+    SwitchRow(c, "Mise à jour au démarrage de l'application", "epg_update_boot", true)
+    SwitchRow(c, "Mise à jour au changement de liste", "epg_update_pl", true)
+    ActionRow(if (busy) "Mise à jour en cours…" else "Mettre à jour l'EPG") {
+        if (!busy) { busy = true; scope.launch {
+            count = runCatching { c.channelRepo.refreshEpgNow() }.getOrDefault(count)
+            c.settings.set("epg_last", nowLabel()); busy = false; msg = "EPG mis à jour."
+        } }
+    }
+    ActionRow("Effacer l'EPG") { scope.launch { c.channelRepo.clearEpg(); count = 0; msg = "EPG effacé." } }
+    GroupLabel("Statut")
+    InfoRow("Programmes en base", if (count < 0) "…" else "$count")
+    InfoRow("Dernière mise à jour", c.settings.get("epg_last", "Jamais"))
+    msg?.let { Text(it, color = LeBorss.colors.success, modifier = Modifier.padding(top = 8.dp)) }
 }
 
 @Composable private fun ApparenceSec() {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        SecTitle("Apparence")
-        Label("Thème"); Text("Sombre (violet)", color = LeBorss.colors.textMuted)
-        Text("Le changement de couleur d'accent arrive bientôt.", color = LeBorss.colors.textMuted,
-            style = MaterialTheme.typography.labelMedium)
-    }
+    val c = container()
+    SelectRow(c, "Couleurs du thème", "accent", AccentChoices.keys.toList(), "Violet", "Change l'accent en direct")
+    SelectRow(c, "Taille du texte", "text_size", listOf("Petite", "Moyenne", "Grande", "Très grande"), "Moyenne")
+    SelectRow(c, "Transparence de l'interface", "ui_opacity", listOf("0 %", "25 %", "50 %", "75 %"), "50 %")
+    GroupLabel("Contenu")
+    SwitchRow(c, "Afficher les logos des chaînes", "show_logos", true)
+    SwitchRow(c, "Afficher les numéros de chaîne", "show_numbers", true)
+    SwitchRow(c, "Afficher les notes (★) sur les affiches", "show_ratings", true)
 }
 
-@Composable private fun LectureSec() {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        SecTitle("Lecture")
-        val (ext, setExt) = Setting("player_ext", "Interne")
-        Label("Lecteur"); Chips(listOf("Interne", "VLC externe"), ext, setExt)
-        val (ratio, setRatio) = Setting("aspect", "Ajusté")
-        Label("Format d'image"); Chips(listOf("Ajusté", "Remplir", "16:9"), ratio, setRatio)
-    }
+@Composable private fun LecteurSec() {
+    val c = container()
+    SelectRow(c, "Mémoire tampon", "buffer", listOf("Petit", "Moyen", "Grand", "Très grand"), "Moyen")
+    SelectRow(c, "Décodeur vidéo", "dec_video", listOf("Matériel", "Logiciel", "Auto"), "Matériel")
+    SelectRow(c, "Décodeur audio", "dec_audio", listOf("Matériel", "Logiciel", "Auto"), "Matériel")
+    SelectRow(c, "Format d'image", "aspect", listOf("Ajusté", "Remplir", "16:9", "4:3"), "Ajusté")
+    SelectRow(c, "Fréquence d'images automatique (AFR)", "afr", listOf("Off", "Sans resync", "Avec resync"), "Off")
+    SwitchRow(c, "Audio passthrough", "audio_passthrough", false)
+    SwitchRow(c, "Piste audio surround par défaut", "audio_surround", false)
+    SelectRow(c, "Sauts dans le temps (secondes)", "seek_step", listOf("10", "30", "60", "90"), "30")
+    SwitchRow(c, "Utiliser un lecteur externe", "player_ext", false)
 }
 
-@Composable private fun GuideSec() {
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        SecTitle("Guide TV")
-        val (days, setDays) = Setting("epg_days", "3")
-        Label("Jours d'EPG à charger"); Chips(listOf("1", "3", "7"), days, setDays)
-    }
+@Composable private fun TelecommandeSec() {
+    val c = container()
+    GroupLabel("Guide TV")
+    SwitchRow(c, "Haut/Bas pour changer de chaîne dans le guide", "rc_guide_updown", true)
+    GroupLabel("Lecteur")
+    SwitchRow(c, "OK affiche les informations du programme", "rc_ok_info", true)
+    SwitchRow(c, "Chaîne +/- pour changer de chaîne", "rc_chplus", true)
+    GroupLabel("Replay / Catch-up")
+    SwitchRow(c, "RW/FF/Pause pour se déplacer pendant un replay", "rc_rwff", true)
+    SwitchRow(c, "Gauche/Droite pour se déplacer pendant un replay", "rc_leftright", false)
+    SwitchRow(c, "Bas/Haut pour rechercher pendant le replay", "rc_downup_search", false)
 }
 
 @Composable private fun ParentalSec() {
     val c = container(); val scope = rememberCoroutineScope()
+    val enabled = c.settings.bool("parental_on", false)
     var pin by remember { mutableStateOf("") }
     var saved by remember { mutableStateOf<String?>(null) }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SecTitle("Contrôle parental")
-        Text("Code PIN pour verrouiller les catégories adultes.", color = LeBorss.colors.textMuted,
-            style = MaterialTheme.typography.bodyMedium)
-        LeField(pin, { if (it.length <= 4 && it.all(Char::isDigit)) pin = it }, "PIN (4 chiffres)",
+    SwitchRow(c, "Activer le contrôle parental", "parental_on", false)
+    if (enabled) {
+        Text("Définir ou changer le code PIN (4 chiffres).", color = LeBorss.colors.textMuted,
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
+        LeField(pin, { if (it.length <= 4 && it.all(Char::isDigit)) pin = it }, "Code PIN",
             password = true, keyboard = KeyboardType.NumberPassword)
+        Spacer(Modifier.height(8.dp))
         PrimaryButton("Enregistrer le PIN", enabled = pin.length == 4) {
             scope.launch { c.db.settingDao().put(SettingEntity("parental_pin", pin)); saved = "PIN enregistré."; pin = "" }
         }
-        saved?.let { Text(it, color = LeBorss.colors.success) }
+        saved?.let { Text(it, color = LeBorss.colors.success, modifier = Modifier.padding(top = 8.dp)) }
+        GroupLabel("PIN requis pour")
+        SwitchRow(c, "Ouvrir les Réglages", "pin_settings", false)
+        SwitchRow(c, "Gérer les listes de lecture", "pin_playlists", false)
+        SwitchRow(c, "Les catégories adultes (XXX)", "pin_adult", true)
     }
+}
+
+@Composable private fun DvrSec() {
+    val c = container()
+    Text("Options avancées façon TiviMate.", color = LeBorss.colors.textMuted,
+        style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
+    SwitchRow(c, "Recherche globale (chaînes, films, séries)", "feat_search", true)
+    SwitchRow(c, "Rappels de programmes", "feat_reminders", true)
+    SwitchRow(c, "Enregistrement (DVR)", "feat_dvr", false, "Nécessite un espace de stockage")
+    SwitchRow(c, "VOD (films & séries)", "feat_vod", true)
+    SelectRow(c, "Dossier d'enregistrement", "dvr_folder", listOf("Stockage interne", "Carte SD"), "Stockage interne")
+}
+
+@Composable private fun SauvegardeSec() {
+    val c = container(); val ctx = LocalContext.current; val scope = rememberCoroutineScope()
+    var msg by remember { mutableStateOf<String?>(null) }
+    val file = remember { File(ctx.getExternalFilesDir(null), "leborss-backup.json") }
+    val ser = MapSerializer(String.serializer(), String.serializer())
+    Text("Exporte / restaure tous tes réglages dans un fichier local.", color = LeBorss.colors.textMuted,
+        style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 8.dp))
+    ActionRow("Sauvegarder les données", file.absolutePath) {
+        scope.launch {
+            runCatching { file.writeText(c.json.encodeToString(ser, c.settings.snapshot())) }
+                .onSuccess { msg = "Sauvegarde écrite." }
+                .onFailure { msg = "Échec : ${it.message}" }
+        }
+    }
+    ActionRow("Restaurer les données", if (file.exists()) "Fichier trouvé" else "Aucun fichier") {
+        scope.launch {
+            runCatching { c.settings.restore(c.json.decodeFromString(ser, file.readText())) }
+                .onSuccess { msg = "Données restaurées." }
+                .onFailure { msg = "Aucune sauvegarde valide." }
+        }
+    }
+    msg?.let { Text(it, color = LeBorss.colors.success, modifier = Modifier.padding(top = 8.dp)) }
 }
 
 @Composable private fun LicenceSec() {
@@ -167,8 +355,7 @@ fun ParametresScreen(nav: NavController) {
         }
     }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SecTitle("Licence")
-        Label("Identifiant de cet appareil")
+        Text("Identifiant de cet appareil", color = LeBorss.colors.text, fontWeight = FontWeight.SemiBold)
         Text(deviceId, color = LeBorss.colors.text, style = MaterialTheme.typography.titleLarge)
         Text(status, color = LeBorss.colors.accent, style = MaterialTheme.typography.bodyMedium)
         LeField(code, { code = it }, "Code de licence")
@@ -179,5 +366,19 @@ fun ParametresScreen(nav: NavController) {
     }
 }
 
-@Composable private fun Label(t: String) =
-    Text(t, color = LeBorss.colors.text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+@Composable private fun AproposSec() {
+    val c = container()
+    InfoRow("Application", "Le Borss — Votre univers IPTV")
+    InfoRow("Version", "5.4")
+    SwitchRow(c, "Envoyer des statistiques anonymes", "stats_anon", true)
+    SwitchRow(c, "Mise à jour automatique de l'application", "auto_update", true)
+    SwitchRow(c, "Participer au bêta-test", "beta", false)
+    ActionRow("Rechercher des mises à jour") {}
+    ActionRow("Conditions d'utilisation") {}
+    ActionRow("Politique de confidentialité") {}
+}
+
+private fun nowLabel(): String {
+    val d = java.text.SimpleDateFormat("dd/MM/yyyy HH:mm", java.util.Locale.FRANCE)
+    return d.format(java.util.Date())
+}

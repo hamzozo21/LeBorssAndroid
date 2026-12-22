@@ -46,6 +46,7 @@ interface ChannelDao {
 @Dao
 interface SettingDao {
     @Query("SELECT value FROM setting WHERE key = :key") suspend fun get(key: String): String?
+    @Query("SELECT * FROM setting") suspend fun all(): List<SettingEntity>
     @Insert(onConflict = OnConflictStrategy.REPLACE) suspend fun put(s: SettingEntity)
 }
 

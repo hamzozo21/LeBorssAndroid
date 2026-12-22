@@ -6,6 +6,9 @@ import androidx.compose.material3.Shapes
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 
 private val LeBorssShapes = Shapes(
@@ -14,19 +17,28 @@ private val LeBorssShapes = Shapes(
     large  = RoundedCornerShape(20.dp),
 )
 
-private val DarkScheme = darkColorScheme(
-    primary = Mint, onPrimary = OnMint,
-    background = BgNight, onBackground = TextPrimary,
-    surface = SurfaceCard, onSurface = TextPrimary,
-    surfaceVariant = Surface2, onSurfaceVariant = TextMuted,
-    error = Danger,
-)
-
 @Composable
-fun LeBorssTheme(content: @Composable () -> Unit) {
-    CompositionLocalProvider(LocalLeBorssColors provides LeBorssColors()) {
+fun LeBorssTheme(
+    accent: Color = Mint,
+    onAccent: Color = OnMint,
+    textScale: Float = 1f,
+    content: @Composable () -> Unit,
+) {
+    val scheme = darkColorScheme(
+        primary = accent, onPrimary = onAccent,
+        background = BgNight, onBackground = TextPrimary,
+        surface = SurfaceCard, onSurface = TextPrimary,
+        surfaceVariant = Surface2, onSurfaceVariant = TextMuted,
+        error = Danger,
+    )
+    val colors = LeBorssColors(accent = accent, onAccent = onAccent)
+    val d = LocalDensity.current
+    CompositionLocalProvider(
+        LocalLeBorssColors provides colors,
+        LocalDensity provides Density(d.density, d.fontScale * textScale),
+    ) {
         MaterialTheme(
-            colorScheme = DarkScheme,
+            colorScheme = scheme,
             typography = LeBorssType,
             shapes = LeBorssShapes,
             content = content,

@@ -35,3 +35,14 @@ data class LeBorssColors(
 )
 
 val LocalLeBorssColors = staticCompositionLocalOf { LeBorssColors() }
+
+// Accents proposés dans Apparence → Couleurs du thème (accent, texte sur accent).
+val AccentChoices: LinkedHashMap<String, Pair<Color, Color>> = linkedMapOf(
+    "Violet" to (Color(0xFF8E24E0) to Color(0xFFFFFFFF)),
+    "Vert"   to (Color(0xFF00C853) to Color(0xFF05080A)),
+    "Bleu"   to (Color(0xFF2F6BFF) to Color(0xFFFFFFFF)),
+    "Cyan"   to (Color(0xFF00ACC1) to Color(0xFF05080A)),
+    "Orange" to (Color(0xFFF57C00) to Color(0xFF05080A)),
+    "Rouge"  to (Color(0xFFE53935) to Color(0xFFFFFFFF)),
+    "Rose"   to (Color(0xFFEC407A) to Color(0xFFFFFFFF)),
+)

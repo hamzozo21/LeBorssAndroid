@@ -5,6 +5,7 @@ import com.leborss.app.data.db.AppDatabase
 import com.leborss.app.data.license.LicenseRepository
 import com.leborss.app.data.epg.EpgRepository
 import com.leborss.app.data.xtream.XtreamClient
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
 import java.util.concurrent.TimeUnit
@@ -15,12 +16,16 @@ class AppContainer(context: Context) {
 
     val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
 
+    // Chargé de façon synchrone au démarrage : la table est minuscule et
+    // le thème + l'intercepteur en ont besoin dès la première frame.
+    val settings = SettingsStore(db.settingDao()).also { runBlocking { it.load() } }
+
     val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .addInterceptor { chain ->
             val req = chain.request().newBuilder()
-                .header("User-Agent", "VLC/3.0.20 LibVLC/3.0.20")
+                .header("User-Agent", settings.userAgent)
                 .build()
             chain.proceed(req)
         }

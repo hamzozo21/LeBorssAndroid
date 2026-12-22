@@ -143,6 +143,23 @@ class ChannelRepository(
         if (isCurrentlyFav) db.favoriteDao().remove(channelId)
         else db.favoriteDao().add(com.leborss.app.data.db.FavoriteEntity(channelId = channelId, createdAt = System.currentTimeMillis()))
     }
+
+    // --- EPG : actions manuelles depuis les Réglages ---
+    suspend fun refreshEpgNow(): Int {
+        val s = activeSource()
+        if (s != null && s.type == "xtream" && s.server != null && s.username != null && s.password != null) {
+            runCatching { epgRepo.refreshFromXtream(s.server, s.username, s.password) }
+        }
+        return db.epgDao().count()
+    }
+    suspend fun clearEpg() = db.epgDao().clear()
+    suspend fun epgCount(): Int = db.epgDao().count()
+    fun sources() = db.sourceDao().all()
 }
 
-data class MovieMeta(val plot: String?, val genre: String?, val rating: String?, val backdrop: String?)
+data class MovieMeta(
+    val plot: String? = null,
+    val genre: String? = null,
+    val rating: String? = null,
+    val backdrop: String? = null,
+)

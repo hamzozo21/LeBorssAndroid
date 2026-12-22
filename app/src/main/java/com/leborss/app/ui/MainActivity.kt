@@ -11,14 +11,23 @@ import androidx.compose.ui.platform.LocalContext
 import com.leborss.app.PlayerApp
 import com.leborss.app.data.AppContainer
 import com.leborss.app.ui.nav.AppNav
+import com.leborss.app.ui.theme.AccentChoices
 import com.leborss.app.ui.theme.LeBorss
 import com.leborss.app.ui.theme.LeBorssTheme
+import com.leborss.app.ui.theme.Mint
+import com.leborss.app.ui.theme.OnMint
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        val c = (applicationContext as PlayerApp).container
         setContent {
-            LeBorssTheme {
+            // Lectures observées : changer l'accent / la taille recompose le thème en direct.
+            val accentName = c.settings.get("accent", "Violet")
+            val sizeName = c.settings.get("text_size", "Moyenne")
+            val (accent, onAccent) = AccentChoices[accentName] ?: (Mint to OnMint)
+            val scale = when (sizeName) { "Petite" -> 0.9f; "Grande" -> 1.15f; "Très grande" -> 1.3f; else -> 1f }
+            LeBorssTheme(accent = accent, onAccent = onAccent, textScale = scale) {
                 Surface(modifier = Modifier.fillMaxSize(), color = LeBorss.colors.bg) {
                     AppNav()
                 }

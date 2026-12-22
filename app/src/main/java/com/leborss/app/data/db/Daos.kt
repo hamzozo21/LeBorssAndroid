@@ -65,8 +65,14 @@ data class GroupCount(val category: String, val count: Int)
 
 @androidx.room.Dao
 interface HistoryDao {
-    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
-    suspend fun put(h: WatchHistoryEntity)
+    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.IGNORE)
+    suspend fun insertIfNew(h: WatchHistoryEntity)
+    @androidx.room.Query("UPDATE watch_history SET title = :title, poster = COALESCE(:poster, poster), updatedAt = :ts WHERE url = :url")
+    suspend fun touch(url: String, title: String, poster: String?, ts: Long)
+    @androidx.room.Query("UPDATE watch_history SET position = :pos, updatedAt = :ts WHERE url = :url")
+    suspend fun savePosition(url: String, pos: Long, ts: Long)
+    @androidx.room.Query("SELECT position FROM watch_history WHERE url = :url")
+    suspend fun position(url: String): Long?
     @androidx.room.Query("SELECT * FROM watch_history ORDER BY updatedAt DESC LIMIT 20")
     fun recent(): kotlinx.coroutines.flow.Flow<List<WatchHistoryEntity>>
     @androidx.room.Query("DELETE FROM watch_history") suspend fun clear()

@@ -18,6 +18,7 @@ import coil.compose.AsyncImage
 import com.leborss.app.data.MovieMeta
 import com.leborss.app.data.db.MovieEntity
 import com.leborss.app.ui.container
+import kotlinx.coroutines.launch
 import com.leborss.app.ui.nav.Routes
 import com.leborss.app.ui.theme.LeBorss
 import kotlinx.coroutines.flow.emptyFlow
@@ -55,7 +56,11 @@ fun MovieDetailScreen(nav: NavController, movieId: Long) {
                 }
             }
         }
-        Button(onClick = { nav.navigate(Routes.player(m.streamUrl, m.title)) },
+        val scope = rememberCoroutineScope()
+        Button(onClick = {
+            scope.launch { runCatching { c.channelRepo.recordPlay(m.streamUrl, m.title, m.poster) } }
+            nav.navigate(Routes.player(m.streamUrl, m.title))
+        },
             colors = ButtonDefaults.buttonColors(containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent),
             modifier = Modifier.padding(16.dp)) { Text("Regarder") }
         meta?.plot?.takeIf { it.isNotBlank() }?.let {

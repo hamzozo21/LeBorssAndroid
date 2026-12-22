@@ -88,6 +88,26 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
     val canRecord = c.settings.bool("feat_dvr", false)
     DisposableEffect(Unit) { onDispose { recorder.stop() } }
     LaunchedEffect(currentUrl) { runCatching { c.channelRepo.recordPlay(currentUrl, currentTitle) } }
+    // Reprise à la position sauvegardée (VOD seulement) + sauvegarde périodique
+    LaunchedEffect(currentUrl) {
+        val target = runCatching { c.channelRepo.resumePosition(currentUrl) }.getOrDefault(0L)
+        if (target > 5000) {
+            var tries = 0
+            while (tries < 50) {
+                val d = player.duration
+                if (d > 0 && d != androidx.media3.common.C.TIME_UNSET) {
+                    if (target < d) player.seekTo(target); break
+                }
+                kotlinx.coroutines.delay(200); tries++
+            }
+        }
+        while (true) {
+            kotlinx.coroutines.delay(10_000)
+            val d = player.duration
+            if (d > 0 && d != androidx.media3.common.C.TIME_UNSET)
+                runCatching { c.channelRepo.savePosition(currentUrl, player.currentPosition) }
+        }
+    }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(

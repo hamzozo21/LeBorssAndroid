@@ -180,8 +180,14 @@ class ChannelRepository(
 
     // Historique « Continuer à regarder »
     fun history() = db.historyDao().recent()
-    suspend fun recordPlay(url: String, title: String, poster: String? = null) =
-        db.historyDao().put(com.leborss.app.data.db.WatchHistoryEntity(url, title, poster, System.currentTimeMillis()))
+    suspend fun recordPlay(url: String, title: String, poster: String? = null) {
+        val now = System.currentTimeMillis()
+        db.historyDao().insertIfNew(com.leborss.app.data.db.WatchHistoryEntity(url, title, poster, now, 0))
+        db.historyDao().touch(url, title, poster, now)
+    }
+    suspend fun savePosition(url: String, pos: Long) =
+        db.historyDao().savePosition(url, pos, System.currentTimeMillis())
+    suspend fun resumePosition(url: String): Long = db.historyDao().position(url) ?: 0L
 
     fun favoriteIds(): Flow<List<Long>> = db.favoriteDao().channelIds()
 

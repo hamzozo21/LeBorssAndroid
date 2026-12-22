@@ -21,6 +21,7 @@ import com.leborss.app.ui.container
 import com.leborss.app.ui.nav.Routes
 import com.leborss.app.ui.theme.LeBorss
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.*
 
@@ -77,11 +78,19 @@ fun GuideScreen(nav: NavController) {
                 Text("Aucune chaîne", color = LeBorss.colors.textMuted)
             }
         } else {
+            val scope = rememberCoroutineScope()
             LazyColumn(Modifier.fillMaxSize()) {
                 items(channels, key = { it.id }) { ch ->
-                    GuideRow(ch, progs[ch.epgChannelId].orEmpty(), windowStart, totalW, hScroll, tf) {
-                        nav.navigate(Routes.player(ch.streamUrl, ch.name))
-                    }
+                    GuideRow(
+                        ch, progs[ch.epgChannelId].orEmpty(), windowStart, totalW, hScroll, tf,
+                        onLive = { nav.navigate(Routes.player(ch.streamUrl, ch.name)) },
+                        onReplay = { p ->
+                            scope.launch {
+                                val u = runCatching { c.channelRepo.catchupUrl(ch, p.startAt, p.stopAt) }.getOrNull()
+                                nav.navigate(Routes.player(u ?: ch.streamUrl, "${ch.name} • ${p.title}"))
+                            }
+                        },
+                    )
                 }
             }
         }
@@ -92,11 +101,11 @@ fun GuideScreen(nav: NavController) {
 private fun GuideRow(
     ch: ChannelEntity, programmes: List<EpgProgrammeEntity>, windowStart: Long,
     totalW: androidx.compose.ui.unit.Dp, hScroll: androidx.compose.foundation.ScrollState,
-    tf: SimpleDateFormat, onClick: () -> Unit,
+    tf: SimpleDateFormat, onLive: () -> Unit, onReplay: (EpgProgrammeEntity) -> Unit,
 ) {
     val now = System.currentTimeMillis()
     Row(Modifier.height(60.dp).padding(vertical = 2.dp)) {
-        Row(Modifier.width(LABEL_W).fillMaxHeight().clickable(onClick = onClick).padding(horizontal = 8.dp),
+        Row(Modifier.width(LABEL_W).fillMaxHeight().clickable(onClick = onLive).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if ((ch.number ?: 0) > 0)
                 Text("${ch.number}", color = LeBorss.colors.textMuted,
@@ -117,18 +126,20 @@ private fun GuideRow(
                     val w = (endMin - startMin)
                     if (w > 1f) {
                         val isNow = now in p.startAt until p.stopAt
+                        val isPast = p.stopAt <= now
                         Surface(
                             color = if (isNow) LeBorss.colors.accent else LeBorss.colors.surface,
                             shape = RoundedCornerShape(6.dp),
                             modifier = Modifier.offset(x = (startMin * MIN_W).dp)
                                 .width((w * MIN_W).dp).fillMaxHeight().padding(1.dp)
-                                .clickable(onClick = onClick),
+                                .clickable { if (isPast) onReplay(p) else onLive() },
                         ) {
                             Column(Modifier.padding(horizontal = 6.dp, vertical = 4.dp)) {
                                 Text(p.title, color = if (isNow) LeBorss.colors.onAccent else LeBorss.colors.text,
                                     style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                                Text(tf.format(Date(p.startAt)),
-                                    color = if (isNow) LeBorss.colors.onAccent else LeBorss.colors.textMuted,
+                                Text((if (isPast) "⟲ " else "") + tf.format(Date(p.startAt)),
+                                    color = if (isNow) LeBorss.colors.onAccent
+                                        else if (isPast) LeBorss.colors.accent else LeBorss.colors.textMuted,
                                     style = MaterialTheme.typography.labelMedium, maxLines = 1)
                             }
                         }

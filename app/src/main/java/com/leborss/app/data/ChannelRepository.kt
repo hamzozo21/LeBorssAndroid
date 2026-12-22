@@ -135,6 +135,19 @@ class ChannelRepository(
         return xtream.seriesEpisodes(src.server!!, src.username!!, src.password!!, seriesRef)
     }
 
+    /** URL de catch-up (timeshift) Xtream pour un programme passé. Best-effort. */
+    suspend fun catchupUrl(ch: ChannelEntity, startAt: Long, stopAt: Long): String? {
+        val s = activeSource() ?: return null
+        if (s.type != "xtream" || s.server == null || s.username == null || s.password == null) return null
+        val streamId = ch.streamUrl.substringAfterLast('/').substringBeforeLast('.')
+        if (streamId.isBlank()) return null
+        val dur = ((stopAt - startAt) / 60000L).coerceAtLeast(1)
+        val fmt = java.text.SimpleDateFormat("yyyy-MM-dd:HH-mm", java.util.Locale.US)
+        val start = fmt.format(java.util.Date(startAt))
+        return "${s.server.trimEnd('/')}/streaming/timeshift.php?username=${s.username}" +
+            "&password=${s.password}&stream=$streamId&start=$start&duration=$dur"
+    }
+
     suspend fun seriesDetails(seriesRef: Long): XtreamClient.SeriesDetails {
         val src = activeSource() ?: return XtreamClient.SeriesDetails(null, emptyList())
         if (src.type != "xtream") return XtreamClient.SeriesDetails(null, emptyList())

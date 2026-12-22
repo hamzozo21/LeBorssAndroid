@@ -8,7 +8,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -30,9 +32,12 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
+import com.leborss.app.data.StreamRecorder
 import com.leborss.app.data.db.ChannelEntity
 import com.leborss.app.ui.container
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.launch
+import java.io.File
 
 @OptIn(UnstableApi::class)
 @Composable
@@ -75,11 +80,36 @@ fun PlayerScreen(url: String, title: String) {
         barVisible = false
     }
 
+    val recScope = rememberCoroutineScope()
+    val recorder = remember { StreamRecorder(c.http, c.settings.userAgent) }
+    var recording by remember { mutableStateOf(false) }
+    val canRecord = c.settings.bool("feat_dvr", false)
+    DisposableEffect(Unit) { onDispose { recorder.stop() } }
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
             factory = { PlayerView(it).apply { this.player = player; resizeMode = resize } },
             modifier = Modifier.fillMaxSize(),
         )
+        if (canRecord) {
+            IconButton(
+                onClick = {
+                    if (recording) { recorder.stop(); recording = false }
+                    else {
+                        val dir = File(context.getExternalFilesDir(null), "records").apply { mkdirs() }
+                        val safe = currentTitle.replace(Regex("[^A-Za-z0-9]+"), "_").take(40)
+                        val f = File(dir, "${safe}_${System.currentTimeMillis()}.ts")
+                        recording = true
+                        recScope.launch { recorder.record(currentUrl, f); recording = false }
+                    }
+                },
+                modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+            ) {
+                Icon(if (recording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord,
+                    contentDescription = "Enregistrer",
+                    tint = if (recording) Color.Red else Color.White)
+            }
+        }
         if (isLive) {
             // Bouton pour ouvrir la barre de zapping
             FilledTonalButton(

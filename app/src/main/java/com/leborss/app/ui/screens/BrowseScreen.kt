@@ -3,9 +3,11 @@ package com.leborss.app.ui.screens
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -16,6 +18,9 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clipToBounds
 import coil.compose.AsyncImage
 import com.leborss.app.ui.theme.LeBorss
 
@@ -77,6 +82,37 @@ fun PosterRail(title: String, items: List<BrowseItem>, onOpen: (Long) -> Unit) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             items(items, key = { it.id }) { PosterCard(it, onOpen) }
+        }
+    }
+}
+
+/** Rangée classée « Top … de la semaine » avec gros numéro façon Atlas Pro. */
+@Composable
+fun NumberedRail(title: String, items: List<BrowseItem>, onOpen: (Long) -> Unit) {
+    if (items.isEmpty()) return
+    Column {
+        Text(title, style = MaterialTheme.typography.titleLarge, color = LeBorss.colors.text,
+            modifier = Modifier.padding(start = 16.dp, top = 18.dp, bottom = 8.dp))
+        LazyRow(
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            itemsIndexed(items.take(10), key = { _, it -> it.id }) { i, item ->
+                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.clickable { onOpen(item.id) }) {
+                    Text(
+                        "${i + 1}",
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontSize = 72.sp, fontWeight = FontWeight.Black),
+                        color = LeBorss.colors.textMuted,
+                    )
+                    AsyncImage(
+                        model = item.poster, contentDescription = item.title,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.offset(x = (-14).dp).width(104.dp).height(156.dp)
+                            .clip(RoundedCornerShape(12.dp)),
+                    )
+                }
+            }
         }
     }
 }

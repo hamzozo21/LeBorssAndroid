@@ -95,6 +95,8 @@ class ChannelRepository(
 
     fun channels(sourceId: Long): Flow<List<ChannelEntity>> = db.channelDao().bySource(sourceId)
     fun groups(sourceId: Long): Flow<List<String>> = db.channelDao().distinctGroups(sourceId)
+    fun filteredChannels(sourceId: Long, group: String?, q: String) = db.channelDao().filtered(sourceId, group, q)
+    fun favoriteChannels(sourceId: Long, q: String) = db.channelDao().favorites(sourceId, q)
     fun movies(sourceId: Long): Flow<List<MovieEntity>> = db.vodDao().movies(sourceId)
     fun series(sourceId: Long): Flow<List<SeriesEntity>> = db.vodDao().series(sourceId)
 

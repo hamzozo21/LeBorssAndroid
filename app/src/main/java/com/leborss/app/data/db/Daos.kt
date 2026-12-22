@@ -26,6 +26,17 @@ interface ChannelDao {
     @Query("SELECT DISTINCT groupName FROM channel WHERE sourceId = :sourceId AND groupName IS NOT NULL ORDER BY groupName")
     fun distinctGroups(sourceId: Long): Flow<List<String>>
 
+    @Query("""SELECT * FROM channel WHERE sourceId = :sourceId
+        AND (:group IS NULL OR groupName = :group)
+        AND (:q = '' OR name LIKE '%' || :q || '%')
+        ORDER BY number, name""")
+    fun filtered(sourceId: Long, group: String?, q: String): Flow<List<ChannelEntity>>
+
+    @Query("""SELECT c.* FROM channel c INNER JOIN favorite f ON c.id = f.channelId
+        WHERE c.sourceId = :sourceId AND (:q = '' OR c.name LIKE '%' || :q || '%')
+        ORDER BY c.number, c.name""")
+    fun favorites(sourceId: Long, q: String): Flow<List<ChannelEntity>>
+
     @Transaction
     suspend fun replaceLive(sourceId: Long, channels: List<ChannelEntity>) {
         clear(sourceId); insertAll(channels)

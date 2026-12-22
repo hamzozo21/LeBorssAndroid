@@ -53,11 +53,16 @@ fun AccueilScreen(nav: NavController) {
     LazyColumn(Modifier.fillMaxSize()) {
         item { HeroBanner(hero) { if (heroIsMovie) openMovie(hero.id) else openSeries(hero.id) } }
         if (movieItems.isNotEmpty()) {
-            item { PosterRail("Top films", movieItems.take(20), openMovie) }
-            item { PosterRail("Films récents", movieItems.takeLast(20).reversed(), openMovie) }
+            item { NumberedRail("Top films de la semaine", movieItems.take(10), openMovie) }
         }
         if (seriesItems.isNotEmpty()) {
-            item { PosterRail("Séries", seriesItems.take(20), openSeries) }
+            item { NumberedRail("Top séries de la semaine", seriesItems.take(10), openSeries) }
+        }
+        if (movieItems.isNotEmpty()) {
+            item { PosterRail("Récemment ajouté", movieItems.takeLast(20).reversed(), openMovie) }
+        }
+        if (seriesItems.isNotEmpty()) {
+            item { PosterRail("Séries", seriesItems.take(30), openSeries) }
         }
         item { Spacer(Modifier.height(16.dp)) }
     }

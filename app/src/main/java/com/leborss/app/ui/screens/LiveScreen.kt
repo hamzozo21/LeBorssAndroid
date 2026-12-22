@@ -28,6 +28,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
 private const val FAVS = "\u2605 Favoris"
+private const val ALL = "Tous"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,25 +36,27 @@ fun LiveScreen(nav: NavController) {
     val c = container()
     val scope = rememberCoroutineScope()
     val sourceId by produceState(initialValue = null as Long?) { value = c.channelRepo.activeSource()?.id }
-    val channels by remember(sourceId) {
-        sourceId?.let { c.channelRepo.channels(it) } ?: emptyFlow()
-    }.collectAsState(initial = emptyList())
     val groups by remember(sourceId) {
         sourceId?.let { c.channelRepo.groups(it) } ?: emptyFlow()
     }.collectAsState(initial = emptyList())
-    val favs by c.channelRepo.favoriteIds().collectAsState(initial = emptyList())
-    val epg by produceState(initialValue = emptyMap<String, String>(), sourceId, channels.size) {
-        value = runCatching { c.channelRepo.currentEpg() }.getOrDefault(emptyMap())
-    }
+    val favSet by c.channelRepo.favoriteIds().collectAsState(initial = emptyList())
 
     var query by remember { mutableStateOf("") }
-    var selected by remember { mutableStateOf<String?>(null) }
-    val favSet = favs.toSet()
-    val shown = remember(channels, selected, query, favSet) {
-        channels.asSequence()
-            .filter { selected == null || (if (selected == FAVS) it.id in favSet else it.groupName == selected) }
-            .filter { query.isBlank() || it.name.contains(query, ignoreCase = true) }
-            .toList()
+    var selected by remember { mutableStateOf(ALL) }
+
+    // Filtrage côté base de données (fluide même sur de très grosses listes)
+    val shown by remember(sourceId, selected, query) {
+        val sid = sourceId
+        when {
+            sid == null -> emptyFlow()
+            selected == FAVS -> c.channelRepo.favoriteChannels(sid, query.trim())
+            else -> c.channelRepo.filteredChannels(sid, if (selected == ALL) null else selected, query.trim())
+        }
+    }.collectAsState(initial = emptyList())
+
+    val favIds = favSet.toSet()
+    val epg by produceState(initialValue = emptyMap<String, String>(), sourceId) {
+        value = runCatching { c.channelRepo.currentEpg() }.getOrDefault(emptyMap())
     }
 
     Column(Modifier.fillMaxSize()) {
@@ -77,11 +80,11 @@ fun LiveScreen(nav: NavController) {
                 contentPadding = PaddingValues(horizontal = 16.dp),
             ) {
                 item { CategoryChip(FAVS, selected == FAVS) { selected = FAVS } }
-                item { CategoryChip("Tous", selected == null) { selected = null } }
+                item { CategoryChip(ALL, selected == ALL) { selected = ALL } }
                 items(groups) { g -> CategoryChip(g, selected == g) { selected = g } }
             }
         }
-        if (sourceId != null && channels.isEmpty()) {
+        if (sourceId != null && shown.isEmpty() && query.isBlank() && selected == ALL) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 CircularProgressIndicator(color = LeBorss.colors.accent)
             }
@@ -95,8 +98,8 @@ fun LiveScreen(nav: NavController) {
             ) {
                 gridItems(shown, key = { it.id }) { ch ->
                     ChannelTile(
-                        ch = ch, now = epg[ch.epgChannelId], isFav = ch.id in favSet,
-                        onToggleFav = { scope.launch { c.channelRepo.toggleFavorite(ch.id, ch.id in favSet) } },
+                        ch = ch, now = epg[ch.epgChannelId], isFav = ch.id in favIds,
+                        onToggleFav = { scope.launch { c.channelRepo.toggleFavorite(ch.id, ch.id in favIds) } },
                         onClick = { nav.navigate(Routes.player(ch.streamUrl, ch.name)) },
                     )
                 }
@@ -123,20 +126,15 @@ private fun ChannelTile(
     onToggleFav: () -> Unit, onClick: () -> Unit,
 ) {
     Surface(
-        color = LeBorss.colors.surface,
-        shape = MaterialTheme.shapes.medium,
-        onClick = onClick,
-        modifier = Modifier.fillMaxWidth(),
+        color = LeBorss.colors.surface, shape = MaterialTheme.shapes.medium,
+        onClick = onClick, modifier = Modifier.fillMaxWidth(),
     ) {
         Box {
             Column(
                 Modifier.fillMaxWidth().padding(8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Box(
-                    Modifier.fillMaxWidth().height(64.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
+                Box(Modifier.fillMaxWidth().height(64.dp), contentAlignment = Alignment.Center) {
                     AsyncImage(
                         model = ch.logo, contentDescription = null,
                         contentScale = ContentScale.Fit,
@@ -144,15 +142,11 @@ private fun ChannelTile(
                     )
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(
-                    ch.name, style = MaterialTheme.typography.labelMedium,
-                    color = LeBorss.colors.text, maxLines = 1, textAlign = TextAlign.Center,
-                )
-                Text(
-                    now ?: " ", style = MaterialTheme.typography.labelMedium,
+                Text(ch.name, style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.text,
+                    maxLines = 1, textAlign = TextAlign.Center)
+                Text(now ?: " ", style = MaterialTheme.typography.labelMedium,
                     color = if (now != null) LeBorss.colors.accent else LeBorss.colors.textMuted,
-                    maxLines = 1, textAlign = TextAlign.Center,
-                )
+                    maxLines = 1, textAlign = TextAlign.Center)
             }
             Icon(
                 imageVector = if (isFav) Icons.Filled.Star else Icons.Outlined.StarBorder,

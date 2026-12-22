@@ -26,6 +26,7 @@ interface VodDao {
     fun moviesByCategory(sourceId: Long, cat: String): Flow<List<MovieEntity>>
     @Query("SELECT * FROM movie WHERE sourceId = :sourceId ORDER BY id DESC LIMIT 500")
     fun moviesRecent(sourceId: Long): Flow<List<MovieEntity>>
+    @Query("SELECT * FROM movie WHERE id = :id") suspend fun getMovie(id: Long): MovieEntity?
 
     @Query("""SELECT category AS name, COUNT(*) AS count FROM series
         WHERE sourceId = :sourceId AND category IS NOT NULL AND category != ''

@@ -42,9 +42,7 @@ fun AccueilScreen(nav: NavController) {
     }
 
     val hero = movieItems.firstOrNull() ?: seriesItems.first()
-    val openMovie: (Long) -> Unit = { id ->
-        movies.firstOrNull { it.id == id }?.let { nav.navigate(Routes.player(it.streamUrl, it.title)) }
-    }
+    val openMovie: (Long) -> Unit = { id -> nav.navigate(Routes.movieDetail(id)) }
     val openSeries: (Long) -> Unit = { id ->
         series.firstOrNull { it.id == id }?.let { nav.navigate(Routes.seriesDetail(it.seriesRef, it.title)) }
     }

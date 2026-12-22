@@ -24,6 +24,6 @@ fun FilmsScreen(nav: NavController) {
     }.collectAsState(initial = emptyList())
     CatalogLayout("Films", categories, cat, { cat = it },
         movies.map { BrowseItem(it.id, it.title, it.poster, it.category) }) { id ->
-        movies.firstOrNull { it.id == id }?.let { nav.navigate(Routes.player(it.streamUrl, it.title)) }
+        nav.navigate(Routes.movieDetail(id))
     }
 }

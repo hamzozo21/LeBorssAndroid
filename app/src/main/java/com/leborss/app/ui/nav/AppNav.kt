@@ -18,6 +18,10 @@ fun AppNav() {
         composable(Routes.ADD_XTREAM) { AddXtreamScreen(nav) }
         composable(Routes.HOME) { HomeScaffold(nav) }
         composable(
+            Routes.MOVIE_DETAIL,
+            arguments = listOf(androidx.navigation.navArgument("id") { type = NavType.LongType }),
+        ) { entry -> MovieDetailScreen(nav, entry.arguments?.getLong("id") ?: 0L) }
+        composable(
             Routes.SERIES_DETAIL,
             arguments = listOf(
                 navArgument("ref") { type = NavType.LongType },

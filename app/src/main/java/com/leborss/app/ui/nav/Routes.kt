@@ -7,6 +7,8 @@ object Routes {
     const val HOME = "home"
     const val LIVE = "live"
     const val PLAYER = "player?url={url}&title={title}"
+    const val MOVIE_DETAIL = "movie/{id}"
+    fun movieDetail(id: Long) = "movie/$id"
     const val SERIES_DETAIL = "series/{ref}/{title}"
     fun seriesDetail(ref: Long, title: String) =
         "series/$ref/${java.net.URLEncoder.encode(title, "UTF-8")}"

@@ -63,3 +63,16 @@ data class XtreamEpisode(
     @SerialName("container_extension") val containerExtension: String? = "mp4",
     val season: Int? = null,
 )
+
+@Serializable
+data class XtreamVodInfoResp(val info: XVodInfo? = null)
+
+@Serializable
+data class XVodInfo(
+    val plot: String? = null,
+    val genre: String? = null,
+    val rating: String? = null,
+    val duration: String? = null,
+    @SerialName("backdrop_path") val backdrop: List<String> = emptyList(),
+    @SerialName("releasedate") val releaseDate: String? = null,
+)

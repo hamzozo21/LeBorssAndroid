@@ -118,6 +118,17 @@ class ChannelRepository(
     suspend fun currentEpg(): Map<String, String> =
         epgRepo.currentMap().mapValues { it.value.title }
 
+    suspend fun getMovie(id: Long) = db.vodDao().getMovie(id)
+
+    suspend fun movieMeta(movie: MovieEntity): MovieMeta? {
+        val src = activeSource() ?: return null
+        if (src.type != "xtream") return null
+        val vodId = movie.streamUrl.substringAfterLast('/').substringBeforeLast('.')
+        if (vodId.isBlank()) return null
+        val info = xtream.vodInfo(src.server!!, src.username!!, src.password!!, vodId) ?: return null
+        return MovieMeta(info.plot, info.genre, info.rating, info.backdrop.firstOrNull())
+    }
+
     private companion object {
         const val BATCH = 2000
         val VOD_WORDS = listOf("vod", "film", "movie", "cinema", "ciné", "serie", "série", "séries",
@@ -131,3 +142,5 @@ class ChannelRepository(
         else db.favoriteDao().add(com.leborss.app.data.db.FavoriteEntity(channelId = channelId, createdAt = System.currentTimeMillis()))
     }
 }
+
+data class MovieMeta(val plot: String?, val genre: String?, val rating: String?, val backdrop: String?)

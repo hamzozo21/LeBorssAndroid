@@ -110,4 +110,13 @@ class XtreamClient(
         return out
     }
 
+
+    /** Détails d'un film (get_vod_info). */
+    suspend fun vodInfo(server: String, user: String, pass: String, vodId: String): XVodInfo? =
+        runCatching {
+            json.decodeFromString<XtreamVodInfoResp>(
+                get("${base(server, user, pass)}&action=get_vod_info&vod_id=$vodId")
+            ).info
+        }.getOrNull()
+
 }

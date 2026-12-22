@@ -8,9 +8,11 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -41,7 +43,7 @@ import java.io.File
 
 @OptIn(UnstableApi::class)
 @Composable
-fun PlayerScreen(url: String, title: String) {
+fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
     val context = LocalContext.current
     val c = container()
     var currentUrl by remember { mutableStateOf(url) }
@@ -91,6 +93,19 @@ fun PlayerScreen(url: String, title: String) {
             factory = { PlayerView(it).apply { this.player = player; resizeMode = resize } },
             modifier = Modifier.fillMaxSize(),
         )
+        // Barre supérieure : retour + titre
+        Row(
+            Modifier.align(Alignment.TopStart).fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.6f), Color.Transparent)))
+                .padding(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Retour", tint = Color.White)
+            }
+            Text(currentTitle, color = Color.White, style = MaterialTheme.typography.bodyLarge,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 4.dp))
+        }
         if (canRecord) {
             IconButton(
                 onClick = {

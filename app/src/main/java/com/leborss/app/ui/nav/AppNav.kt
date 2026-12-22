@@ -41,7 +41,7 @@ fun AppNav() {
         ) { entry ->
             val url = URLDecoder.decode(entry.arguments?.getString("url") ?: "", "UTF-8")
             val title = URLDecoder.decode(entry.arguments?.getString("title") ?: "", "UTF-8")
-            PlayerScreen(url = url, title = title)
+            PlayerScreen(url = url, title = title, onBack = { nav.popBackStack() })
         }
     }
 }

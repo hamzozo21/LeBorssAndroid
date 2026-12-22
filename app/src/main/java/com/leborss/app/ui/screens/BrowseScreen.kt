@@ -1,5 +1,6 @@
 package com.leborss.app.ui.screens
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -54,19 +55,38 @@ fun BrowseScreen(items: List<BrowseItem>, loading: Boolean, emptyText: String, o
 
 @Composable
 fun HeroBanner(item: BrowseItem, onPlay: () -> Unit) {
-    Box(Modifier.fillMaxWidth().height(240.dp).clickable { onPlay() }) {
+    Box(Modifier.fillMaxWidth().height(300.dp)) {
         AsyncImage(
             model = item.poster, contentDescription = item.title,
             contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize(),
         )
+        // Dégradé bas (lisibilité du texte) + léger voile gauche
         Box(Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color.Transparent, LeBorss.colors.bg))))
-        Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-            Text(item.title, style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text, maxLines = 2)
-            Spacer(Modifier.height(8.dp))
-            Button(onClick = onPlay, colors = ButtonDefaults.buttonColors(
-                containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent)) {
-                Text("Lecture")
+            Brush.verticalGradient(0.35f to Color.Transparent, 1f to LeBorss.colors.bg)))
+        Box(Modifier.fillMaxSize().background(
+            Brush.horizontalGradient(0f to LeBorss.colors.bg.copy(alpha = 0.55f), 0.6f to Color.Transparent)))
+        Column(Modifier.align(Alignment.BottomStart).padding(20.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(item.title, style = MaterialTheme.typography.headlineSmall,
+                color = LeBorss.colors.text, maxLines = 2, fontWeight = FontWeight.Bold)
+            item.rating?.takeIf { it.isNotBlank() }?.let {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Surface(color = LeBorss.colors.accent, shape = RoundedCornerShape(6.dp)) {
+                        Text("★ $it", color = LeBorss.colors.onAccent, style = MaterialTheme.typography.labelMedium,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp))
+                    }
+                    item.category?.let { cat ->
+                        Text(cat, color = LeBorss.colors.textMuted, style = MaterialTheme.typography.labelMedium)
+                    }
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Button(onClick = onPlay, colors = ButtonDefaults.buttonColors(
+                    containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent)) {
+                    Text("▶  Lecture", fontWeight = FontWeight.SemiBold)
+                }
+                OutlinedButton(onClick = onPlay, border = BorderStroke(1.dp, LeBorss.colors.text.copy(alpha = 0.4f))) {
+                    Text("Plus d'infos", color = LeBorss.colors.text)
+                }
             }
         }
     }

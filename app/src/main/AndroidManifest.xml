@@ -15,6 +15,7 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false"/>
 
     <application
+        android:name=".PlayerApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -24,18 +25,10 @@
         android:usesCleartextTraffic="true"
         android:networkSecurityConfig="@xml/network_security">
 
-        <activity android:name=".SplashActivity" android:exported="true"
+        <!-- Ancien Splash (Views) conservé, non lancé -->
+        <activity android:name=".SplashActivity" android:exported="false"
             android:screenOrientation="landscape"
-            android:configChanges="orientation|screenSize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LAUNCHER"/>
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN"/>
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
-            </intent-filter>
-        </activity>
+            android:configChanges="orientation|screenSize"/>
 
         <activity android:name=".ActivationActivity" android:exported="false"
             android:screenOrientation="landscape"
@@ -62,11 +55,20 @@
             android:supportsPictureInPicture="true"
             android:windowSoftInputMode="adjustResize"/>
 
-        <!-- New native MainActivity -->
-        <activity android:name=".ui.MainActivity" android:exported="false"
+        <!-- MainActivity Compose (nouveau point d'entrée) -->
+        <activity android:name=".ui.MainActivity" android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
             android:screenOrientation="sensor"
-            android:windowSoftInputMode="adjustResize"/>
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER"/>
+            </intent-filter>
+        </activity>
 
         <!-- Native PlayerActivity -->
         <activity android:name=".ui.PlayerActivity" android:exported="false"

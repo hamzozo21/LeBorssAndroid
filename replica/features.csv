@@ -1,14 +1,14 @@
 feature,area,priority,original,clone,notes
 Ajouter une source M3U (URL),sources,must,yes,no,M3uParser existe déjà dans v5.4
 Ajouter une source M3U (fichier local),sources,must,yes,no,
-Ajouter une source Xtream Codes (serveur/user/pass),sources,must,yes,no,Xtream partiel dans v5.4
+Ajouter une source Xtream Codes (serveur/user/pass),sources,must,yes,partial,Xtream partiel dans v5.4
 Ajouter un portail Stalker,sources,should,yes,no,nouveau
 Playlist démo,sources,could,yes,no,
-Essai gratuit (compte à rebours jours),licence,must,yes,no,backend leborss-licence réutilisable
-Activation licence (paiement unique),licence,must,yes,no,ActivationActivity réutilisable
+Essai gratuit (compte à rebours jours),licence,must,yes,partial,backend leborss-licence réutilisable
+Activation licence (paiement unique),licence,must,yes,partial,ActivationActivity réutilisable
 Licence liée à l'appareil (QR/deviceId),licence,should,yes,no,zxing dans l'original
-Liste des chaînes live par groupe/catégorie,live,must,yes,no,
-Lecteur live Media3/ExoPlayer,live,must,yes,no,PlayerActivity v5.4 base
+Liste des chaînes live par groupe/catégorie,live,must,yes,partial,
+Lecteur live Media3/ExoPlayer,live,must,yes,partial,PlayerActivity v5.4 base
 Zapping chaîne précédente/suivante,live,must,yes,no,
 EPG now/next sur la liste,epg,must,yes,no,nouveau
 Guide EPG complet (grille),epg,should,yes,no,nouveau

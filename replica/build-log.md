@@ -27,3 +27,26 @@ Mise en place de la slice verticale (étape 1 du skill : le shell).
 ### Plus gros que prévu
 - Xtream renvoie des types JSON incohérents (stream_id int/string) → `coerceInputValues`
   activé ; à surveiller sur de vrais serveurs.
+
+## 2026-12-22 — Slice verticale (écrans)
+
+- **PlayerApp** (Application + AppContainer), **ui.MainActivity** (Compose, NavHost).
+- Manifeste recâblé : `PlayerApp` en Application, `ui.MainActivity` en launcher
+  (LAUNCHER + LEANBACK_LAUNCHER) ; ancien SplashActivity démoté.
+- Écrans : **Splash** (S01) → **Licence/essai** (S02, local 7 j + activation fake)
+  → **Ajout Xtream** (S03, auth + chargement live) → **Live** (S05, liste depuis Room)
+  → **Lecteur** (S06, Media3 ExoPlayer).
+- Dépôts : `ChannelRepository` (addXtream → auth + loadLive + replaceLive),
+  `LicenseRepository` (local, signatures prêtes pour Firebase).
+- Correctifs : DAO en `suspend` (DB hors thread principal), opt-in Media3 UnstableApi.
+
+### Non encore compilé
+Pas de SDK Android dans l'environnement. À builder dans Android Studio. Points à
+surveiller au 1er build : résolution KSP/Room, thème `@style/Theme.LeBorss`
+(ComponentActivity), polices (système pour l'instant).
+
+### Reste (prochaines étapes)
+- [ ] Brancher la licence sur Firebase (leborss-licence, jeton signé) — remplace le fake
+- [ ] M3U (réutiliser M3uParser v5.4) + groupes/catégories dans Live
+- [ ] EPG now/next, VOD/séries, Stalker, favoris, parental, recherche
+- [ ] Polices Inter/Roboto dans res/font/

@@ -5,8 +5,8 @@ import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface SourceDao {
-    @Insert fun insert(source: SourceEntity): Long
-    @Update fun update(source: SourceEntity)
+    @Insert suspend fun insert(source: SourceEntity): Long
+    @Update suspend fun update(source: SourceEntity)
     @Query("SELECT * FROM source ORDER BY updatedAt DESC") fun all(): Flow<List<SourceEntity>>
     @Query("SELECT * FROM source WHERE active = 1 LIMIT 1") suspend fun active(): SourceEntity?
     @Query("UPDATE source SET active = (id = :id)") suspend fun setActive(id: Long)
@@ -14,10 +14,10 @@ interface SourceDao {
 
 @Dao
 interface ChannelDao {
-    @Insert fun insertAll(channels: List<ChannelEntity>)
-    @Insert fun insertGroups(groups: List<ChannelGroupEntity>)
-    @Query("DELETE FROM channel WHERE sourceId = :sourceId") fun clear(sourceId: Long)
-    @Query("DELETE FROM channel_group WHERE sourceId = :sourceId") fun clearGroups(sourceId: Long)
+    @Insert suspend fun insertAll(channels: List<ChannelEntity>)
+    @Insert suspend fun insertGroups(groups: List<ChannelGroupEntity>)
+    @Query("DELETE FROM channel WHERE sourceId = :sourceId") suspend fun clear(sourceId: Long)
+    @Query("DELETE FROM channel_group WHERE sourceId = :sourceId") suspend fun clearGroups(sourceId: Long)
     @Query("SELECT * FROM channel WHERE sourceId = :sourceId ORDER BY number, name")
     fun bySource(sourceId: Long): Flow<List<ChannelEntity>>
     @Query("SELECT * FROM channel_group WHERE sourceId = :sourceId ORDER BY sortOrder, name")
@@ -25,7 +25,7 @@ interface ChannelDao {
     @Query("SELECT COUNT(*) FROM channel WHERE sourceId = :sourceId") suspend fun count(sourceId: Long): Int
 
     @Transaction
-    fun replaceLive(sourceId: Long, groups: List<ChannelGroupEntity>, channels: List<ChannelEntity>) {
+    suspend fun replaceLive(sourceId: Long, groups: List<ChannelGroupEntity>, channels: List<ChannelEntity>) {
         clear(sourceId); clearGroups(sourceId); insertGroups(groups); insertAll(channels)
     }
 }
@@ -39,6 +39,6 @@ interface SettingDao {
 @Dao
 interface FavoriteDao {
     @Query("SELECT channelId FROM favorite") fun channelIds(): Flow<List<Long>>
-    @Insert fun add(f: FavoriteEntity)
-    @Query("DELETE FROM favorite WHERE channelId = :channelId") fun remove(channelId: Long)
+    @Insert suspend fun add(f: FavoriteEntity)
+    @Query("DELETE FROM favorite WHERE channelId = :channelId") suspend fun remove(channelId: Long)
 }

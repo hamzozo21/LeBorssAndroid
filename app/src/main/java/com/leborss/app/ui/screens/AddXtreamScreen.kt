@@ -38,7 +38,7 @@ fun AddXtreamScreen(nav: NavController) {
         loading = true; error = null
         scope.launch {
             try { block(); loading = false
-                nav.navigate(Routes.LIVE) { popUpTo(Routes.ADD_XTREAM) { inclusive = true } }
+                nav.navigate(Routes.HOME) { popUpTo(Routes.ADD_XTREAM) { inclusive = true } }
             } catch (e: XtreamException) { loading = false; error = e.message ?: "Échec."
             } catch (e: Exception) { loading = false; error = "Serveur injoignable." }
         }

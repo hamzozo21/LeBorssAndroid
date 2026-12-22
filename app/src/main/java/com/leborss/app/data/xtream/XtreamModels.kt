@@ -33,3 +33,33 @@ data class XtreamStream(
     @SerialName("epg_channel_id") val epgChannelId: String? = null,
     @SerialName("category_id") val categoryId: String? = null,
 )
+
+@Serializable
+data class XtreamVodStream(
+    val name: String,
+    @SerialName("stream_id") val streamId: Long,
+    @SerialName("stream_icon") val streamIcon: String? = null,
+    @SerialName("category_id") val categoryId: String? = null,
+    @SerialName("container_extension") val containerExtension: String? = "mp4",
+)
+
+@Serializable
+data class XtreamSeriesItem(
+    val name: String,
+    @SerialName("series_id") val seriesId: Long,
+    val cover: String? = null,
+    @SerialName("category_id") val categoryId: String? = null,
+)
+
+@Serializable
+data class XtreamSeriesInfo(
+    val episodes: Map<String, List<XtreamEpisode>> = emptyMap(),
+)
+
+@Serializable
+data class XtreamEpisode(
+    val id: String,
+    val title: String? = null,
+    @SerialName("container_extension") val containerExtension: String? = "mp4",
+    val season: Int? = null,
+)

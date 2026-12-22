@@ -1,6 +1,8 @@
 package com.leborss.app.data.xtream
 
 import com.leborss.app.data.db.ChannelEntity
+import com.leborss.app.data.db.MovieEntity
+import com.leborss.app.data.db.SeriesEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -57,4 +59,55 @@ class XtreamClient(
             )
         }
     }
+
+    /** Films (VOD) -> MovieEntity. */
+    suspend fun loadVod(sourceId: Long, server: String, user: String, pass: String): List<MovieEntity> {
+        val cats = json.decodeFromString<List<XtreamCategory>>(
+            get("${base(server, user, pass)}&action=get_vod_categories"))
+        val catName = cats.associate { it.categoryId to it.categoryName }
+        val streams = json.decodeFromString<List<XtreamVodStream>>(
+            get("${base(server, user, pass)}&action=get_vod_streams"))
+        return streams.map { v ->
+            MovieEntity(
+                sourceId = sourceId, title = v.name, poster = v.streamIcon,
+                category = v.categoryId?.let { catName[it] },
+                streamUrl = "${server.trimEnd('/')}/movie/$user/$pass/${v.streamId}.${v.containerExtension ?: "mp4"}",
+            )
+        }
+    }
+
+    /** Séries (grille) -> SeriesEntity. */
+    suspend fun loadSeries(sourceId: Long, server: String, user: String, pass: String): List<SeriesEntity> {
+        val cats = json.decodeFromString<List<XtreamCategory>>(
+            get("${base(server, user, pass)}&action=get_series_categories"))
+        val catName = cats.associate { it.categoryId to it.categoryName }
+        val items = json.decodeFromString<List<XtreamSeriesItem>>(
+            get("${base(server, user, pass)}&action=get_series"))
+        return items.map { it2 ->
+            SeriesEntity(
+                sourceId = sourceId, seriesRef = it2.seriesId, title = it2.name,
+                poster = it2.cover, category = it2.categoryId?.let { catName[it] },
+            )
+        }
+    }
+
+    data class EpisodeRef(val title: String, val url: String, val season: String)
+
+    /** Épisodes d'une série (à la demande). */
+    suspend fun seriesEpisodes(server: String, user: String, pass: String, seriesRef: Long): List<EpisodeRef> {
+        val info = json.decodeFromString<XtreamSeriesInfo>(
+            get("${base(server, user, pass)}&action=get_series_info&series_id=$seriesRef"))
+        val out = mutableListOf<EpisodeRef>()
+        for ((season, eps) in info.episodes) {
+            for (e in eps) {
+                out += EpisodeRef(
+                    title = e.title ?: "Épisode ${e.id}",
+                    url = "${server.trimEnd('/')}/series/$user/$pass/${e.id}.${e.containerExtension ?: "mp4"}",
+                    season = season,
+                )
+            }
+        }
+        return out
+    }
+
 }

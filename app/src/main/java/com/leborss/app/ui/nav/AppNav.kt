@@ -16,7 +16,18 @@ fun AppNav() {
         composable(Routes.SPLASH) { SplashScreen(nav) }
         composable(Routes.LICENSE) { LicenseScreen(nav) }
         composable(Routes.ADD_XTREAM) { AddXtreamScreen(nav) }
-        composable(Routes.LIVE) { LiveScreen(nav) }
+        composable(Routes.HOME) { HomeScaffold(nav) }
+        composable(
+            Routes.SERIES_DETAIL,
+            arguments = listOf(
+                navArgument("ref") { type = NavType.LongType },
+                navArgument("title") { type = NavType.StringType; defaultValue = "" },
+            ),
+        ) { entry ->
+            val ref = entry.arguments?.getLong("ref") ?: 0L
+            val title = URLDecoder.decode(entry.arguments?.getString("title") ?: "", "UTF-8")
+            SeriesDetailScreen(nav, ref, title)
+        }
         composable(
             Routes.PLAYER,
             arguments = listOf(

@@ -2,6 +2,8 @@ package com.leborss.app.data
 
 import com.leborss.app.data.db.AppDatabase
 import com.leborss.app.data.db.ChannelEntity
+import com.leborss.app.data.db.MovieEntity
+import com.leborss.app.data.db.SeriesEntity
 import com.leborss.app.data.db.SourceEntity
 import com.leborss.app.data.m3u.M3uLoader
 import com.leborss.app.data.xtream.XtreamClient
@@ -31,8 +33,23 @@ class ChannelRepository(
         )
         val channels = xtream.loadLive(id, server, user, pass)
         db.channelDao().replaceLive(id, channels)
+        // VOD + séries : best-effort (certains serveurs n'en ont pas)
+        runCatching {
+            val movies = xtream.loadVod(id, server, user, pass)
+            val series = xtream.loadSeries(id, server, user, pass)
+            db.vodDao().replaceVod(id, movies, series)
+        }
         db.sourceDao().setActive(id)
         return id
+    }
+
+    fun movies(sourceId: Long): Flow<List<MovieEntity>> = db.vodDao().movies(sourceId)
+    fun series(sourceId: Long): Flow<List<SeriesEntity>> = db.vodDao().series(sourceId)
+
+    suspend fun seriesEpisodes(seriesRef: Long): List<com.leborss.app.data.xtream.XtreamClient.EpisodeRef> {
+        val src = activeSource() ?: return emptyList()
+        if (src.type != "xtream") return emptyList()
+        return xtream.seriesEpisodes(src.server!!, src.username!!, src.password!!, seriesRef)
     }
 
     suspend fun addM3u(name: String, url: String): Long {

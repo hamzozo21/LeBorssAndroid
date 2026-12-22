@@ -22,7 +22,7 @@ fun SplashScreen(nav: NavController) {
         val status = c.licenseRepo.status()
         val dest = when {
             status.state == LicenseState.EXPIRED -> Routes.LICENSE
-            c.channelRepo.activeSource() != null -> Routes.LIVE
+            c.channelRepo.activeSource() != null -> Routes.HOME
             else -> Routes.ADD_XTREAM
         }
         nav.navigate(dest) { popUpTo(Routes.SPLASH) { inclusive = true } }

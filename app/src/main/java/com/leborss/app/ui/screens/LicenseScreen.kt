@@ -52,7 +52,7 @@ fun LicenseScreen(nav: NavController) {
             scope.launch {
                 val ok = c.licenseRepo.activate(code)
                 loading = false
-                if (ok) nav.navigate(Routes.LIVE) { popUpTo(Routes.LICENSE) { inclusive = true } }
+                if (ok) nav.navigate(Routes.HOME) { popUpTo(Routes.LICENSE) { inclusive = true } }
                 else error = "Code invalide."
             }
         }

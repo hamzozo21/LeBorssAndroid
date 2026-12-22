@@ -9,8 +9,9 @@ import androidx.room.RoomDatabase
     entities = [
         SourceEntity::class, ChannelGroupEntity::class, ChannelEntity::class,
         EpgProgrammeEntity::class, FavoriteEntity::class, SettingEntity::class,
+        MovieEntity::class, SeriesEntity::class,
     ],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -18,6 +19,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun channelDao(): ChannelDao
     abstract fun settingDao(): SettingDao
     abstract fun favoriteDao(): FavoriteDao
+    abstract fun vodDao(): VodDao
 
     companion object {
         @Volatile private var INSTANCE: AppDatabase? = null

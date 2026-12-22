@@ -65,3 +65,23 @@ data class SettingEntity(
     @PrimaryKey val key: String,
     val value: String,
 )
+
+@Entity(tableName = "movie", indices = [Index("sourceId")])
+data class MovieEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sourceId: Long,
+    val title: String,
+    val poster: String? = null,
+    val category: String? = null,
+    val streamUrl: String,
+)
+
+@Entity(tableName = "series", indices = [Index("sourceId")])
+data class SeriesEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val sourceId: Long,
+    val seriesRef: Long,          // series_id Xtream (pour charger les saisons)
+    val title: String,
+    val poster: String? = null,
+    val category: String? = null,
+)

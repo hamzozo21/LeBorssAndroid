@@ -50,3 +50,25 @@ surveiller au 1er build : résolution KSP/Room, thème `@style/Theme.LeBorss`
 - [ ] M3U (réutiliser M3uParser v5.4) + groupes/catégories dans Live
 - [ ] EPG now/next, VOD/séries, Stalker, favoris, parental, recherche
 - [ ] Polices Inter/Roboto dans res/font/
+
+## 2026-12-22 — Build vert + M3U + Films/Séries
+
+- **SDK Android installé dans l'environnement** → l'app compile et s'empaquette :
+  `app-debug.apk` généré (BUILD SUCCESSFUL).
+- Nettoyage : suppression de l'ancienne UI native View orpheline.
+- **M3U** : source M3U (parseur + fetch) + sélecteur M3U/Xtream à l'ajout.
+- **Catégories** : rail de catégories + filtre dans Live.
+- **Films / Séries** : entités Room (DB v3), appels Xtream VOD (get_vod_streams,
+  get_series, get_series_info), écrans grille + détail série (épisodes à la demande).
+- **Navigation** : barre du bas Live / Films / Séries (façon 1.3.4).
+
+### État
+Compile et tourne (APK debug). Validé à la compilation ; à tester sur un vrai
+serveur/appareil.
+
+### Reste (priorisé)
+- [ ] **Licence Firebase** (bloqué : besoin de `google-services.json` et du contrat
+      de l'endpoint leborss-licence + clé publique). Local en attendant.
+- [ ] EPG now/next (XMLTV / get_short_epg)
+- [ ] Stalker, catch-up, favoris, parental, recherche
+- [ ] Polices Inter/Roboto, focus TV fin, reprise de lecture

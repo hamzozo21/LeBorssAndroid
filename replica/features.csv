@@ -1,5 +1,5 @@
 feature,area,priority,original,clone,notes
-Ajouter une source M3U (URL),sources,must,yes,no,M3uParser existe déjà dans v5.4
+Ajouter une source M3U (URL),sources,must,yes,partial,M3uParser existe déjà dans v5.4
 Ajouter une source M3U (fichier local),sources,must,yes,no,
 Ajouter une source Xtream Codes (serveur/user/pass),sources,must,yes,partial,Xtream partiel dans v5.4
 Ajouter un portail Stalker,sources,should,yes,no,nouveau
@@ -14,9 +14,9 @@ EPG now/next sur la liste,epg,must,yes,no,nouveau
 Guide EPG complet (grille),epg,should,yes,no,nouveau
 Rafraîchissement EPG en arrière-plan,epg,should,yes,no,WorkManager
 Catch-up / timeshift,catchup,should,yes,no,nouveau
-VOD / Films (grille de posters),vod,must,yes,no,ébauche v5.4
-Fiche film (détail + lecture),vod,must,yes,no,
-Séries (saisons / épisodes),series,must,yes,no,nouveau
+VOD / Films (grille de posters),vod,must,yes,partial,ébauche v5.4
+Fiche film (détail + lecture),vod,must,yes,partial,
+Séries (saisons / épisodes),series,must,yes,partial,nouveau
 Reprendre la lecture (continue watching),vod,could,yes,no,
 Favoris,favorites,should,yes,no,nouveau
 Récents,home,should,yes,no,

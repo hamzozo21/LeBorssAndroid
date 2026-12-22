@@ -20,6 +20,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun settingDao(): SettingDao
     abstract fun favoriteDao(): FavoriteDao
     abstract fun vodDao(): VodDao
+    abstract fun epgDao(): EpgDao
 
     companion object {
         @Volatile private var INSTANCE: AppDatabase? = null

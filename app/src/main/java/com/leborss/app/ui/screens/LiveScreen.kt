@@ -33,6 +33,9 @@ fun LiveScreen(nav: NavController) {
         sourceId?.let { c.channelRepo.groups(it) } ?: emptyFlow()
     }.collectAsState(initial = emptyList())
 
+    val epg by produceState(initialValue = emptyMap<String, String>(), sourceId, channels.size) {
+        value = runCatching { c.channelRepo.currentEpg() }.getOrDefault(emptyMap())
+    }
     var selected by remember { mutableStateOf<String?>(null) }
     val shown = remember(channels, selected) {
         if (selected == null) channels else channels.filter { it.groupName == selected }
@@ -60,7 +63,7 @@ fun LiveScreen(nav: NavController) {
         } else {
             LazyColumn(Modifier.fillMaxSize()) {
                 items(shown, key = { it.id }) { ch ->
-                    ChannelRow(ch) { nav.navigate(Routes.player(ch.streamUrl, ch.name)) }
+                    ChannelRow(ch, epg[ch.epgChannelId]) { nav.navigate(Routes.player(ch.streamUrl, ch.name)) }
                 }
             }
         }
@@ -79,13 +82,17 @@ private fun CategoryChip(label: String, selected: Boolean, onClick: () -> Unit) 
 }
 
 @Composable
-private fun ChannelRow(ch: ChannelEntity, onClick: () -> Unit) {
+private fun ChannelRow(ch: ChannelEntity, now: String?, onClick: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AsyncImage(model = ch.logo, contentDescription = null, modifier = Modifier.size(40.dp))
         Spacer(Modifier.width(12.dp))
-        Text(ch.name, style = MaterialTheme.typography.bodyLarge, color = LeBorss.colors.text)
+        Column {
+            Text(ch.name, style = MaterialTheme.typography.bodyLarge, color = LeBorss.colors.text)
+            if (now != null) Text(now, style = MaterialTheme.typography.labelMedium,
+                color = LeBorss.colors.textMuted, maxLines = 1)
+        }
     }
 }

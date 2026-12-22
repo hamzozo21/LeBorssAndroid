@@ -5,6 +5,7 @@ import com.leborss.app.data.db.ChannelEntity
 import com.leborss.app.data.db.MovieEntity
 import com.leborss.app.data.db.SeriesEntity
 import com.leborss.app.data.db.SourceEntity
+import com.leborss.app.data.epg.EpgLoader
 import com.leborss.app.data.m3u.M3uLoader
 import com.leborss.app.data.xtream.XtreamClient
 import com.leborss.app.data.xtream.XtreamException
@@ -39,6 +40,7 @@ class ChannelRepository(
             val series = xtream.loadSeries(id, server, user, pass)
             db.vodDao().replaceVod(id, movies, series)
         }
+        runCatching { loadEpg(server, user, pass) }
         db.sourceDao().setActive(id)
         return id
     }
@@ -77,4 +79,18 @@ class ChannelRepository(
 
     fun channels(sourceId: Long): Flow<List<ChannelEntity>> = db.channelDao().bySource(sourceId)
     fun groups(sourceId: Long): Flow<List<String>> = db.channelDao().distinctGroups(sourceId)
+
+    private suspend fun loadEpg(server: String, user: String, pass: String) {
+        val xml = fetch("${server.trimEnd('/')}/xmltv.php?username=$user&password=$pass")
+        val programmes = EpgLoader.parse(xml)
+        if (programmes.isEmpty()) return
+        db.epgDao().clear()
+        db.epgDao().insertAll(programmes)
+        db.epgDao().purgeBefore(System.currentTimeMillis() - 86_400_000L)
+    }
+
+    /** Programme en cours par epgChannelId, à l'instant présent. */
+    suspend fun currentEpg(): Map<String, String> =
+        db.epgDao().currentAt(System.currentTimeMillis()).associate { it.epgChannelId to it.title }
+
 }

@@ -1,72 +1,71 @@
 package com.leborss.app.ui.screens
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import com.leborss.app.R
 import com.leborss.app.ui.theme.LeBorss
 
-private enum class Tab(val label: String, val icon: ImageVector) {
+private enum class Dest(val label: String, val icon: ImageVector) {
     ACCUEIL("Accueil", Icons.Filled.Home),
     LIVE("Live", Icons.Filled.LiveTv),
+    GUIDE("Guide", Icons.Filled.GridView),
     FILMS("Films", Icons.Filled.Movie),
-    SERIES("Séries", Icons.Filled.Tv),
+    SERIES("Séries", Icons.Filled.VideoLibrary),
+    FAVORIS("Favoris", Icons.Filled.Star),
+    RECHERCHE("Recherche", Icons.Filled.Search),
+    PARAMETRES("Réglages", Icons.Filled.Settings),
 }
 
 @Composable
 fun HomeScaffold(nav: NavController) {
-    var tab by remember { mutableStateOf(Tab.ACCUEIL) }
-    Scaffold(
-        containerColor = LeBorss.colors.bg,
-        topBar = { BrandHeader() },
-        bottomBar = {
-            NavigationBar(containerColor = LeBorss.colors.surface) {
-                Tab.entries.forEach { t ->
-                    NavigationBarItem(
-                        selected = tab == t,
-                        onClick = { tab = t },
-                        icon = { Icon(t.icon, contentDescription = t.label) },
-                        label = { Text(t.label) },
-                        colors = NavigationBarItemDefaults.colors(
-                            selectedIconColor = LeBorss.colors.onAccent,
-                            indicatorColor = LeBorss.colors.accent,
-                            unselectedIconColor = LeBorss.colors.textMuted,
-                            selectedTextColor = LeBorss.colors.accent,
-                            unselectedTextColor = LeBorss.colors.textMuted,
-                        ),
-                    )
-                }
-            }
-        },
-    ) { pad ->
-        Box(Modifier.padding(pad)) {
-            when (tab) {
-                Tab.ACCUEIL -> AccueilScreen(nav)
-                Tab.LIVE -> LiveScreen(nav)
-                Tab.FILMS -> FilmsScreen(nav)
-                Tab.SERIES -> SeriesScreen(nav)
+    var dest by remember { mutableStateOf(Dest.ACCUEIL) }
+    Row(Modifier.fillMaxSize()) {
+        NavigationRail(
+            containerColor = LeBorss.colors.surface,
+            header = {
+                Image(
+                    painter = painterResource(R.drawable.leborss_logo),
+                    contentDescription = "Le Borss",
+                    modifier = Modifier.padding(vertical = 10.dp).height(34.dp),
+                )
+            },
+        ) {
+            Dest.entries.forEach { d ->
+                NavigationRailItem(
+                    selected = dest == d,
+                    onClick = { dest = d },
+                    icon = { Icon(d.icon, contentDescription = d.label) },
+                    label = { Text(d.label, style = MaterialTheme.typography.labelMedium) },
+                    colors = NavigationRailItemDefaults.colors(
+                        selectedIconColor = LeBorss.colors.onAccent,
+                        indicatorColor = LeBorss.colors.accent,
+                        unselectedIconColor = LeBorss.colors.textMuted,
+                        selectedTextColor = LeBorss.colors.accent,
+                        unselectedTextColor = LeBorss.colors.textMuted,
+                    ),
+                )
             }
         }
-    }
-}
-
-@Composable
-private fun BrandHeader() {
-    Row(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        androidx.compose.foundation.Image(
-            painter = androidx.compose.ui.res.painterResource(com.leborss.app.R.drawable.leborss_logo),
-            contentDescription = "Le Borss",
-            modifier = Modifier.height(40.dp),
-        )
+        Box(Modifier.weight(1f).fillMaxHeight()) {
+            when (dest) {
+                Dest.ACCUEIL -> AccueilScreen(nav)
+                Dest.LIVE -> LiveScreen(nav)
+                Dest.GUIDE -> GuideScreen(nav)
+                Dest.FILMS -> FilmsScreen(nav)
+                Dest.SERIES -> SeriesScreen(nav)
+                Dest.FAVORIS -> FavorisScreen(nav)
+                Dest.RECHERCHE -> RechercheScreen(nav)
+                Dest.PARAMETRES -> ParametresScreen(nav)
+            }
+        }
     }
 }

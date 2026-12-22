@@ -1,0 +1,86 @@
+package com.leborss.app.ui.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.navigation.NavController
+import coil.compose.AsyncImage
+import com.leborss.app.ui.container
+import com.leborss.app.ui.nav.Routes
+import com.leborss.app.ui.theme.LeBorss
+import kotlinx.coroutines.flow.emptyFlow
+
+@Composable
+fun RechercheScreen(nav: NavController) {
+    val c = container()
+    val sourceId by produceState(initialValue = null as Long?) { value = c.channelRepo.activeSource()?.id }
+    var q by remember { mutableStateOf("") }
+    val qt = q.trim()
+
+    val channels by remember(sourceId, qt) {
+        val sid = sourceId
+        if (sid == null || qt.length < 2) emptyFlow() else c.channelRepo.filteredChannels(sid, null, qt)
+    }.collectAsState(initial = emptyList())
+    val movies by remember(sourceId, qt) {
+        val sid = sourceId
+        if (sid == null || qt.length < 2) emptyFlow() else c.channelRepo.searchMovies(sid, qt)
+    }.collectAsState(initial = emptyList())
+    val series by remember(sourceId, qt) {
+        val sid = sourceId
+        if (sid == null || qt.length < 2) emptyFlow() else c.channelRepo.searchSeries(sid, qt)
+    }.collectAsState(initial = emptyList())
+
+    Column(Modifier.fillMaxSize()) {
+        Text("Rechercher", style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text,
+            modifier = Modifier.padding(16.dp))
+        OutlinedTextField(
+            value = q, onValueChange = { q = it },
+            placeholder = { Text("Chaîne, film, série…") },
+            leadingIcon = { Icon(Icons.Filled.Search, null, tint = LeBorss.colors.textMuted) },
+            singleLine = true,
+            colors = OutlinedTextFieldDefaults.colors(
+                focusedBorderColor = LeBorss.colors.accent, unfocusedBorderColor = LeBorss.colors.borderInput,
+                focusedTextColor = LeBorss.colors.text, unfocusedTextColor = LeBorss.colors.text,
+                cursorColor = LeBorss.colors.accent),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        )
+        if (qt.length < 2) {
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text("Tapez au moins 2 lettres", color = LeBorss.colors.textMuted)
+            }
+        } else {
+            LazyColumn(Modifier.fillMaxSize().padding(top = 8.dp)) {
+                if (movies.isNotEmpty()) item {
+                    PosterRail("Films", movies.map { BrowseItem(it.id, it.title, it.poster, it.category) }) { id ->
+                        movies.firstOrNull { it.id == id }?.let { nav.navigate(Routes.player(it.streamUrl, it.title)) }
+                    }
+                }
+                if (series.isNotEmpty()) item {
+                    PosterRail("Séries", series.map { BrowseItem(it.id, it.title, it.poster, it.category) }) { id ->
+                        series.firstOrNull { it.id == id }?.let { nav.navigate(Routes.seriesDetail(it.seriesRef, it.title)) }
+                    }
+                }
+                if (channels.isNotEmpty()) {
+                    item { Text("Chaînes", style = MaterialTheme.typography.titleLarge, color = LeBorss.colors.text,
+                        modifier = Modifier.padding(start = 16.dp, top = 18.dp, bottom = 8.dp)) }
+                    items(channels.size) { i ->
+                        val ch = channels[i]
+                        Row(Modifier.fillMaxWidth().clickable { nav.navigate(Routes.player(ch.streamUrl, ch.name)) }
+                            .padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            AsyncImage(model = ch.logo, contentDescription = null, modifier = Modifier.size(36.dp))
+                            Spacer(Modifier.width(12.dp))
+                            Text(ch.name, color = LeBorss.colors.text, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

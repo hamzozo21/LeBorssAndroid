@@ -99,6 +99,8 @@ class ChannelRepository(
     fun favoriteChannels(sourceId: Long, q: String) = db.channelDao().favorites(sourceId, q)
     fun movies(sourceId: Long): Flow<List<MovieEntity>> = db.vodDao().movies(sourceId)
     fun series(sourceId: Long): Flow<List<SeriesEntity>> = db.vodDao().series(sourceId)
+    fun searchMovies(sourceId: Long, q: String) = db.vodDao().searchMovies(sourceId, q)
+    fun searchSeries(sourceId: Long, q: String) = db.vodDao().searchSeries(sourceId, q)
 
     suspend fun seriesEpisodes(seriesRef: Long): List<XtreamClient.EpisodeRef> {
         val src = activeSource() ?: return emptyList()

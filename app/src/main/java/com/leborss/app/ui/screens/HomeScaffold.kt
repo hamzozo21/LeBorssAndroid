@@ -53,17 +53,15 @@ fun HomeScaffold(nav: NavController) {
             Spacer(Modifier.height(8.dp))
         }
         Box(Modifier.weight(1f).fillMaxHeight()) {
-            androidx.compose.animation.Crossfade(targetState = dest, label = "tab") { d ->
-                when (d) {
-                    Dest.ACCUEIL -> AccueilScreen(nav)
-                    Dest.LIVE -> LiveScreen(nav)
-                    Dest.GUIDE -> GuideScreen(nav)
-                    Dest.FILMS -> FilmsScreen(nav)
-                    Dest.SERIES -> SeriesScreen(nav)
-                    Dest.FAVORIS -> FavorisScreen(nav)
-                    Dest.RECHERCHE -> RechercheScreen(nav)
-                    Dest.PARAMETRES -> ParametresScreen(nav)
-                }
+            when (dest) {
+                Dest.ACCUEIL -> AccueilScreen(nav)
+                Dest.LIVE -> LiveScreen(nav)
+                Dest.GUIDE -> GuideScreen(nav)
+                Dest.FILMS -> FilmsScreen(nav)
+                Dest.SERIES -> SeriesScreen(nav)
+                Dest.FAVORIS -> FavorisScreen(nav)
+                Dest.RECHERCHE -> RechercheScreen(nav)
+                Dest.PARAMETRES -> ParametresScreen(nav)
             }
         }
     }

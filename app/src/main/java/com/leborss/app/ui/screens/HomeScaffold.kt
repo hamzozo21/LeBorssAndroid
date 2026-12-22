@@ -57,10 +57,14 @@ fun HomeScaffold(nav: NavController) {
 
 @Composable
 private fun BrandHeader() {
-    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 6.dp)) {
-        Text("Le Borss", style = MaterialTheme.typography.headlineSmall,
-            color = LeBorss.colors.accent, fontWeight = FontWeight.Bold)
-        Text("Votre univers IPTV", style = MaterialTheme.typography.labelMedium,
-            color = LeBorss.colors.textMuted)
+    Row(
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(com.leborss.app.R.drawable.leborss_logo),
+            contentDescription = "Le Borss",
+            modifier = Modifier.height(40.dp),
+        )
     }
 }

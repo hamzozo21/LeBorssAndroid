@@ -13,7 +13,9 @@ fun SeriesScreen(nav: NavController) {
     val series by remember(sourceId) {
         sourceId?.let { c.channelRepo.series(it) } ?: emptyFlow()
     }.collectAsState(initial = emptyList())
-    PosterGrid("Séries", series.map { PosterItem(it.id, it.title, it.poster) }) { p ->
-        series.firstOrNull { it.id == p.id }?.let { nav.navigate(Routes.seriesDetail(it.seriesRef, it.title)) }
-    }
+    BrowseScreen(
+        items = series.map { BrowseItem(it.id, it.title, it.poster, it.category) },
+        loading = sourceId == null,
+        emptyText = "Aucune série dans cette source",
+    ) { id -> series.firstOrNull { it.id == id }?.let { nav.navigate(Routes.seriesDetail(it.seriesRef, it.title)) } }
 }

@@ -13,7 +13,9 @@ fun FilmsScreen(nav: NavController) {
     val movies by remember(sourceId) {
         sourceId?.let { c.channelRepo.movies(it) } ?: emptyFlow()
     }.collectAsState(initial = emptyList())
-    PosterGrid("Films", movies.map { PosterItem(it.id, it.title, it.poster) }) { p ->
-        movies.firstOrNull { it.id == p.id }?.let { nav.navigate(Routes.player(it.streamUrl, it.title)) }
-    }
+    BrowseScreen(
+        items = movies.map { BrowseItem(it.id, it.title, it.poster, it.category) },
+        loading = sourceId == null,
+        emptyText = "Aucun film dans cette source",
+    ) { id -> movies.firstOrNull { it.id == id }?.let { nav.navigate(Routes.player(it.streamUrl, it.title)) } }
 }

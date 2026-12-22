@@ -144,6 +144,9 @@ class ChannelRepository(
         else db.favoriteDao().add(com.leborss.app.data.db.FavoriteEntity(channelId = channelId, createdAt = System.currentTimeMillis()))
     }
 
+    fun groupCounts(sourceId: Long) = db.channelDao().groupCounts(sourceId)
+    fun channelCount(sourceId: Long) = db.channelDao().countFlow(sourceId)
+
     // --- EPG : actions manuelles depuis les Réglages ---
     suspend fun refreshEpgNow(): Int {
         val s = activeSource()

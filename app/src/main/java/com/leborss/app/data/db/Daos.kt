@@ -23,6 +23,10 @@ interface ChannelDao {
     @Query("SELECT * FROM channel_group WHERE sourceId = :sourceId ORDER BY sortOrder, name")
     fun groups(sourceId: Long): Flow<List<ChannelGroupEntity>>
     @Query("SELECT COUNT(*) FROM channel WHERE sourceId = :sourceId") suspend fun count(sourceId: Long): Int
+    @Query("SELECT groupName AS category, COUNT(*) AS count FROM channel WHERE sourceId = :sourceId AND groupName IS NOT NULL GROUP BY groupName ORDER BY groupName")
+    fun groupCounts(sourceId: Long): Flow<List<GroupCount>>
+    @Query("SELECT COUNT(*) FROM channel WHERE sourceId = :sourceId")
+    fun countFlow(sourceId: Long): Flow<Int>
     @Query("SELECT DISTINCT groupName FROM channel WHERE sourceId = :sourceId AND groupName IS NOT NULL ORDER BY groupName")
     fun distinctGroups(sourceId: Long): Flow<List<String>>
 
@@ -56,3 +60,5 @@ interface FavoriteDao {
     @Insert suspend fun add(f: FavoriteEntity)
     @Query("DELETE FROM favorite WHERE channelId = :channelId") suspend fun remove(channelId: Long)
 }
+
+data class GroupCount(val category: String, val count: Int)

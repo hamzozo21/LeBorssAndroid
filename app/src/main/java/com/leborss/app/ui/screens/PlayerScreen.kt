@@ -87,6 +87,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
     var recording by remember { mutableStateOf(false) }
     val canRecord = c.settings.bool("feat_dvr", false)
     DisposableEffect(Unit) { onDispose { recorder.stop() } }
+    LaunchedEffect(currentUrl) { runCatching { c.channelRepo.recordPlay(currentUrl, currentTitle) } }
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(

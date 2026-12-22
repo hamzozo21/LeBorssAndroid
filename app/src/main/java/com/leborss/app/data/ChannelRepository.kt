@@ -178,6 +178,11 @@ class ChannelRepository(
             "saison", "season", "replay")
     }
 
+    // Historique « Continuer à regarder »
+    fun history() = db.historyDao().recent()
+    suspend fun recordPlay(url: String, title: String, poster: String? = null) =
+        db.historyDao().put(com.leborss.app.data.db.WatchHistoryEntity(url, title, poster, System.currentTimeMillis()))
+
     fun favoriteIds(): Flow<List<Long>> = db.favoriteDao().channelIds()
 
     suspend fun toggleFavorite(channelId: Long, isCurrentlyFav: Boolean) {

@@ -62,3 +62,12 @@ interface FavoriteDao {
 }
 
 data class GroupCount(val category: String, val count: Int)
+
+@androidx.room.Dao
+interface HistoryDao {
+    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun put(h: WatchHistoryEntity)
+    @androidx.room.Query("SELECT * FROM watch_history ORDER BY updatedAt DESC LIMIT 20")
+    fun recent(): kotlinx.coroutines.flow.Flow<List<WatchHistoryEntity>>
+    @androidx.room.Query("DELETE FROM watch_history") suspend fun clear()
+}

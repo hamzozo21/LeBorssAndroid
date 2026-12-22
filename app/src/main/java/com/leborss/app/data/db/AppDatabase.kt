@@ -4,14 +4,16 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
+import androidx.sqlite.db.SupportSQLiteDatabase
 
 @Database(
     entities = [
         SourceEntity::class, ChannelGroupEntity::class, ChannelEntity::class,
         EpgProgrammeEntity::class, FavoriteEntity::class, SettingEntity::class,
-        MovieEntity::class, SeriesEntity::class,
+        MovieEntity::class, SeriesEntity::class, WatchHistoryEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -21,13 +23,23 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun favoriteDao(): FavoriteDao
     abstract fun vodDao(): VodDao
     abstract fun epgDao(): EpgDao
+    abstract fun historyDao(): HistoryDao
 
     companion object {
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    "CREATE TABLE IF NOT EXISTS watch_history " +
+                        "(url TEXT NOT NULL PRIMARY KEY, title TEXT NOT NULL, poster TEXT, updatedAt INTEGER NOT NULL)"
+                )
+            }
+        }
+
         @Volatile private var INSTANCE: AppDatabase? = null
         fun get(context: Context): AppDatabase = INSTANCE ?: synchronized(this) {
             INSTANCE ?: Room.databaseBuilder(
                 context.applicationContext, AppDatabase::class.java, "leborss.db"
-            ).fallbackToDestructiveMigration().build().also { INSTANCE = it }
+            ).addMigrations(MIGRATION_4_5).fallbackToDestructiveMigration().build().also { INSTANCE = it }
         }
     }
 }

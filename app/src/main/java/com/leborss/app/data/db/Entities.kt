@@ -87,3 +87,11 @@ data class SeriesEntity(
     val category: String? = null,
     val rating: String? = null,
 )
+
+@androidx.room.Entity(tableName = "watch_history")
+data class WatchHistoryEntity(
+    @androidx.room.PrimaryKey val url: String,
+    val title: String,
+    val poster: String? = null,
+    val updatedAt: Long,
+)

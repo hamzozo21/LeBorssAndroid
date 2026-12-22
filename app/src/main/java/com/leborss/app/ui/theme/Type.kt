@@ -2,15 +2,19 @@ package com.leborss.app.ui.theme
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import com.leborss.app.R
 
-// Police : Inter (UI) + Roboto (chiffres). En attendant d'ajouter les .ttf libres
-// dans res/font/, on part sur la police système (SansSerif) pour que ça compile.
-// Pour activer Inter : déposer inter_regular/medium/semibold/bold.ttf dans
-// res/font/ puis remplacer `Inter` ci-dessous par un FontFamily(Font(...)).
-val Inter: FontFamily = FontFamily.SansSerif
+// Police Inter (libre), déposée dans res/font/.
+val Inter: FontFamily = FontFamily(
+    Font(R.font.inter_regular, FontWeight.Normal),
+    Font(R.font.inter_medium, FontWeight.Medium),
+    Font(R.font.inter_semibold, FontWeight.SemiBold),
+    Font(R.font.inter_bold, FontWeight.Bold),
+)
 
 // Échelle : label 12 / body 14 / base 16 / title 20 / headline 28 / hero 40
 val LeBorssType = Typography(

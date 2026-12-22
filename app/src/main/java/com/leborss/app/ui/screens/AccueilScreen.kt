@@ -1,13 +1,26 @@
 package com.leborss.app.ui.screens
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import coil.compose.AsyncImage
+import com.leborss.app.data.db.WatchHistoryEntity
 import com.leborss.app.ui.container
 import com.leborss.app.ui.nav.Routes
 import com.leborss.app.ui.theme.LeBorss
@@ -24,6 +37,7 @@ fun AccueilScreen(nav: NavController) {
         sourceId?.let { c.channelRepo.series(it) } ?: emptyFlow()
     }.collectAsState(initial = emptyList())
 
+    val history by c.channelRepo.history().collectAsState(initial = emptyList())
     val movieItems = movies.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }
     val seriesItems = series.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }
 
@@ -50,6 +64,9 @@ fun AccueilScreen(nav: NavController) {
 
     LazyColumn(Modifier.fillMaxSize()) {
         item { HeroBanner(hero) { if (heroIsMovie) openMovie(hero.id) else openSeries(hero.id) } }
+        if (history.isNotEmpty()) {
+            item { ContinueRow(history) { h -> nav.navigate(Routes.player(h.url, h.title)) } }
+        }
         if (movieItems.isNotEmpty()) {
             item { NumberedRail("Top films de la semaine", movieItems.take(10), openMovie) }
         }
@@ -63,5 +80,36 @@ fun AccueilScreen(nav: NavController) {
             item { PosterRail("Séries", seriesItems.take(30), openSeries) }
         }
         item { Spacer(Modifier.height(16.dp)) }
+    }
+}
+
+@Composable
+private fun ContinueRow(items: List<WatchHistoryEntity>, onOpen: (WatchHistoryEntity) -> Unit) {
+    Column {
+        Text("Continuer à regarder", style = MaterialTheme.typography.titleLarge, color = LeBorss.colors.text,
+            modifier = Modifier.padding(start = 16.dp, top = 18.dp, bottom = 8.dp))
+        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(items, key = { it.url }) { h ->
+                Box(Modifier.width(180.dp).height(104.dp).clip(RoundedCornerShape(10.dp))
+                    .clickable { onOpen(h) }) {
+                    if (!h.poster.isNullOrBlank()) {
+                        AsyncImage(model = h.poster, contentDescription = h.title,
+                            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    } else {
+                        Box(Modifier.fillMaxSize().background(
+                            Brush.linearGradient(listOf(LeBorss.colors.surface2, LeBorss.colors.surface))))
+                    }
+                    Box(Modifier.fillMaxSize().background(
+                        Brush.verticalGradient(listOf(androidx.compose.ui.graphics.Color.Transparent, LeBorss.colors.bg))))
+                    Icon(Icons.Filled.PlayArrow, null, tint = LeBorss.colors.onAccent,
+                        modifier = Modifier.align(Alignment.Center).size(40.dp)
+                            .background(LeBorss.colors.accent.copy(alpha = 0.85f), RoundedCornerShape(50)).padding(6.dp))
+                    Text(h.title, color = LeBorss.colors.text, style = MaterialTheme.typography.labelMedium,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.align(Alignment.BottomStart).padding(8.dp))
+                }
+            }
+        }
     }
 }

@@ -8,22 +8,31 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.filled.ViewList
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.PlayerView
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.leborss.app.data.db.ChannelEntity
@@ -36,13 +45,14 @@ import kotlinx.coroutines.launch
 private const val FAVS = "\u2605 Favoris"
 private const val ALL = "Toutes les chaînes"
 
-@OptIn(ExperimentalMaterial3Api::class)
+@kotlin.OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LiveScreen(nav: NavController) {
     val c = container()
     val scope = rememberCoroutineScope()
     val showLogos = c.settings.bool("show_logos", true)
     val showNumbers = c.settings.bool("show_numbers", true)
+    var listMode by rememberSaveable { mutableStateOf(false) }
 
     val sourceId by produceState(initialValue = null as Long?) { value = c.channelRepo.activeSource()?.id }
     val counts by remember(sourceId) {
@@ -69,23 +79,34 @@ fun LiveScreen(nav: NavController) {
     val epg by produceState(initialValue = emptyMap<String, String>(), sourceId) {
         value = runCatching { c.channelRepo.currentEpg() }.getOrDefault(emptyMap())
     }
+    var preview by remember { mutableStateOf<ChannelEntity?>(null) }
+    LaunchedEffect(shown, listMode) {
+        if (listMode && preview == null) preview = shown.firstOrNull()
+    }
 
     Row(Modifier.fillMaxSize()) {
-        // Volet gauche : catégories + compteurs (façon Atlas Pro)
+        // Volet gauche : catégories + compteurs
         Column(Modifier.width(240.dp).fillMaxHeight().background(LeBorss.colors.surface)) {
-            OutlinedTextField(
-                value = query, onValueChange = { query = it },
-                placeholder = { Text("Rechercher", style = MaterialTheme.typography.bodyMedium) },
-                leadingIcon = { Icon(Icons.Filled.Search, null, tint = LeBorss.colors.textMuted) },
-                singleLine = true,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = LeBorss.colors.accent,
-                    unfocusedBorderColor = LeBorss.colors.borderInput,
-                    focusedTextColor = LeBorss.colors.text, unfocusedTextColor = LeBorss.colors.text,
-                    cursorColor = LeBorss.colors.accent,
-                ),
-                modifier = Modifier.fillMaxWidth().padding(10.dp),
-            )
+            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically) {
+                OutlinedTextField(
+                    value = query, onValueChange = { query = it },
+                    placeholder = { Text("Rechercher", style = MaterialTheme.typography.bodyMedium) },
+                    leadingIcon = { Icon(Icons.Filled.Search, null, tint = LeBorss.colors.textMuted) },
+                    singleLine = true,
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = LeBorss.colors.accent,
+                        unfocusedBorderColor = LeBorss.colors.borderInput,
+                        focusedTextColor = LeBorss.colors.text, unfocusedTextColor = LeBorss.colors.text,
+                        cursorColor = LeBorss.colors.accent,
+                    ),
+                    modifier = Modifier.weight(1f),
+                )
+                IconButton(onClick = { listMode = !listMode }) {
+                    Icon(if (listMode) Icons.Filled.GridView else Icons.Filled.ViewList,
+                        contentDescription = "Mode d'affichage", tint = LeBorss.colors.accent)
+                }
+            }
             LazyColumn(Modifier.fillMaxSize()) {
                 item { CatRow(FAVS, favSet.size, selected == FAVS) { selected = FAVS } }
                 item { CatRow(ALL, total, selected == ALL) { selected = ALL } }
@@ -94,31 +115,103 @@ fun LiveScreen(nav: NavController) {
                 }
             }
         }
-        // Volet droit : grille de chaînes
-        Box(Modifier.weight(1f).fillMaxHeight()) {
-            if (sourceId != null && shown.isEmpty() && query.isBlank() && selected == ALL && total == 0) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = LeBorss.colors.accent)
-                }
-            } else {
-                LazyVerticalGrid(
-                    columns = GridCells.Adaptive(minSize = 118.dp),
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    gridItems(shown, key = { it.id }) { ch ->
-                        ChannelTile(
-                            ch = ch, now = epg[ch.epgChannelId], isFav = ch.id in favIds,
-                            showLogo = showLogos, showNumber = showNumbers,
-                            onToggleFav = { scope.launch { c.channelRepo.toggleFavorite(ch.id, ch.id in favIds) } },
-                            onClick = { nav.navigate(Routes.player(ch.streamUrl, ch.name)) },
-                        )
+
+        if (!listMode) {
+            // Mode grille
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                if (sourceId != null && shown.isEmpty() && query.isBlank() && selected == ALL && total == 0) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator(color = LeBorss.colors.accent)
+                    }
+                } else {
+                    LazyVerticalGrid(
+                        columns = GridCells.Adaptive(minSize = 118.dp),
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        gridItems(shown, key = { it.id }) { ch ->
+                            ChannelTile(ch, epg[ch.epgChannelId], ch.id in favIds, showLogos, showNumbers,
+                                { scope.launch { c.channelRepo.toggleFavorite(ch.id, ch.id in favIds) } },
+                                { nav.navigate(Routes.player(ch.streamUrl, ch.name)) })
+                        }
                     }
                 }
             }
+        } else {
+            // Mode liste + aperçu
+            LazyColumn(Modifier.width(300.dp).fillMaxHeight().background(LeBorss.colors.bg)) {
+                items(shown, key = { it.id }) { ch ->
+                    ChannelRow(ch, epg[ch.epgChannelId], ch.id in favIds, selected = preview?.id == ch.id,
+                        onClick = { preview = ch })
+                }
+            }
+            Box(Modifier.weight(1f).fillMaxHeight().background(Color.Black)) {
+                val p = preview
+                if (p == null) {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        Text("Sélectionne une chaîne", color = LeBorss.colors.textMuted)
+                    }
+                } else {
+                    PreviewPane(p, epg[p.epgChannelId]) { nav.navigate(Routes.player(p.streamUrl, p.name)) }
+                }
+            }
         }
+    }
+}
+
+@androidx.annotation.OptIn(UnstableApi::class)
+@Composable
+private fun PreviewPane(ch: ChannelEntity, now: String?, onWatch: () -> Unit) {
+    val c = container(); val ctx = LocalContext.current
+    val player = remember(ch.streamUrl) {
+        val http = DefaultHttpDataSource.Factory()
+            .setUserAgent(c.settings.userAgent).setAllowCrossProtocolRedirects(true)
+        ExoPlayer.Builder(ctx)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(http))
+            .build().apply { setMediaItem(MediaItem.fromUri(ch.streamUrl)); prepare(); playWhenReady = true }
+    }
+    DisposableEffect(ch.streamUrl) { onDispose { player.release() } }
+    Column(Modifier.fillMaxSize()) {
+        AndroidView(factory = { PlayerView(it).apply { this.player = player; useController = false } },
+            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f))
+        Column(Modifier.padding(16.dp)) {
+            Text(ch.name, style = MaterialTheme.typography.titleLarge, color = LeBorss.colors.text)
+            if (now != null) Text(now, style = MaterialTheme.typography.bodyMedium, color = LeBorss.colors.accent)
+            Spacer(Modifier.height(12.dp))
+            Button(onClick = onWatch, colors = ButtonDefaults.buttonColors(
+                containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent)) {
+                Text("Plein écran")
+            }
+        }
+    }
+}
+
+@Composable
+private fun ChannelRow(ch: ChannelEntity, now: String?, isFav: Boolean, selected: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(onClick = onClick)
+            .background(if (selected) LeBorss.colors.accent.copy(alpha = 0.16f) else Color.Transparent)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(44.dp), contentAlignment = Alignment.Center) {
+            if (!ch.logo.isNullOrBlank())
+                AsyncImage(model = ch.logo, contentDescription = null, contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize())
+            else Text(ch.name.take(2).uppercase(), color = LeBorss.colors.textMuted,
+                style = MaterialTheme.typography.labelMedium)
+        }
+        Spacer(Modifier.width(12.dp))
+        Column(Modifier.weight(1f)) {
+            Text((if ((ch.number ?: 0) > 0) "${ch.number}  " else "") + ch.name,
+                color = if (selected) LeBorss.colors.accent else LeBorss.colors.text,
+                style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(now ?: "—", color = LeBorss.colors.textMuted,
+                style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (isFav) Icon(Icons.Filled.Star, null, tint = LeBorss.colors.accent, modifier = Modifier.size(16.dp))
     }
 }
 
@@ -138,7 +231,7 @@ private fun CatRow(label: String, count: Int, selected: Boolean, onClick: () -> 
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+@kotlin.OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChannelTile(
     ch: ChannelEntity, now: String?, isFav: Boolean,
@@ -150,22 +243,16 @@ private fun ChannelTile(
         onClick = onClick, modifier = Modifier.fillMaxWidth(),
     ) {
         Box {
-            Column(
-                Modifier.fillMaxWidth().padding(8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
+            Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.fillMaxWidth().height(60.dp), contentAlignment = Alignment.Center) {
-                    if (showLogo && !ch.logo.isNullOrBlank()) {
+                    if (showLogo && !ch.logo.isNullOrBlank())
                         AsyncImage(model = ch.logo, contentDescription = null,
                             contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize().padding(6.dp))
-                    } else {
-                        Text(ch.name.take(3).uppercase(), color = LeBorss.colors.textMuted,
-                            style = MaterialTheme.typography.titleLarge)
-                    }
+                    else Text(ch.name.take(3).uppercase(), color = LeBorss.colors.textMuted,
+                        style = MaterialTheme.typography.titleLarge)
                 }
                 Spacer(Modifier.height(6.dp))
-                Text(
-                    (if (showNumber && (ch.number ?: 0) > 0) "${ch.number}  " else "") + ch.name,
+                Text((if (showNumber && (ch.number ?: 0) > 0) "${ch.number}  " else "") + ch.name,
                     style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.text,
                     maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                 Text(now ?: " ", style = MaterialTheme.typography.labelMedium,
@@ -176,8 +263,7 @@ private fun ChannelTile(
                 imageVector = if (isFav) Icons.Filled.Star else Icons.Outlined.StarBorder,
                 contentDescription = "Favori",
                 tint = if (isFav) LeBorss.colors.accent else LeBorss.colors.textMuted,
-                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(18.dp)
-                    .clickable(onClick = onToggleFav),
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(18.dp).clickable(onClick = onToggleFav),
             )
         }
     }

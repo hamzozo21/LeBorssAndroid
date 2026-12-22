@@ -48,6 +48,8 @@ fun MovieDetailScreen(nav: NavController, movieId: Long) {
                 Text(m.title, style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     meta?.rating?.takeIf { it.isNotBlank() }?.let { Chip("★ $it") }
+                    meta?.year?.takeIf { it.isNotBlank() }?.let { Chip(it) }
+                    meta?.duration?.takeIf { it.isNotBlank() }?.let { Chip(it) }
                     meta?.genre?.takeIf { it.isNotBlank() }?.let { Chip(it) }
                     m.category?.let { Chip(it) }
                 }

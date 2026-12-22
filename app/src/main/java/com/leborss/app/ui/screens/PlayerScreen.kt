@@ -1,11 +1,26 @@
 package com.leborss.app.ui.screens
 
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.runtime.*
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.viewinterop.AndroidView
 import androidx.annotation.OptIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
@@ -14,33 +29,31 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
+import coil.compose.AsyncImage
+import com.leborss.app.data.db.ChannelEntity
 import com.leborss.app.ui.container
+import kotlinx.coroutines.flow.emptyFlow
 
 @OptIn(UnstableApi::class)
 @Composable
 fun PlayerScreen(url: String, title: String) {
     val context = LocalContext.current
     val c = container()
+    var currentUrl by remember { mutableStateOf(url) }
+    var currentTitle by remember { mutableStateOf(title) }
+    var barVisible by remember { mutableStateOf(false) }
+
     val player = remember {
         val buf = c.settings.bufferMs
-        val load = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(buf, buf, 2_500, 5_000)
-            .build()
-        // L'UA défini dans les Réglages s'applique aussi au flux (évite les 403).
+        val load = DefaultLoadControl.Builder().setBufferDurationsMs(buf, buf, 2_500, 5_000).build()
         val http = DefaultHttpDataSource.Factory()
-            .setUserAgent(c.settings.userAgent)
-            .setAllowCrossProtocolRedirects(true)
+            .setUserAgent(c.settings.userAgent).setAllowCrossProtocolRedirects(true)
         val step = (c.settings.get("seek_step", "30").toLongOrNull() ?: 30L) * 1000
         ExoPlayer.Builder(context)
             .setLoadControl(load)
             .setMediaSourceFactory(DefaultMediaSourceFactory(http))
-            .setSeekForwardIncrementMs(step)
-            .setSeekBackIncrementMs(step)
-            .build().apply {
-                setMediaItem(MediaItem.fromUri(url))
-                prepare()
-                playWhenReady = true
-            }
+            .setSeekForwardIncrementMs(step).setSeekBackIncrementMs(step)
+            .build().apply { setMediaItem(MediaItem.fromUri(url)); prepare(); playWhenReady = true }
     }
     val resize = when (c.settings.get("aspect", "Ajusté")) {
         "Remplir" -> AspectRatioFrameLayout.RESIZE_MODE_FILL
@@ -48,8 +61,66 @@ fun PlayerScreen(url: String, title: String) {
         else -> AspectRatioFrameLayout.RESIZE_MODE_FIT
     }
     DisposableEffect(Unit) { onDispose { player.release() } }
-    AndroidView(
-        factory = { PlayerView(it).apply { this.player = player; resizeMode = resize } },
-        modifier = Modifier.fillMaxSize(),
-    )
+
+    // Chaînes de la source active (pour le zapping) — seulement pertinent en direct.
+    val sourceId by produceState(initialValue = null as Long?) { value = c.channelRepo.activeSource()?.id }
+    val channels by remember(sourceId) {
+        sourceId?.let { c.channelRepo.filteredChannels(it, null, "") } ?: emptyFlow()
+    }.collectAsState(initial = emptyList())
+    val isLive = channels.any { it.streamUrl == currentUrl }
+
+    fun play(ch: ChannelEntity) {
+        currentUrl = ch.streamUrl; currentTitle = ch.name
+        player.setMediaItem(MediaItem.fromUri(ch.streamUrl)); player.prepare(); player.playWhenReady = true
+        barVisible = false
+    }
+
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        AndroidView(
+            factory = { PlayerView(it).apply { this.player = player; resizeMode = resize } },
+            modifier = Modifier.fillMaxSize(),
+        )
+        if (isLive) {
+            // Bouton pour ouvrir la barre de zapping
+            FilledTonalButton(
+                onClick = { barVisible = !barVisible },
+                modifier = Modifier.align(Alignment.BottomStart).padding(16.dp),
+            ) { Icon(Icons.Filled.LiveTv, null); Spacer(Modifier.width(6.dp)); Text("Chaînes") }
+
+            if (barVisible) {
+                Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .background(Color.Black.copy(alpha = 0.65f)).padding(vertical = 10.dp)) {
+                    Text("  ${currentTitle}", color = Color.White,
+                        style = MaterialTheme.typography.labelMedium)
+                    Spacer(Modifier.height(6.dp))
+                    LazyRow(contentPadding = PaddingValues(horizontal = 12.dp),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        items(channels, key = { it.id }) { ch ->
+                            ZapCard(ch, selected = ch.streamUrl == currentUrl) { play(ch) }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ZapCard(ch: ChannelEntity, selected: Boolean, onClick: () -> Unit) {
+    Column(
+        Modifier.width(96.dp).clip(RoundedCornerShape(10.dp))
+            .background(if (selected) Color.White.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.06f))
+            .clickable(onClick = onClick).padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.height(44.dp), contentAlignment = Alignment.Center) {
+            if (!ch.logo.isNullOrBlank())
+                AsyncImage(model = ch.logo, contentDescription = null, contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize())
+            else Text(ch.name.take(3).uppercase(), color = Color.White)
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(ch.name, color = Color.White, style = MaterialTheme.typography.labelMedium,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+    }
 }

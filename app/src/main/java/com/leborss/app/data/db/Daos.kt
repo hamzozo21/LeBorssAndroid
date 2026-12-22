@@ -23,10 +23,12 @@ interface ChannelDao {
     @Query("SELECT * FROM channel_group WHERE sourceId = :sourceId ORDER BY sortOrder, name")
     fun groups(sourceId: Long): Flow<List<ChannelGroupEntity>>
     @Query("SELECT COUNT(*) FROM channel WHERE sourceId = :sourceId") suspend fun count(sourceId: Long): Int
+    @Query("SELECT DISTINCT groupName FROM channel WHERE sourceId = :sourceId AND groupName IS NOT NULL ORDER BY groupName")
+    fun distinctGroups(sourceId: Long): Flow<List<String>>
 
     @Transaction
-    suspend fun replaceLive(sourceId: Long, groups: List<ChannelGroupEntity>, channels: List<ChannelEntity>) {
-        clear(sourceId); clearGroups(sourceId); insertGroups(groups); insertAll(channels)
+    suspend fun replaceLive(sourceId: Long, channels: List<ChannelEntity>) {
+        clear(sourceId); insertAll(channels)
     }
 }
 

@@ -34,6 +34,7 @@ data class ChannelEntity(
     @PrimaryKey(autoGenerate = true) val id: Long = 0,
     val sourceId: Long,
     val groupId: Long? = null,
+    val groupName: String? = null,
     val number: Int? = null,
     val name: String,
     val logo: String? = null,

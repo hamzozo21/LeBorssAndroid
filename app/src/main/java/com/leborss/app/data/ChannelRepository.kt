@@ -3,18 +3,24 @@ package com.leborss.app.data
 import com.leborss.app.data.db.AppDatabase
 import com.leborss.app.data.db.ChannelEntity
 import com.leborss.app.data.db.SourceEntity
+import com.leborss.app.data.m3u.M3uLoader
 import com.leborss.app.data.xtream.XtreamClient
+import com.leborss.app.data.xtream.XtreamException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.withContext
+import okhttp3.OkHttpClient
+import okhttp3.Request
 
 class ChannelRepository(
     private val db: AppDatabase,
     private val xtream: XtreamClient,
+    private val http: OkHttpClient,
 ) {
     suspend fun activeSource(): SourceEntity? = db.sourceDao().active()
 
-    /** Ajoute une source Xtream, charge les chaînes live, l'active. Renvoie son id. */
     suspend fun addXtream(name: String, server: String, user: String, pass: String): Long {
-        xtream.authenticate(server, user, pass)   // lève XtreamException si refusé
+        xtream.authenticate(server, user, pass)
         val now = System.currentTimeMillis()
         val id = db.sourceDao().insert(
             SourceEntity(
@@ -23,11 +29,35 @@ class ChannelRepository(
                 createdAt = now, updatedAt = now,
             )
         )
-        val (groups, channels) = xtream.loadLive(id, server, user, pass)
-        db.channelDao().replaceLive(id, groups, channels)
+        val channels = xtream.loadLive(id, server, user, pass)
+        db.channelDao().replaceLive(id, channels)
         db.sourceDao().setActive(id)
         return id
     }
 
+    suspend fun addM3u(name: String, url: String): Long {
+        val text = fetch(url)
+        val now = System.currentTimeMillis()
+        val id = db.sourceDao().insert(
+            SourceEntity(
+                type = "m3u", name = name, url = url, active = false,
+                createdAt = now, updatedAt = now,
+            )
+        )
+        val channels = M3uLoader.parse(id, text)
+        if (channels.isEmpty()) throw XtreamException("Ce fichier n'est pas une liste M3U valide.")
+        db.channelDao().replaceLive(id, channels)
+        db.sourceDao().setActive(id)
+        return id
+    }
+
+    private suspend fun fetch(url: String): String = withContext(Dispatchers.IO) {
+        http.newCall(Request.Builder().url(url).build()).execute().use { r ->
+            if (!r.isSuccessful) throw XtreamException("HTTP ${r.code}")
+            r.body?.string() ?: throw XtreamException("Réponse vide")
+        }
+    }
+
     fun channels(sourceId: Long): Flow<List<ChannelEntity>> = db.channelDao().bySource(sourceId)
+    fun groups(sourceId: Long): Flow<List<String>> = db.channelDao().distinctGroups(sourceId)
 }

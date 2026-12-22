@@ -1,7 +1,6 @@
 package com.leborss.app.data.xtream
 
 import com.leborss.app.data.db.ChannelEntity
-import com.leborss.app.data.db.ChannelGroupEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -35,32 +34,27 @@ class XtreamClient(
             throw XtreamException("Identifiants Xtream refusés")
     }
 
-    /** Charge catégories + chaînes live et les mappe vers les entités Room. */
+    /** Charge catégories + chaînes live et les mappe vers des ChannelEntity. */
     suspend fun loadLive(
         sourceId: Long, server: String, user: String, pass: String,
-    ): Pair<List<ChannelGroupEntity>, List<ChannelEntity>> {
+    ): List<ChannelEntity> {
         val cats = json.decodeFromString<List<XtreamCategory>>(
             get("${base(server, user, pass)}&action=get_live_categories")
         )
         val streams = json.decodeFromString<List<XtreamStream>>(
             get("${base(server, user, pass)}&action=get_live_streams")
         )
-        val groups = cats.map {
-            ChannelGroupEntity(sourceId = sourceId, name = it.categoryName)
-        }
-        // id de groupe par categoryId (résolu après insertion côté repo si besoin ;
-        // ici on garde le nom pour le mapping simple de la slice)
         val catName = cats.associate { it.categoryId to it.categoryName }
-        val channels = streams.map { s ->
+        return streams.map { s ->
             ChannelEntity(
                 sourceId = sourceId,
                 number = s.num,
                 name = s.name,
                 logo = s.streamIcon,
+                groupName = s.categoryId?.let { catName[it] } ?: "Autres",
                 epgChannelId = s.epgChannelId?.ifBlank { null },
                 streamUrl = "${server.trimEnd('/')}/live/$user/$pass/${s.streamId}.ts",
             )
         }
-        return groups to channels
     }
 }

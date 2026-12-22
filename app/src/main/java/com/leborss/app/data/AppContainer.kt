@@ -22,5 +22,5 @@ class AppContainer(context: Context) {
     val xtream = XtreamClient(http, json)
 
     val licenseRepo = LicenseRepository(db.settingDao())
-    val channelRepo = ChannelRepository(db, xtream)
+    val channelRepo = ChannelRepository(db, xtream, http)
 }

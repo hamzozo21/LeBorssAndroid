@@ -57,6 +57,18 @@ data class XtreamSeriesItem(
 @Serializable
 data class XtreamSeriesInfo(
     val episodes: Map<String, List<XtreamEpisode>> = emptyMap(),
+    val info: XSeriesInfoBlock? = null,
+)
+
+@Serializable
+data class XSeriesInfoBlock(
+    val plot: String? = null,
+    val cast: String? = null,
+    val genre: String? = null,
+    val director: String? = null,
+    @SerialName("releaseDate") val releaseDate: String? = null,
+    @SerialName("backdrop_path") val backdrop: List<String> = emptyList(),
+    val rating: JsonElement? = null,
 )
 
 @Serializable

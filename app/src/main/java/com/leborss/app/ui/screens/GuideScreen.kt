@@ -26,7 +26,7 @@ import java.util.*
 
 private const val WINDOW_MIN = 180          // 3 h visibles
 private const val MIN_W = 4f                 // dp par minute
-private val LABEL_W = 128.dp
+private val LABEL_W = 150.dp
 
 @Composable
 fun GuideScreen(nav: NavController) {
@@ -96,9 +96,18 @@ private fun GuideRow(
 ) {
     val now = System.currentTimeMillis()
     Row(Modifier.height(60.dp).padding(vertical = 2.dp)) {
-        Box(Modifier.width(LABEL_W).fillMaxHeight().clickable(onClick = onClick).padding(horizontal = 8.dp),
-            contentAlignment = Alignment.CenterStart) {
-            Text(ch.name, color = LeBorss.colors.text, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+        Row(Modifier.width(LABEL_W).fillMaxHeight().clickable(onClick = onClick).padding(horizontal = 8.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            if ((ch.number ?: 0) > 0)
+                Text("${ch.number}", color = LeBorss.colors.textMuted,
+                    style = MaterialTheme.typography.labelMedium, modifier = Modifier.width(22.dp))
+            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                if (!ch.logo.isNullOrBlank())
+                    coil.compose.AsyncImage(model = ch.logo, contentDescription = null,
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit, modifier = Modifier.fillMaxSize())
+            }
+            Spacer(Modifier.width(6.dp))
+            Text(ch.name, color = LeBorss.colors.text, style = MaterialTheme.typography.labelMedium, maxLines = 2)
         }
         Box(Modifier.horizontalScroll(hScroll)) {
             Box(Modifier.width(totalW).fillMaxHeight()) {

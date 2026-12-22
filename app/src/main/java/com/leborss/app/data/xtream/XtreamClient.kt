@@ -103,9 +103,14 @@ class XtreamClient(
     }
 
     data class EpisodeRef(val title: String, val url: String, val season: String)
+    data class SeriesMeta(
+        val plot: String?, val cast: String?, val genre: String?,
+        val director: String?, val year: String?, val backdrop: String?, val rating: String?,
+    )
+    data class SeriesDetails(val meta: SeriesMeta?, val episodes: List<EpisodeRef>)
 
-    /** Épisodes d'une série (à la demande). */
-    suspend fun seriesEpisodes(server: String, user: String, pass: String, seriesRef: Long): List<EpisodeRef> {
+    /** Détails complets d'une série (info + épisodes) en un appel. */
+    suspend fun seriesDetails(server: String, user: String, pass: String, seriesRef: Long): SeriesDetails {
         val info = json.decodeFromString<XtreamSeriesInfo>(
             get("${base(server, user, pass)}&action=get_series_info&series_id=$seriesRef"))
         val out = mutableListOf<EpisodeRef>()
@@ -118,8 +123,17 @@ class XtreamClient(
                 )
             }
         }
-        return out
+        val b = info.info
+        val meta = if (b == null) null else SeriesMeta(
+            b.plot, b.cast, b.genre, b.director, b.releaseDate?.take(4),
+            b.backdrop.firstOrNull(), ratingOf(b.rating),
+        )
+        return SeriesDetails(meta, out)
     }
+
+    /** Épisodes seuls (compat). */
+    suspend fun seriesEpisodes(server: String, user: String, pass: String, seriesRef: Long): List<EpisodeRef> =
+        seriesDetails(server, user, pass, seriesRef).episodes
 
 
     /** Détails d'un film (get_vod_info). */

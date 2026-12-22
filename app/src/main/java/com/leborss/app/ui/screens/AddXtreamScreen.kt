@@ -18,7 +18,7 @@ import com.leborss.app.ui.nav.Routes
 import com.leborss.app.ui.theme.LeBorss
 import kotlinx.coroutines.launch
 
-private enum class SourceType(val label: String) { M3U("Lien M3U"), XTREAM("Xtream") }
+private enum class SourceType(val label: String) { M3U("M3U"), XTREAM("Xtream"), STALKER("Portail MAC") }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -31,6 +31,8 @@ fun AddXtreamScreen(nav: NavController) {
     var user by remember { mutableStateOf("") }
     var pass by remember { mutableStateOf("") }
     var m3uUrl by remember { mutableStateOf("") }
+    var portal by remember { mutableStateOf("") }
+    var mac by remember { mutableStateOf("") }
     var error by remember { mutableStateOf<String?>(null) }
     var loading by remember { mutableStateOf(false) }
 
@@ -70,17 +72,25 @@ fun AddXtreamScreen(nav: NavController) {
             SourceType.M3U -> {
                 LeField(m3uUrl, { m3uUrl = it }, "URL de la liste M3U", keyboard = KeyboardType.Uri)
             }
+            SourceType.STALKER -> {
+                Text("Portail Stalker / Ministra. L'adresse MAC est celle fournie avec ton abonnement.",
+                    style = MaterialTheme.typography.bodyMedium, color = LeBorss.colors.textMuted)
+                LeField(portal, { portal = it }, "Portail (http://host:port/c/)", keyboard = KeyboardType.Uri)
+                LeField(mac, { mac = it }, "Adresse MAC (00:1A:79:xx:xx:xx)")
+            }
         }
         error?.let { Text(it, color = LeBorss.colors.danger, style = MaterialTheme.typography.bodyMedium) }
         Spacer(Modifier.height(4.dp))
         val enabled = when (type) {
             SourceType.XTREAM -> server.isNotBlank() && user.isNotBlank() && pass.isNotBlank()
             SourceType.M3U -> m3uUrl.isNotBlank()
+            SourceType.STALKER -> portal.isNotBlank() && mac.isNotBlank()
         }
         PrimaryButton("Charger les chaînes", loading = loading, enabled = enabled) {
             when (type) {
                 SourceType.XTREAM -> go { c.channelRepo.addXtream(name.ifBlank { "Xtream" }, server.trim(), user.trim(), pass.trim()) }
                 SourceType.M3U -> go { c.channelRepo.addM3u(name.ifBlank { "M3U" }, m3uUrl.trim()) }
+                SourceType.STALKER -> go { c.channelRepo.addStalker(name.ifBlank { "Portail" }, portal.trim(), mac.trim()) }
             }
         }
     }

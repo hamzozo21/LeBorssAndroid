@@ -7,6 +7,7 @@ import com.leborss.app.data.db.SeriesEntity
 import com.leborss.app.data.db.SourceEntity
 import com.leborss.app.data.epg.EpgRepository
 import com.leborss.app.data.m3u.M3uLoader
+import com.leborss.app.data.stalker.StalkerClient
 import com.leborss.app.data.xtream.XtreamClient
 import com.leborss.app.data.xtream.XtreamException
 import kotlinx.coroutines.Dispatchers
@@ -20,6 +21,7 @@ class ChannelRepository(
     private val xtream: XtreamClient,
     private val http: OkHttpClient,
     private val epgRepo: EpgRepository,
+    private val stalker: StalkerClient,
 ) {
     suspend fun activeSource(): SourceEntity? = db.sourceDao().active()
 
@@ -42,6 +44,25 @@ class ChannelRepository(
             db.vodDao().replaceVod(id, movies, series)
         }
         runCatching { epgRepo.refreshFromXtream(server, user, pass) }
+        db.sourceDao().setActive(id)
+        return id
+    }
+
+    suspend fun addStalker(name: String, portal: String, mac: String): Long {
+        val token = stalker.handshake(portal, mac)
+        val now = System.currentTimeMillis()
+        val id = db.sourceDao().insert(
+            SourceEntity(
+                type = "stalker", name = name, server = portal,
+                username = mac, password = token, active = false,
+                createdAt = now, updatedAt = now,
+            )
+        )
+        val chs = stalker.channels(portal, mac, token).map {
+            ChannelEntity(sourceId = id, number = it.number, name = it.name,
+                logo = it.logo, streamUrl = it.url, groupName = null)
+        }
+        db.channelDao().replaceLive(id, chs)
         db.sourceDao().setActive(id)
         return id
     }
@@ -112,6 +133,13 @@ class ChannelRepository(
         val src = activeSource() ?: return emptyList()
         if (src.type != "xtream") return emptyList()
         return xtream.seriesEpisodes(src.server!!, src.username!!, src.password!!, seriesRef)
+    }
+
+    suspend fun seriesDetails(seriesRef: Long): XtreamClient.SeriesDetails {
+        val src = activeSource() ?: return XtreamClient.SeriesDetails(null, emptyList())
+        if (src.type != "xtream") return XtreamClient.SeriesDetails(null, emptyList())
+        return runCatching { xtream.seriesDetails(src.server!!, src.username!!, src.password!!, seriesRef) }
+            .getOrDefault(XtreamClient.SeriesDetails(null, emptyList()))
     }
 
     /** Programme en cours par epgChannelId. */

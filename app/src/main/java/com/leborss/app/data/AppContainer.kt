@@ -32,8 +32,9 @@ class AppContainer(context: Context) {
         .build()
 
     val xtream = XtreamClient(http, json)
+    val stalker = com.leborss.app.data.stalker.StalkerClient(http, json)
 
     val licenseRepo = LicenseRepository(db.settingDao())
     val epgRepo = EpgRepository(db, http)
-    val channelRepo = ChannelRepository(db, xtream, http, epgRepo)
+    val channelRepo = ChannelRepository(db, xtream, http, epgRepo, stalker)
 }

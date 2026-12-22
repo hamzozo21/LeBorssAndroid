@@ -46,8 +46,7 @@ class ChannelRepository(
         return id
     }
 
-    suspend fun addM3u(name: String, url: String): Long {
-        val text = fetch(url)
+    suspend fun addM3u(name: String, url: String): Long = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
         val id = db.sourceDao().insert(
             SourceEntity(
@@ -55,18 +54,26 @@ class ChannelRepository(
                 createdAt = now, updatedAt = now,
             )
         )
-        val channels = M3uLoader.parse(id, text)
-        if (channels.isEmpty()) throw XtreamException("Ce fichier n'est pas une liste M3U valide.")
-        db.channelDao().replaceLive(id, channels)
-        db.sourceDao().setActive(id)
-        return id
-    }
-
-    private suspend fun fetch(url: String): String = withContext(Dispatchers.IO) {
+        db.channelDao().clear(id)
+        var total = 0
+        val batch = ArrayList<ChannelEntity>(BATCH)
         http.newCall(Request.Builder().url(url).build()).execute().use { r ->
             if (!r.isSuccessful) throw XtreamException("HTTP ${r.code}")
-            r.body?.string() ?: throw XtreamException("Réponse vide")
+            val reader = r.body?.charStream()?.buffered() ?: throw XtreamException("Réponse vide")
+            reader.use { br ->
+                val it = br.lineSequence().iterator()
+                M3uLoader.parseStreaming(id, it) { ch ->
+                    batch.add(ch)
+                    if (batch.size >= BATCH) {
+                        db.channelDao().insertAll(batch.toList()); total += batch.size; batch.clear()
+                    }
+                }
+            }
         }
+        if (batch.isNotEmpty()) { db.channelDao().insertAll(batch.toList()); total += batch.size }
+        if (total == 0) throw XtreamException("Aucune chaîne trouvée (format M3U invalide ?)")
+        db.sourceDao().setActive(id)
+        id
     }
 
     fun channels(sourceId: Long): Flow<List<ChannelEntity>> = db.channelDao().bySource(sourceId)
@@ -83,6 +90,8 @@ class ChannelRepository(
     /** Programme en cours par epgChannelId. */
     suspend fun currentEpg(): Map<String, String> =
         epgRepo.currentMap().mapValues { it.value.title }
+
+    private companion object { const val BATCH = 2000 }
 
     fun favoriteIds(): Flow<List<Long>> = db.favoriteDao().channelIds()
 

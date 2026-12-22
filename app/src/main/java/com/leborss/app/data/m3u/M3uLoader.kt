@@ -2,40 +2,54 @@ package com.leborss.app.data.m3u
 
 import com.leborss.app.data.db.ChannelEntity
 
-/** Parseur M3U minimal -> ChannelEntity (groupName depuis group-title). */
+/** Parseur M3U -> ChannelEntity. Version streaming pour éviter l'OutOfMemory. */
 object M3uLoader {
-    private val NAME = Regex(",(.*)$")
-    private fun attr(line: String, key: String): String? =
+    @PublishedApi internal val NAME = Regex(",(.*)$")
+    @PublishedApi internal fun attr(line: String, key: String): String? =
         Regex("$key=\"([^\"]*)\"").find(line)?.groupValues?.getOrNull(1)?.ifBlank { null }
 
-    fun parse(sourceId: Long, text: String): List<ChannelEntity> {
-        val channels = mutableListOf<ChannelEntity>()
-        val lines = text.lines()
-        var i = 0
-        var num = 1
-        while (i < lines.size) {
-            val line = lines[i].trim()
-            if (line.startsWith("#EXTINF")) {
-                val name = NAME.find(line)?.groupValues?.getOrNull(1)?.trim().orEmpty()
-                val logo = attr(line, "tvg-logo")
-                val group = attr(line, "group-title") ?: "Autres"
-                val epgId = attr(line, "tvg-id")
-                var j = i + 1
-                var url = ""
-                while (j < lines.size) {
-                    val c = lines[j].trim()
-                    if (c.isNotEmpty() && !c.startsWith("#")) { url = c; break }
-                    j++
+    /** Parse ligne par ligne et émet chaque chaîne (pas de grande liste en mémoire). */
+    inline fun parseStreaming(
+        sourceId: Long,
+        lines: Iterator<String>,
+        startNum: Int = 1,
+        emit: (ChannelEntity) -> Unit,
+    ): Int {
+        var num = startNum
+        var pendingName: String? = null
+        var pendingLogo: String? = null
+        var pendingGroup: String? = null
+        var pendingEpg: String? = null
+        while (lines.hasNext()) {
+            val line = lines.next().trim()
+            when {
+                line.startsWith("#EXTINF") -> {
+                    pendingName = NAME.find(line)?.groupValues?.getOrNull(1)?.trim()
+                    pendingLogo = attr(line, "tvg-logo")
+                    pendingGroup = attr(line, "group-title") ?: "Autres"
+                    pendingEpg = attr(line, "tvg-id")
                 }
-                if (url.isNotEmpty() && name.isNotEmpty()) {
-                    channels += ChannelEntity(
-                        sourceId = sourceId, number = num++, name = name,
-                        logo = logo, groupName = group, streamUrl = url, epgChannelId = epgId,
-                    )
+                line.isNotEmpty() && !line.startsWith("#") && pendingName != null -> {
+                    if (pendingName!!.isNotEmpty()) {
+                        emit(
+                            ChannelEntity(
+                                sourceId = sourceId, number = num++, name = pendingName!!,
+                                logo = pendingLogo, groupName = pendingGroup,
+                                streamUrl = line, epgChannelId = pendingEpg,
+                            )
+                        )
+                    }
+                    pendingName = null
                 }
-                i = j + 1
-            } else i++
+            }
         }
-        return channels
+        return num - startNum
+    }
+
+    /** Variante pour un texte déjà en mémoire (fichier local). */
+    fun parse(sourceId: Long, text: String): List<ChannelEntity> {
+        val out = ArrayList<ChannelEntity>()
+        parseStreaming(sourceId, text.lineSequence().iterator()) { out += it }
+        return out
     }
 }

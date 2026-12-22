@@ -47,7 +47,7 @@ fun HomeScaffold(nav: NavController) {
             Image(
                 painter = painterResource(R.drawable.leborss_logo),
                 contentDescription = "Le Borss",
-                modifier = Modifier.padding(vertical = 10.dp).height(30.dp),
+                modifier = Modifier.padding(vertical = 10.dp).height(46.dp),
             )
             Dest.entries.forEach { d -> RailItem(d, dest == d) { dest = d } }
             Spacer(Modifier.height(8.dp))

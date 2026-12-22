@@ -2,11 +2,10 @@ package com.leborss.app.data
 
 import com.leborss.app.data.db.AppDatabase
 import com.leborss.app.data.db.ChannelEntity
-import com.leborss.app.data.db.FavoriteEntity
 import com.leborss.app.data.db.MovieEntity
 import com.leborss.app.data.db.SeriesEntity
 import com.leborss.app.data.db.SourceEntity
-import com.leborss.app.data.epg.EpgLoader
+import com.leborss.app.data.epg.EpgRepository
 import com.leborss.app.data.m3u.M3uLoader
 import com.leborss.app.data.xtream.XtreamClient
 import com.leborss.app.data.xtream.XtreamException
@@ -20,6 +19,7 @@ class ChannelRepository(
     private val db: AppDatabase,
     private val xtream: XtreamClient,
     private val http: OkHttpClient,
+    private val epgRepo: EpgRepository,
 ) {
     suspend fun activeSource(): SourceEntity? = db.sourceDao().active()
 
@@ -41,18 +41,9 @@ class ChannelRepository(
             val series = xtream.loadSeries(id, server, user, pass)
             db.vodDao().replaceVod(id, movies, series)
         }
-        runCatching { loadEpg(server, user, pass) }
+        runCatching { epgRepo.refreshFromXtream(server, user, pass) }
         db.sourceDao().setActive(id)
         return id
-    }
-
-    fun movies(sourceId: Long): Flow<List<MovieEntity>> = db.vodDao().movies(sourceId)
-    fun series(sourceId: Long): Flow<List<SeriesEntity>> = db.vodDao().series(sourceId)
-
-    suspend fun seriesEpisodes(seriesRef: Long): List<com.leborss.app.data.xtream.XtreamClient.EpisodeRef> {
-        val src = activeSource() ?: return emptyList()
-        if (src.type != "xtream") return emptyList()
-        return xtream.seriesEpisodes(src.server!!, src.username!!, src.password!!, seriesRef)
     }
 
     suspend fun addM3u(name: String, url: String): Long {
@@ -80,25 +71,23 @@ class ChannelRepository(
 
     fun channels(sourceId: Long): Flow<List<ChannelEntity>> = db.channelDao().bySource(sourceId)
     fun groups(sourceId: Long): Flow<List<String>> = db.channelDao().distinctGroups(sourceId)
+    fun movies(sourceId: Long): Flow<List<MovieEntity>> = db.vodDao().movies(sourceId)
+    fun series(sourceId: Long): Flow<List<SeriesEntity>> = db.vodDao().series(sourceId)
 
-    private suspend fun loadEpg(server: String, user: String, pass: String) {
-        val xml = fetch("${server.trimEnd('/')}/xmltv.php?username=$user&password=$pass")
-        val programmes = EpgLoader.parse(xml)
-        if (programmes.isEmpty()) return
-        db.epgDao().clear()
-        db.epgDao().insertAll(programmes)
-        db.epgDao().purgeBefore(System.currentTimeMillis() - 86_400_000L)
+    suspend fun seriesEpisodes(seriesRef: Long): List<XtreamClient.EpisodeRef> {
+        val src = activeSource() ?: return emptyList()
+        if (src.type != "xtream") return emptyList()
+        return xtream.seriesEpisodes(src.server!!, src.username!!, src.password!!, seriesRef)
     }
 
-    /** Programme en cours par epgChannelId, à l'instant présent. */
+    /** Programme en cours par epgChannelId. */
     suspend fun currentEpg(): Map<String, String> =
-        db.epgDao().currentAt(System.currentTimeMillis()).associate { it.epgChannelId to it.title }
-
+        epgRepo.currentMap().mapValues { it.value.title }
 
     fun favoriteIds(): Flow<List<Long>> = db.favoriteDao().channelIds()
-    suspend fun toggleFavorite(channelId: Long, isFav: Boolean) {
-        if (isFav) db.favoriteDao().remove(channelId)
-        else db.favoriteDao().add(FavoriteEntity(channelId = channelId, createdAt = System.currentTimeMillis()))
-    }
 
+    suspend fun toggleFavorite(channelId: Long, isCurrentlyFav: Boolean) {
+        if (isCurrentlyFav) db.favoriteDao().remove(channelId)
+        else db.favoriteDao().add(com.leborss.app.data.db.FavoriteEntity(channelId = channelId, createdAt = System.currentTimeMillis()))
+    }
 }

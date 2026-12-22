@@ -3,6 +3,7 @@ package com.leborss.app.data
 import android.content.Context
 import com.leborss.app.data.db.AppDatabase
 import com.leborss.app.data.license.LicenseRepository
+import com.leborss.app.data.epg.EpgRepository
 import com.leborss.app.data.xtream.XtreamClient
 import kotlinx.serialization.json.Json
 import okhttp3.OkHttpClient
@@ -22,5 +23,6 @@ class AppContainer(context: Context) {
     val xtream = XtreamClient(http, json)
 
     val licenseRepo = LicenseRepository(db.settingDao())
-    val channelRepo = ChannelRepository(db, xtream, http)
+    val epgRepo = EpgRepository(db, http)
+    val channelRepo = ChannelRepository(db, xtream, http, epgRepo)
 }

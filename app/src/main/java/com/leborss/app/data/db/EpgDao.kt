@@ -1,10 +1,6 @@
 package com.leborss.app.data.db
 
-import androidx.room.Dao
-import androidx.room.Insert
-import androidx.room.Query
-
-data class EpgNow(val epgChannelId: String, val title: String, val startAt: Long, val stopAt: Long)
+import androidx.room.*
 
 @Dao
 interface EpgDao {
@@ -12,7 +8,13 @@ interface EpgDao {
     @Query("DELETE FROM epg_programme") suspend fun clear()
     @Query("DELETE FROM epg_programme WHERE stopAt < :before") suspend fun purgeBefore(before: Long)
 
-    @Query("""SELECT epgChannelId, title, startAt, stopAt FROM epg_programme
-              WHERE startAt <= :now AND stopAt > :now""")
-    suspend fun currentAt(now: Long): List<EpgNow>
+    /** Programme en cours pour chaque chaîne à l'instant :now. */
+    @Query("SELECT * FROM epg_programme WHERE startAt <= :now AND stopAt > :now")
+    suspend fun currentAll(now: Long): List<EpgProgrammeEntity>
+
+    /** 'now' + 'next' pour une chaîne. */
+    @Query("SELECT * FROM epg_programme WHERE epgChannelId = :chan AND stopAt > :now ORDER BY startAt LIMIT 2")
+    suspend fun nowNext(chan: String, now: Long): List<EpgProgrammeEntity>
+
+    @Query("SELECT COUNT(*) FROM epg_programme") suspend fun count(): Int
 }

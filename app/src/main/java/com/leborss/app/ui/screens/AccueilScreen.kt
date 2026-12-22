@@ -24,8 +24,8 @@ fun AccueilScreen(nav: NavController) {
         sourceId?.let { c.channelRepo.series(it) } ?: emptyFlow()
     }.collectAsState(initial = emptyList())
 
-    val movieItems = movies.map { BrowseItem(it.id, it.title, it.poster, it.category) }
-    val seriesItems = series.map { BrowseItem(it.id, it.title, it.poster, it.category) }
+    val movieItems = movies.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }
+    val seriesItems = series.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }
 
     if (sourceId == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

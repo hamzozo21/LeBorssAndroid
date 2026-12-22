@@ -6,10 +6,19 @@ import com.leborss.app.data.db.SeriesEntity
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
 class XtreamException(message: String) : Exception(message)
+
+private fun ratingOf(e: JsonElement?): String? {
+    val v = runCatching { e?.jsonPrimitive?.content }.getOrNull()?.trim()
+    if (v.isNullOrBlank()) return null
+    val d = v.toDoubleOrNull() ?: return null
+    return if (d > 0.0) (if (d == d.toInt().toDouble()) "${d.toInt()}.0" else v) else null
+}
 
 /**
  * Client Xtream Codes minimal pour la slice live.
@@ -71,6 +80,7 @@ class XtreamClient(
             MovieEntity(
                 sourceId = sourceId, title = v.name, poster = v.streamIcon,
                 category = v.categoryId?.let { catName[it] },
+                rating = ratingOf(v.rating),
                 streamUrl = "${server.trimEnd('/')}/movie/$user/$pass/${v.streamId}.${v.containerExtension ?: "mp4"}",
             )
         }
@@ -87,6 +97,7 @@ class XtreamClient(
             SeriesEntity(
                 sourceId = sourceId, seriesRef = it2.seriesId, title = it2.name,
                 poster = it2.cover, category = it2.categoryId?.let { catName[it] },
+                rating = ratingOf(it2.rating),
             )
         }
     }

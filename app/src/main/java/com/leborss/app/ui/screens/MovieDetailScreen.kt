@@ -62,7 +62,7 @@ fun MovieDetailScreen(nav: NavController, movieId: Long) {
         }
         if (similar.size > 1) {
             PosterRail("Contenu similaire",
-                similar.filter { it.id != m.id }.map { BrowseItem(it.id, it.title, it.poster, it.category) }) { id ->
+                similar.filter { it.id != m.id }.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
                 nav.navigate(Routes.movieDetail(id))
             }
         }

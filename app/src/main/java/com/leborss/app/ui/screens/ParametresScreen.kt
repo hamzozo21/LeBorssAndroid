@@ -25,8 +25,9 @@ import com.leborss.app.ui.theme.LeBorss
 import kotlinx.coroutines.launch
 
 private enum class Sec(val label: String) {
-    GENERAL("Général"), APPARENCE("Apparence"), LECTURE("Lecture"),
-    GUIDE("Guide TV"), PARENTAL("Contrôle parental"), SAUVEGARDE("Sauvegarde"),
+    GENERAL("Général"), PLAYLISTS("Listes de lecture"), GUIDE("EPG (guide TV)"),
+    APPARENCE("Apparence"), LECTURE("Lecteur"), TELECOMMANDE("Télécommande"),
+    PARENTAL("Contrôle parental"), SAUVEGARDE("Sauvegarde"),
     LICENCE("Licence"), APROPOS("À propos")
 }
 
@@ -55,6 +56,8 @@ fun ParametresScreen(nav: NavController) {
                 Sec.GENERAL -> GeneralSec()
                 Sec.APPARENCE -> ApparenceSec()
                 Sec.LECTURE -> LectureSec()
+                Sec.PLAYLISTS -> SimpleSec("Listes de lecture", "Gérez vos sources M3U / Xtream / Stalker. Ajout multi-playlists bientôt.")
+                Sec.TELECOMMANDE -> SimpleSec("Télécommande", "Raccourcis télécommande (chaîne +/-, OK, retour) — bientôt configurables.")
                 Sec.GUIDE -> GuideSec()
                 Sec.PARENTAL -> ParentalSec()
                 Sec.SAUVEGARDE -> SimpleSec("Sauvegarde", "Export / import des réglages et favoris — bientôt disponible.")

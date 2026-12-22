@@ -2,6 +2,7 @@ package com.leborss.app.data.xtream
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
 
 // Réponses de l'API publique Xtream Codes (player_api.php).
 // Contre le serveur de l'utilisateur, jamais un endpoint privé tiers.
@@ -41,6 +42,7 @@ data class XtreamVodStream(
     @SerialName("stream_icon") val streamIcon: String? = null,
     @SerialName("category_id") val categoryId: String? = null,
     @SerialName("container_extension") val containerExtension: String? = "mp4",
+    val rating: JsonElement? = null,
 )
 
 @Serializable
@@ -49,6 +51,7 @@ data class XtreamSeriesItem(
     @SerialName("series_id") val seriesId: Long,
     val cover: String? = null,
     @SerialName("category_id") val categoryId: String? = null,
+    val rating: JsonElement? = null,
 )
 
 @Serializable

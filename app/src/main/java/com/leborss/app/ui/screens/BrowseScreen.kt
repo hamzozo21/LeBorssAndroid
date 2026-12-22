@@ -24,7 +24,7 @@ import androidx.compose.ui.draw.clipToBounds
 import coil.compose.AsyncImage
 import com.leborss.app.ui.theme.LeBorss
 
-data class BrowseItem(val id: Long, val title: String, val poster: String?, val category: String?)
+data class BrowseItem(val id: Long, val title: String, val poster: String?, val category: String?, val rating: String? = null)
 
 /** Liste type Netflix : grande affiche + rangées par catégorie (Films/Séries). */
 @Composable
@@ -105,12 +105,14 @@ fun NumberedRail(title: String, items: List<BrowseItem>, onOpen: (Long) -> Unit)
                             fontSize = 72.sp, fontWeight = FontWeight.Black),
                         color = LeBorss.colors.textMuted,
                     )
-                    AsyncImage(
-                        model = item.poster, contentDescription = item.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.offset(x = (-14).dp).width(104.dp).height(156.dp)
-                            .clip(RoundedCornerShape(12.dp)),
-                    )
+                    Box(Modifier.offset(x = (-14).dp)) {
+                        AsyncImage(
+                            model = item.poster, contentDescription = item.title,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.width(104.dp).height(156.dp).clip(RoundedCornerShape(12.dp)),
+                        )
+                        RatingBadge(item.rating, Modifier.align(Alignment.BottomStart))
+                    }
                 }
             }
         }
@@ -118,13 +120,25 @@ fun NumberedRail(title: String, items: List<BrowseItem>, onOpen: (Long) -> Unit)
 }
 
 @Composable
+fun RatingBadge(rating: String?, modifier: Modifier = Modifier) {
+    if (rating.isNullOrBlank()) return
+    Surface(color = LeBorss.colors.accent, shape = RoundedCornerShape(topEnd = 8.dp), modifier = modifier) {
+        Text("★ $rating", color = LeBorss.colors.onAccent, style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+    }
+}
+
+@Composable
 private fun PosterCard(item: BrowseItem, onOpen: (Long) -> Unit) {
     Column(Modifier.width(120.dp).clickable { onOpen(item.id) }) {
-        AsyncImage(
-            model = item.poster, contentDescription = item.title,
-            contentScale = ContentScale.Crop,
-            modifier = Modifier.width(120.dp).height(180.dp).clip(RoundedCornerShape(12.dp)),
-        )
+        Box {
+            AsyncImage(
+                model = item.poster, contentDescription = item.title,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.width(120.dp).height(180.dp).clip(RoundedCornerShape(12.dp)),
+            )
+            RatingBadge(item.rating, Modifier.align(Alignment.BottomStart))
+        }
         Spacer(Modifier.height(6.dp))
         Text(item.title, style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.text, maxLines = 2)
     }

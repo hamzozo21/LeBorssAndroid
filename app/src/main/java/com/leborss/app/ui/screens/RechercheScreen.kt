@@ -58,12 +58,12 @@ fun RechercheScreen(nav: NavController) {
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(top = 8.dp)) {
                 if (movies.isNotEmpty()) item {
-                    PosterRail("Films", movies.map { BrowseItem(it.id, it.title, it.poster, it.category) }) { id ->
+                    PosterRail("Films", movies.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
                         nav.navigate(Routes.movieDetail(id))
                     }
                 }
                 if (series.isNotEmpty()) item {
-                    PosterRail("Séries", series.map { BrowseItem(it.id, it.title, it.poster, it.category) }) { id ->
+                    PosterRail("Séries", series.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
                         series.firstOrNull { it.id == id }?.let { nav.navigate(Routes.seriesDetail(it.seriesRef, it.title)) }
                     }
                 }

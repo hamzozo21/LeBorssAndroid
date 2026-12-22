@@ -23,7 +23,7 @@ fun SeriesScreen(nav: NavController) {
         }
     }.collectAsState(initial = emptyList())
     CatalogLayout("Séries", categories, cat, { cat = it },
-        series.map { BrowseItem(it.id, it.title, it.poster, it.category) }) { id ->
+        series.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
         series.firstOrNull { it.id == id }?.let { nav.navigate(Routes.seriesDetail(it.seriesRef, it.title)) }
     }
 }

@@ -64,11 +64,14 @@ fun CatalogLayout(
                 ) {
                     items(items, key = { it.id }) { item ->
                         Column(Modifier.clickable { onOpen(item.id) }) {
-                            AsyncImage(
-                                model = item.poster, contentDescription = item.title,
-                                contentScale = ContentScale.Crop,
-                                modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)),
-                            )
+                            Box {
+                                AsyncImage(
+                                    model = item.poster, contentDescription = item.title,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)),
+                                )
+                                RatingBadge(item.rating, Modifier.align(Alignment.BottomStart))
+                            }
                             Spacer(Modifier.height(4.dp))
                             Text(item.title, style = MaterialTheme.typography.labelMedium,
                                 color = LeBorss.colors.text, maxLines = 2)

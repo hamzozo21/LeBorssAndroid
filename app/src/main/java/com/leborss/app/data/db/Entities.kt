@@ -73,6 +73,7 @@ data class MovieEntity(
     val title: String,
     val poster: String? = null,
     val category: String? = null,
+    val rating: String? = null,
     val streamUrl: String,
 )
 
@@ -84,4 +85,5 @@ data class SeriesEntity(
     val title: String,
     val poster: String? = null,
     val category: String? = null,
+    val rating: String? = null,
 )

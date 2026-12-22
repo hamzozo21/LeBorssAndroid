@@ -1,59 +1,146 @@
 package com.leborss.app.ui.screens
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
-import coil.compose.AsyncImage
+import com.leborss.app.data.db.ChannelEntity
+import com.leborss.app.data.db.EpgProgrammeEntity
 import com.leborss.app.ui.container
 import com.leborss.app.ui.nav.Routes
 import com.leborss.app.ui.theme.LeBorss
 import kotlinx.coroutines.flow.emptyFlow
+import java.text.SimpleDateFormat
+import java.util.*
+
+private const val WINDOW_MIN = 180          // 3 h visibles
+private const val MIN_W = 4f                 // dp par minute
+private val LABEL_W = 128.dp
 
 @Composable
 fun GuideScreen(nav: NavController) {
     val c = container()
     val sourceId by produceState(initialValue = null as Long?) { value = c.channelRepo.activeSource()?.id }
     val channels by remember(sourceId) {
-        val sid = sourceId
-        if (sid == null) emptyFlow() else c.channelRepo.filteredChannels(sid, null, "")
+        sourceId?.let { c.channelRepo.filteredChannels(it, null, "") } ?: emptyFlow()
     }.collectAsState(initial = emptyList())
-    val epg by produceState(initialValue = emptyMap<String, String>(), sourceId) {
-        value = runCatching { c.channelRepo.currentEpg() }.getOrDefault(emptyMap())
+
+    fun floor30(t: Long) = t - (t % (30 * 60_000L))
+    var windowStart by remember { mutableStateOf(floor30(System.currentTimeMillis())) }
+    val windowEnd = windowStart + WINDOW_MIN * 60_000L
+
+    val progs by produceState(initialValue = emptyMap<String, List<EpgProgrammeEntity>>(), windowStart, channels.size) {
+        value = runCatching { c.channelRepo.epgWindow(windowStart, windowEnd) }.getOrDefault(emptyMap())
     }
+
+    val hScroll = rememberScrollState()
+    val tf = remember { SimpleDateFormat("HH:mm", Locale.FRANCE) }
+    val totalW = (WINDOW_MIN * MIN_W).dp
 
     Column(Modifier.fillMaxSize()) {
         Text("Guide TV", style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text,
             modifier = Modifier.padding(16.dp))
+        // Contrôles
+        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CtrlBtn("◄ 30 min") { windowStart -= 30 * 60_000L }
+            CtrlBtn("Maintenant") { windowStart = floor30(System.currentTimeMillis()) }
+            CtrlBtn("30 min ►") { windowStart += 30 * 60_000L }
+        }
+        Spacer(Modifier.height(8.dp))
+        // En-tête temps
+        Row {
+            Spacer(Modifier.width(LABEL_W))
+            Row(Modifier.horizontalScroll(hScroll).width(totalW)) {
+                var t = windowStart
+                repeat(WINDOW_MIN / 30) {
+                    Text(tf.format(Date(t)), style = MaterialTheme.typography.labelMedium,
+                        color = LeBorss.colors.textMuted,
+                        modifier = Modifier.width((30 * MIN_W).dp).padding(start = 4.dp))
+                    t += 30 * 60_000L
+                }
+            }
+        }
+        Divider(color = LeBorss.colors.border)
         if (channels.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Text("Aucune chaîne", color = LeBorss.colors.textMuted)
             }
         } else {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(horizontal = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            LazyColumn(Modifier.fillMaxSize()) {
                 items(channels, key = { it.id }) { ch ->
-                    Surface(color = LeBorss.colors.surface, shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.fillMaxWidth().clickable { nav.navigate(Routes.player(ch.streamUrl, ch.name)) }) {
-                        Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            AsyncImage(model = ch.logo, contentDescription = null, modifier = Modifier.size(40.dp))
-                            Spacer(Modifier.width(12.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(ch.name, color = LeBorss.colors.text, style = MaterialTheme.typography.bodyLarge, maxLines = 1)
-                                Text(epg[ch.epgChannelId] ?: "Pas de guide",
-                                    color = if (epg[ch.epgChannelId] != null) LeBorss.colors.accent else LeBorss.colors.textMuted,
+                    GuideRow(ch, progs[ch.epgChannelId].orEmpty(), windowStart, totalW, hScroll, tf) {
+                        nav.navigate(Routes.player(ch.streamUrl, ch.name))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GuideRow(
+    ch: ChannelEntity, programmes: List<EpgProgrammeEntity>, windowStart: Long,
+    totalW: androidx.compose.ui.unit.Dp, hScroll: androidx.compose.foundation.ScrollState,
+    tf: SimpleDateFormat, onClick: () -> Unit,
+) {
+    val now = System.currentTimeMillis()
+    Row(Modifier.height(60.dp).padding(vertical = 2.dp)) {
+        Box(Modifier.width(LABEL_W).fillMaxHeight().clickable(onClick = onClick).padding(horizontal = 8.dp),
+            contentAlignment = Alignment.CenterStart) {
+            Text(ch.name, color = LeBorss.colors.text, style = MaterialTheme.typography.bodyMedium, maxLines = 2)
+        }
+        Box(Modifier.horizontalScroll(hScroll)) {
+            Box(Modifier.width(totalW).fillMaxHeight()) {
+                programmes.forEach { p ->
+                    val startMin = ((p.startAt - windowStart) / 60000f).coerceAtLeast(0f)
+                    val endMin = ((p.stopAt - windowStart) / 60000f).coerceAtMost(WINDOW_MIN.toFloat())
+                    val w = (endMin - startMin)
+                    if (w > 1f) {
+                        val isNow = now in p.startAt until p.stopAt
+                        Surface(
+                            color = if (isNow) LeBorss.colors.accent else LeBorss.colors.surface,
+                            shape = RoundedCornerShape(6.dp),
+                            modifier = Modifier.offset(x = (startMin * MIN_W).dp)
+                                .width((w * MIN_W).dp).fillMaxHeight().padding(1.dp)
+                                .clickable(onClick = onClick),
+                        ) {
+                            Column(Modifier.padding(horizontal = 6.dp, vertical = 4.dp)) {
+                                Text(p.title, color = if (isNow) LeBorss.colors.onAccent else LeBorss.colors.text,
+                                    style = MaterialTheme.typography.labelMedium, maxLines = 1)
+                                Text(tf.format(Date(p.startAt)),
+                                    color = if (isNow) LeBorss.colors.onAccent else LeBorss.colors.textMuted,
                                     style = MaterialTheme.typography.labelMedium, maxLines = 1)
                             }
                         }
                     }
                 }
+                // ligne "maintenant"
+                val nowMin = (now - windowStart) / 60000f
+                if (nowMin in 0f..WINDOW_MIN.toFloat()) {
+                    Box(Modifier.offset(x = (nowMin * MIN_W).dp).width(2.dp).fillMaxHeight()
+                        .background(LeBorss.colors.accent))
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun CtrlBtn(label: String, onClick: () -> Unit) {
+    Surface(color = LeBorss.colors.surface2, shape = RoundedCornerShape(8.dp),
+        modifier = Modifier.clickable(onClick = onClick)) {
+        Text(label, color = LeBorss.colors.text, style = MaterialTheme.typography.labelMedium,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
     }
 }

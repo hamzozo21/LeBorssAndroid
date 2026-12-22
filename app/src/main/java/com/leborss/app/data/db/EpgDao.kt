@@ -16,5 +16,8 @@ interface EpgDao {
     @Query("SELECT * FROM epg_programme WHERE epgChannelId = :chan AND stopAt > :now ORDER BY startAt LIMIT 2")
     suspend fun nowNext(chan: String, now: Long): List<EpgProgrammeEntity>
 
+    @Query("SELECT * FROM epg_programme WHERE stopAt > :start AND startAt < :end ORDER BY startAt")
+    suspend fun inWindow(start: Long, end: Long): List<EpgProgrammeEntity>
+
     @Query("SELECT COUNT(*) FROM epg_programme") suspend fun count(): Int
 }

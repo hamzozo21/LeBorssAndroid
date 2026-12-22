@@ -28,4 +28,8 @@ class EpgRepository(
     /** Programme en cours par epgChannelId (pour la liste Live). */
     suspend fun currentMap(): Map<String, EpgProgrammeEntity> =
         db.epgDao().currentAll(System.currentTimeMillis()).associateBy { it.epgChannelId }
+
+    /** Programmes d'une fenêtre, groupés par chaîne EPG. */
+    suspend fun window(start: Long, end: Long): Map<String, List<EpgProgrammeEntity>> =
+        db.epgDao().inWindow(start, end).groupBy { it.epgChannelId }
 }

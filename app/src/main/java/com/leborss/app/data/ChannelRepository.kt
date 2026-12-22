@@ -118,6 +118,8 @@ class ChannelRepository(
     suspend fun currentEpg(): Map<String, String> =
         epgRepo.currentMap().mapValues { it.value.title }
 
+    suspend fun epgWindow(start: Long, end: Long) = epgRepo.window(start, end)
+
     suspend fun getMovie(id: Long) = db.vodDao().getMovie(id)
 
     suspend fun movieMeta(movie: MovieEntity): MovieMeta? {

@@ -7,7 +7,7 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.net.Uri
 import android.os.Environment
-import androidx.appcompat.app.AlertDialog
+import android.app.AlertDialog
 import androidx.core.content.FileProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -49,13 +49,11 @@ object UpdateChecker {
                     .setTitle("🆕 Mise à jour — v${info.versionName}")
                     .setMessage("${info.changelog}\n\nVoulez-vous mettre à jour maintenant ?")
                     .setPositiveButton("✓ Mettre à jour") { _, _ ->
-                        // Ouvre le navigateur sur la page de téléchargement — simple et fiable
-                        try {
-                            val intent = android.content.Intent(android.content.Intent.ACTION_VIEW,
-                                android.net.Uri.parse("https://leborss-app.web.app/dl.html"))
-                            intent.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
-                            context.startActivity(intent)
-                        } catch (e: Exception) { /* pas de navigateur */ }
+                        // Téléchargement + installation dans l'app (repli navigateur si l'URL est absente)
+                        if (info.apkUrl.startsWith("http")) {
+                            runCatching { downloadAndInstall(context, info.apkUrl, info.versionName) }
+                                .onFailure { openUrl(context, "https://leborss-app.web.app/dl.html") }
+                        } else openUrl(context, "https://leborss-app.web.app/dl.html")
                         if (cont.isActive) cont.resume(true)
                     }
                     .setNegativeButton("Plus tard") { _, _ ->
@@ -67,6 +65,13 @@ object UpdateChecker {
                 cont.invokeOnCancellation { dialog.dismiss() }
                 dialog.show()
             }
+        }
+    }
+
+    private fun openUrl(context: Context, url: String) {
+        runCatching {
+            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
 

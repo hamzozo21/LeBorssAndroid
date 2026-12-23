@@ -434,14 +434,37 @@ fun ParametresScreen(nav: NavController) {
 
 @Composable private fun AproposSec() {
     val c = container()
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val version = runCatching {
+        ctx.packageManager.getPackageInfo(ctx.packageName, 0).versionName
+    }.getOrDefault("—")
+    var upMsg by remember { mutableStateOf<String?>(null) }
+    var checking by remember { mutableStateOf(false) }
     InfoRow("Application", "Le Borss — Votre univers IPTV")
-    InfoRow("Version", "5.4")
+    InfoRow("Version", version ?: "—")
     SwitchRow(c, "Envoyer des statistiques anonymes", "stats_anon", true)
     SwitchRow(c, "Mise à jour automatique de l'application", "auto_update", true)
     SwitchRow(c, "Participer au bêta-test", "beta", false)
-    ActionRow("Rechercher des mises à jour") {}
-    ActionRow("Conditions d'utilisation") {}
-    ActionRow("Politique de confidentialité") {}
+    ActionRow(if (checking) "Vérification…" else "Rechercher des mises à jour") {
+        if (!checking) {
+            checking = true; upMsg = null
+            scope.launch {
+                val found = runCatching { com.leborss.app.UpdateChecker.checkAndPrompt(ctx) }.getOrDefault(false)
+                checking = false
+                if (!found) upMsg = "Vous êtes à jour."
+            }
+        }
+    }
+    upMsg?.let { Text(it, color = LeBorss.colors.success, modifier = Modifier.padding(vertical = 6.dp)) }
+    ActionRow("Conditions d'utilisation") {
+        runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+            android.net.Uri.parse("https://leborss-app.web.app/cgu.html"))) }
+    }
+    ActionRow("Politique de confidentialité") {
+        runCatching { ctx.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW,
+            android.net.Uri.parse("https://leborss-app.web.app/privacy.html"))) }
+    }
 }
 
 @Composable private fun OrganiserSec() {

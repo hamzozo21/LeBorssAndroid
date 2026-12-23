@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.leborss.app.PlayerApp
+import kotlinx.coroutines.launch
 import com.leborss.app.data.AppContainer
 import com.leborss.app.ui.nav.AppNav
 import com.leborss.app.ui.theme.AccentChoices
@@ -56,6 +57,12 @@ class MainActivity : ComponentActivity() {
         }
         syncIcon()
         applyImmersive()
+        // Vérification de mise à jour au démarrage (si activée) — silencieuse s'il n'y a rien.
+        if (s0.bool("auto_update", true)) {
+            kotlinx.coroutines.MainScope().launch {
+                runCatching { com.leborss.app.UpdateChecker.checkAndPrompt(this@MainActivity) }
+            }
+        }
         val c = (applicationContext as PlayerApp).container
         setContent {
             // Lectures observées : changer l'accent / la taille recompose le thème en direct.

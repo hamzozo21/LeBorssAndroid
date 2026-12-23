@@ -11,6 +11,7 @@ interface SourceDao {
     @Query("SELECT * FROM source WHERE active = 1 LIMIT 1") suspend fun active(): SourceEntity?
     @Query("UPDATE source SET active = (id = :id)") suspend fun setActive(id: Long)
     @Query("UPDATE source SET epgUrl = :url WHERE id = :id") suspend fun setEpgUrl(id: Long, url: String?)
+    @Query("DELETE FROM source WHERE id = :id") suspend fun delete(id: Long)
 }
 
 @Dao

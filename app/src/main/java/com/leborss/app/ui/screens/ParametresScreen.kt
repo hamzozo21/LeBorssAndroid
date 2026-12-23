@@ -424,7 +424,23 @@ fun ParametresScreen(nav: NavController) {
         Text("Identifiant de cet appareil", color = LeBorss.colors.text, fontWeight = FontWeight.SemiBold)
         Text(deviceId, color = LeBorss.colors.text, style = MaterialTheme.typography.titleLarge)
         Text(status, color = LeBorss.colors.accent, style = MaterialTheme.typography.bodyMedium)
-        LeField(code, { code = it }, "Code de licence")
+        var syncing by remember { mutableStateOf(false) }
+        PrimaryButton(if (syncing) "Synchronisation…" else "Récupérer ma playlist / abonnement", enabled = !syncing) {
+            syncing = true
+            scope.launch {
+                val changed = runCatching { com.leborss.app.data.BackendSync.sync(ctx, c) }.getOrDefault(false)
+                val st = c.licenseRepo.status()
+                status = when (st.state) {
+                    LicenseState.LICENSED -> "Licence active"
+                    LicenseState.TRIAL -> "Essai gratuit : encore ${st.trialDaysLeft} jour(s)"
+                    LicenseState.EXPIRED -> "Essai terminé"
+                    else -> "—"
+                }
+                syncing = false
+                msg = if (changed) "Mis à jour depuis votre compte." else "Rien de nouveau (ID pas encore configuré ?)."
+            }
+        }
+        LeField(code, { code = it }, "Code de licence (manuel)")
         PrimaryButton("Activer", enabled = code.isNotBlank()) {
             scope.launch { msg = if (c.licenseRepo.activate(code)) "Licence activée." else "Code invalide." }
         }

@@ -27,9 +27,12 @@ import kotlinx.coroutines.withTimeoutOrNull
 @Composable
 fun SplashScreen(nav: NavController) {
     val c = container()
+    val ctx = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(Unit) {
         val start = System.currentTimeMillis()
         c.licenseRepo.startTrial()
+        // Synchro backend : playlist gérée + abonnement attribués par l'admin (par ID d'appareil).
+        runCatching { com.leborss.app.data.BackendSync.sync(ctx, c) }
         val status = c.licenseRepo.status()
         var src = c.channelRepo.activeSource()
         // Rafraîchissement unique : convertit M3U get.php -> Xtream et recharge le catalogue

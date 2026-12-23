@@ -210,6 +210,15 @@ class ChannelRepository(
     fun movies(sourceId: Long): Flow<List<MovieEntity>> = db.vodDao().movies(sourceId)
     fun series(sourceId: Long): Flow<List<SeriesEntity>> = db.vodDao().series(sourceId)
     suspend fun seriesAll(sourceId: Long): List<SeriesEntity> = db.vodDao().seriesAll(sourceId)
+
+    /** Supprime la source active (playlist gérée) et tout son contenu. */
+    suspend fun deleteManagedSource() = withContext(Dispatchers.IO) {
+        val s = db.sourceDao().active() ?: return@withContext
+        db.channelDao().clear(s.id)
+        db.vodDao().clearMovies(s.id)
+        db.vodDao().clearSeries(s.id)
+        db.sourceDao().delete(s.id)
+    }
     suspend fun seriesExtMeta(title: String): com.leborss.app.data.meta.CinemetaClient.Meta? =
         runCatching { cinemeta.meta(title, true) }.getOrNull()
     /** Image de fond de secours (Cinemeta) quand le fournisseur n'en donne pas. */

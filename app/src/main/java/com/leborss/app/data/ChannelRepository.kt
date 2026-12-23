@@ -212,6 +212,9 @@ class ChannelRepository(
     suspend fun seriesAll(sourceId: Long): List<SeriesEntity> = db.vodDao().seriesAll(sourceId)
     suspend fun seriesExtMeta(title: String): com.leborss.app.data.meta.CinemetaClient.Meta? =
         runCatching { cinemeta.meta(title, true) }.getOrNull()
+    /** Image de fond de secours (Cinemeta) quand le fournisseur n'en donne pas. */
+    suspend fun extBackdrop(title: String, series: Boolean): String? =
+        runCatching { cinemeta.meta(title, series)?.let { it.backdrop ?: it.poster } }.getOrNull()
     fun searchMovies(sourceId: Long, q: String) = db.vodDao().searchMovies(sourceId, q)
     fun searchSeries(sourceId: Long, q: String) = db.vodDao().searchSeries(sourceId, q)
     fun movieCategories(sourceId: Long) = db.vodDao().movieCategories(sourceId)

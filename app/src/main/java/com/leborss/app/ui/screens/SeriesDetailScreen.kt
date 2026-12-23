@@ -75,6 +75,11 @@ fun SeriesDetailScreen(nav: NavController, seriesRef: Long, title: String) {
         .sortedBy { it.num ?: Int.MAX_VALUE }
     val firstEp = eps.firstOrNull()
 
+    // Fond : backdrop fourni, sinon image de secours (Cinemeta).
+    val backdrop by produceState<String?>(initialValue = meta?.backdrop, meta?.backdrop, title) {
+        value = meta?.backdrop ?: runCatching { c.channelRepo.extBackdrop(title, true) }.getOrNull()
+    }
+
     val appear = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) { appear.animateTo(1f, androidx.compose.animation.core.tween(260)) }
 
@@ -84,7 +89,7 @@ fun SeriesDetailScreen(nav: NavController, seriesRef: Long, title: String) {
     ) {
         val wide = maxWidth >= 620.dp
         // Fond plein écran assombri
-        AsyncImage(model = meta?.backdrop, contentDescription = title,
+        AsyncImage(model = backdrop, contentDescription = title,
             contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(LeBorss.colors.bg.copy(alpha = 0.78f)))
         Box(Modifier.fillMaxSize().background(

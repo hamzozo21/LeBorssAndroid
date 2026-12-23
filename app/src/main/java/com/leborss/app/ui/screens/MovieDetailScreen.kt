@@ -60,9 +60,14 @@ fun MovieDetailScreen(nav: NavController, movieId: Long) {
     val appear = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) { appear.animateTo(1f, androidx.compose.animation.core.tween(260)) }
 
+    // Fond : backdrop fourni, sinon affiche, sinon image de secours (Cinemeta).
+    val backdrop by produceState<String?>(initialValue = m.poster, m.title, meta?.backdrop) {
+        value = meta?.backdrop ?: m.poster
+            ?: runCatching { c.channelRepo.extBackdrop(m.title, false) }.getOrNull()
+    }
     BoxWithConstraints(Modifier.fillMaxSize().background(LeBorss.colors.bg).graphicsLayer { alpha = appear.value }) {
         val wide = maxWidth >= 620.dp
-        AsyncImage(model = meta?.backdrop ?: m.poster, contentDescription = m.title,
+        AsyncImage(model = backdrop, contentDescription = m.title,
             contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(LeBorss.colors.bg.copy(alpha = 0.76f)))
         Box(Modifier.fillMaxSize().background(

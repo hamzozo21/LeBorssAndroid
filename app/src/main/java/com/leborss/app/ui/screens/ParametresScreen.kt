@@ -445,10 +445,16 @@ fun ParametresScreen(nav: NavController) {
     }.collectAsState(initial = emptyList())
 
     val key = "order_$type"
+    val hkey = "hidden_$type"
     var order by remember(type) { mutableStateOf(com.leborss.app.ui.CatOrder.parse(c.settings.get(key, ""))) }
+    var hidden by remember(type) { mutableStateOf(com.leborss.app.ui.HiddenCats.set(c.settings.get(hkey, ""))) }
     LaunchedEffect(names, type) { if (names.isNotEmpty()) order = com.leborss.app.ui.CatOrder.merge(order, names) }
 
     fun save(l: List<String>) { order = l; c.settings.set(key, com.leborss.app.ui.CatOrder.join(l)) }
+    fun toggleHidden(nm: String) {
+        hidden = if (nm in hidden) hidden - nm else hidden + nm
+        c.settings.set(hkey, com.leborss.app.ui.HiddenCats.join(hidden))
+    }
     fun move(i: Int, d: Int) {
         val j = i + d
         if (j < 0 || j >= order.size) return
@@ -466,7 +472,8 @@ fun ParametresScreen(nav: NavController) {
             }
         }
     }
-    Text("Utilise ↑ / ↓ pour placer tes bouquets dans l'ordre de ton choix. L'ordre est mémorisé.",
+    Text("↑ / ↓ pour ranger · la case pour activer/désactiver une catégorie. " +
+        "Les désactivées n'apparaissent plus dans l'app.",
         color = LeBorss.colors.textMuted, style = MaterialTheme.typography.labelMedium,
         modifier = Modifier.padding(vertical = 8.dp))
     if (order.isEmpty()) {
@@ -474,8 +481,10 @@ fun ParametresScreen(nav: NavController) {
             modifier = Modifier.padding(vertical = 8.dp))
     }
     order.forEachIndexed { i, nm ->
-        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("${i + 1}. $nm", color = LeBorss.colors.text, maxLines = 1,
+        val on = nm !in hidden
+        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Checkbox(checked = on, onCheckedChange = { toggleHidden(nm) })
+            Text(nm, color = if (on) LeBorss.colors.text else LeBorss.colors.textMuted, maxLines = 1,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             IconButton(onClick = { move(i, -1) }, enabled = i > 0) {
                 Icon(Icons.Filled.KeyboardArrowUp, "Monter",

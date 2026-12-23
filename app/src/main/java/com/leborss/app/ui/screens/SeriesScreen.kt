@@ -27,7 +27,12 @@ fun SeriesScreen(nav: NavController) {
     var cats = if (kids) categories.filterNot { com.leborss.app.ui.Kids.adult(it.name) } else categories
     if (frFirst) cats = cats.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.name) }
     com.leborss.app.ui.CatOrder.parse(c.settings.get("order_series", "")).let { o -> if (o.isNotEmpty()) cats = com.leborss.app.ui.CatOrder.apply(cats, o) { it.name } }
-    val sv = series.filterNot { kids && (com.leborss.app.ui.Kids.adult(it.category) || com.leborss.app.ui.Kids.adult(it.title)) }
+    val hidden = com.leborss.app.ui.HiddenCats.set(c.settings.get("hidden_series", ""))
+    cats = cats.filterNot { it.name in hidden }
+    val sv = series.filterNot {
+        (kids && (com.leborss.app.ui.Kids.adult(it.category) || com.leborss.app.ui.Kids.adult(it.title))) ||
+            (it.category != null && it.category in hidden)
+    }
     CatalogLayout("Séries", cats, cat, { cat = it },
         sv.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
         sv.firstOrNull { it.id == id }?.let { s ->

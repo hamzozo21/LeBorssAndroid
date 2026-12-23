@@ -21,3 +21,10 @@ object CatOrder {
         return items.sortedBy { idx[name(it)] ?: Int.MAX_VALUE }
     }
 }
+
+/** Catégories masquées (désactivées) par type. */
+object HiddenCats {
+    private const val SEP = "\u0001"
+    fun set(s: String): Set<String> = if (s.isBlank()) emptySet() else s.split(SEP).toSet()
+    fun join(s: Set<String>): String = s.joinToString(SEP)
+}

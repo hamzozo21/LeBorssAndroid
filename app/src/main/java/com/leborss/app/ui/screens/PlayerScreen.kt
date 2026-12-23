@@ -13,8 +13,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PictureInPictureAlt
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.Stop
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.media3.common.C
 import androidx.media3.common.TrackSelectionOverride
@@ -43,6 +51,7 @@ import coil.compose.AsyncImage
 import com.leborss.app.data.StreamRecorder
 import com.leborss.app.data.db.ChannelEntity
 import com.leborss.app.ui.container
+import com.leborss.app.ui.theme.LeBorss
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import java.io.File
@@ -116,11 +125,62 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
         }
     }
 
+    var viewW by remember { mutableStateOf(1) }
+    var seekFlash by remember { mutableStateOf(0) }   // -1 recul, +1 avance, 0 rien
+    LaunchedEffect(seekFlash) { if (seekFlash != 0) { kotlinx.coroutines.delay(650); seekFlash = 0 } }
+
+    // État de lecture pour les contrôles maison.
+    var isPlaying by remember { mutableStateOf(true) }
+    var position by remember { mutableStateOf(0L) }
+    var duration by remember { mutableStateOf(0L) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            isPlaying = player.isPlaying
+            position = player.currentPosition
+            val d = player.duration
+            duration = if (d > 0 && d != C.TIME_UNSET) d else 0L
+            kotlinx.coroutines.delay(500)
+        }
+    }
+
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
-            factory = { PlayerView(it).apply { this.player = player; resizeMode = resize } },
+            factory = { PlayerView(it).apply { this.player = player; useController = false; resizeMode = resize } },
             modifier = Modifier.fillMaxSize(),
         )
+        // Gestes : tap = afficher/masquer, double-tap gauche/droite = ±10 s
+        Box(Modifier.fillMaxSize()
+            .onSizeChanged { viewW = it.width.coerceAtLeast(1) }
+            .pointerInput(Unit) {
+                detectTapGestures(
+                    onTap = { barVisible = !barVisible },
+                    onDoubleTap = { off ->
+                        if (off.x < viewW / 2f) {
+                            player.seekTo((player.currentPosition - 10_000).coerceAtLeast(0)); seekFlash = -1
+                        } else {
+                            val d = player.duration
+                            val np = player.currentPosition + 10_000
+                            player.seekTo(if (d > 0 && d != C.TIME_UNSET) np.coerceAtMost(d) else np); seekFlash = 1
+                        }
+                    },
+                )
+            })
+        if (seekFlash != 0) {
+            val fwd = seekFlash > 0
+            Box(
+                Modifier.fillMaxHeight().fillMaxWidth(0.5f)
+                    .align(if (fwd) Alignment.CenterEnd else Alignment.CenterStart),
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(if (fwd) Icons.Filled.Forward10 else Icons.Filled.Replay10, null,
+                        tint = Color.White, modifier = Modifier.size(42.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(if (fwd) "+10 s" else "-10 s", color = Color.White,
+                        style = MaterialTheme.typography.titleMedium)
+                }
+            }
+        }
         // Barre supérieure : retour + titre
         Row(
             Modifier.align(Alignment.TopStart).fillMaxWidth()
@@ -133,6 +193,13 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
             }
             Text(currentTitle, color = Color.White, style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 4.dp))
+            IconButton(onClick = {
+                val act = context as? android.app.Activity
+                if (act != null && android.os.Build.VERSION.SDK_INT >= 26)
+                    runCatching { act.enterPictureInPictureMode(android.app.PictureInPictureParams.Builder().build()) }
+            }) {
+                Icon(Icons.Filled.PictureInPictureAlt, contentDescription = "Mode fenêtré (PiP)", tint = Color.White)
+            }
             IconButton(onClick = { showTracks = true }) {
                 Icon(Icons.Filled.ClosedCaption, contentDescription = "Pistes audio / sous-titres", tint = Color.White)
             }
@@ -156,6 +223,40 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
                 Icon(if (recording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord,
                     contentDescription = "Enregistrer",
                     tint = if (recording) Color.Red else Color.White)
+            }
+        }
+        // Play / pause central (affiché au tap)
+        if (barVisible) {
+            Surface(
+                color = Color.Black.copy(alpha = 0.35f), shape = RoundedCornerShape(50),
+                modifier = Modifier.align(Alignment.Center),
+            ) {
+                IconButton(onClick = { if (player.isPlaying) player.pause() else player.play() },
+                    modifier = Modifier.size(72.dp)) {
+                    Icon(if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                        contentDescription = "Lecture / pause", tint = Color.White,
+                        modifier = Modifier.size(48.dp))
+                }
+            }
+        }
+        // Barre de progression (VOD : durée connue)
+        if (barVisible && duration > 0) {
+            Column(Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))))
+                .padding(horizontal = 16.dp, vertical = 10.dp)) {
+                Slider(
+                    value = position.coerceIn(0, duration).toFloat(),
+                    valueRange = 0f..duration.toFloat(),
+                    onValueChange = { position = it.toLong() },
+                    onValueChangeFinished = { player.seekTo(position) },
+                    colors = SliderDefaults.colors(
+                        thumbColor = LeBorss.colors.accent, activeTrackColor = LeBorss.colors.accent),
+                )
+                Row(Modifier.fillMaxWidth()) {
+                    Text(fmtTime(position), color = Color.White, style = MaterialTheme.typography.labelMedium)
+                    Spacer(Modifier.weight(1f))
+                    Text(fmtTime(duration), color = Color.White, style = MaterialTheme.typography.labelMedium)
+                }
             }
         }
         if (isLive) {
@@ -265,4 +366,11 @@ private fun TrackPickerDialog(player: ExoPlayer, onDismiss: () -> Unit) {
             }
         },
     )
+}
+
+/** Formate un temps en mm:ss ou h:mm:ss. */
+private fun fmtTime(ms: Long): String {
+    val s = (ms / 1000).coerceAtLeast(0)
+    val h = s / 3600; val m = (s % 3600) / 60; val sec = s % 60
+    return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
 }

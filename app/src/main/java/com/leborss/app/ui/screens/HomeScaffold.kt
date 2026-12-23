@@ -51,7 +51,7 @@ fun HomeScaffold(nav: NavController) {
     Row(Modifier.fillMaxSize().background(LeBorss.colors.bg)) {
         // Barre latérale maison : toujours visible, défilable si l'écran est court
         Column(
-            Modifier.width(78.dp).fillMaxHeight()
+            Modifier.width(60.dp).fillMaxHeight()
                 .background(com.leborss.app.ui.theme.SurfaceCard.copy(alpha = railAlpha))
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,

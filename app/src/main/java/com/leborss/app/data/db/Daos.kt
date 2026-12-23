@@ -77,6 +77,8 @@ interface HistoryDao {
     suspend fun position(url: String): Long?
     @androidx.room.Query("SELECT * FROM watch_history ORDER BY updatedAt DESC LIMIT 20")
     fun recent(): kotlinx.coroutines.flow.Flow<List<WatchHistoryEntity>>
+    @androidx.room.Query("SELECT * FROM watch_history WHERE url IN (:urls) AND position > 5000 ORDER BY updatedAt DESC LIMIT 1")
+    suspend fun lastInProgress(urls: List<String>): WatchHistoryEntity?
     @androidx.room.Query("DELETE FROM watch_history") suspend fun clear()
 }
 

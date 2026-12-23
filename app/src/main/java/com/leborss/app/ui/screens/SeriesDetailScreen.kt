@@ -75,6 +75,12 @@ fun SeriesDetailScreen(nav: NavController, seriesRef: Long, title: String) {
     val eps = d.episodes.filter { it.season == curSeason }
         .sortedBy { it.num ?: Int.MAX_VALUE }
     val firstEp = eps.firstOrNull()
+    // Épisode à reprendre (dernier commencé, toutes saisons confondues).
+    val resumeEp by produceState<XtreamClient.EpisodeRef?>(initialValue = null, d.episodes) {
+        val urls = d.episodes.map { it.url }
+        val h = runCatching { c.channelRepo.lastInProgress(urls) }.getOrNull()
+        value = h?.let { hist -> d.episodes.firstOrNull { it.url == hist.url } }
+    }
 
     // Fond : backdrop fourni, sinon image de secours (Cinemeta).
     val backdrop by produceState<String?>(initialValue = meta?.backdrop, meta?.backdrop, title) {
@@ -100,7 +106,8 @@ fun SeriesDetailScreen(nav: NavController, seriesRef: Long, title: String) {
             Row(Modifier.fillMaxSize().padding(start = 28.dp, end = 20.dp, top = 24.dp, bottom = 16.dp)) {
                 // Colonne gauche : infos
                 Column(Modifier.weight(0.44f).fillMaxHeight().verticalScroll(rememberScrollState())) {
-                    SeriesInfo(title, meta, firstEp,
+                    SeriesInfo(title, meta, firstEp, resumeEp,
+                        onResume = { resumeEp?.let { nav.navigate(Routes.player(it.url, it.title)) } },
                         onPlay = { firstEp?.let { nav.navigate(Routes.player(it.url, it.title)) } })
                 }
                 Spacer(Modifier.width(24.dp))
@@ -120,7 +127,8 @@ fun SeriesDetailScreen(nav: NavController, seriesRef: Long, title: String) {
             LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
                 item { Spacer(Modifier.height(140.dp)) }
                 item {
-                    SeriesInfo(title, meta, firstEp,
+                    SeriesInfo(title, meta, firstEp, resumeEp,
+                        onResume = { resumeEp?.let { nav.navigate(Routes.player(it.url, it.title)) } },
                         onPlay = { firstEp?.let { nav.navigate(Routes.player(it.url, it.title)) } })
                 }
                 item { SeasonTabs(seasons, curSeason) { season = it } }
@@ -135,7 +143,8 @@ fun SeriesDetailScreen(nav: NavController, seriesRef: Long, title: String) {
 
 @Composable
 private fun SeriesInfo(
-    title: String, meta: XtreamClient.SeriesMeta?, firstEp: XtreamClient.EpisodeRef?, onPlay: () -> Unit,
+    title: String, meta: XtreamClient.SeriesMeta?, firstEp: XtreamClient.EpisodeRef?,
+    resumeEp: XtreamClient.EpisodeRef?, onResume: () -> Unit, onPlay: () -> Unit,
 ) {
     var fav by remember { mutableStateOf(false) }
     Text(title, style = MaterialTheme.typography.headlineMedium, color = LeBorss.colors.text,
@@ -164,8 +173,20 @@ private fun SeriesInfo(
     }
     Spacer(Modifier.height(16.dp))
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (resumeEp != null) {
+            Button(onClick = onResume,
+                colors = ButtonDefaults.buttonColors(containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent),
+                modifier = Modifier.tvFocus(MaterialTheme.shapes.small)) {
+                Icon(Icons.Filled.PlayArrow, null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Reprendre S${resumeEp.season} · É${resumeEp.num ?: 1}", fontWeight = FontWeight.SemiBold)
+            }
+        }
+        val playIsPrimary = resumeEp == null
         Button(onClick = onPlay, enabled = firstEp != null,
-            colors = ButtonDefaults.buttonColors(containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = if (playIsPrimary) LeBorss.colors.accent else LeBorss.colors.surface2,
+                contentColor = if (playIsPrimary) LeBorss.colors.onAccent else LeBorss.colors.text),
             modifier = Modifier.tvFocus(MaterialTheme.shapes.small)) {
             Icon(Icons.Filled.PlayArrow, null, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(6.dp))

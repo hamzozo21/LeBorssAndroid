@@ -316,6 +316,9 @@ class ChannelRepository(
     suspend fun savePosition(url: String, pos: Long, dur: Long) =
         db.historyDao().savePosition(url, pos, dur, System.currentTimeMillis())
     suspend fun resumePosition(url: String): Long = db.historyDao().position(url) ?: 0L
+    /** Épisode en cours (dernier regardé parmi les urls fournies), pour « Reprendre ». */
+    suspend fun lastInProgress(urls: List<String>) =
+        if (urls.isEmpty()) null else db.historyDao().lastInProgress(urls)
 
     fun favoriteIds(): Flow<List<Long>> = db.favoriteDao().channelIds()
 

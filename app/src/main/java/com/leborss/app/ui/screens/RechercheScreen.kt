@@ -60,8 +60,7 @@ fun RechercheScreen(nav: NavController) {
     val moviesF = if (kids) movies.filterNot { com.leborss.app.ui.Kids.adult(it.category) || com.leborss.app.ui.Kids.adult(it.title) } else movies
     val seriesF = if (kids) series.filterNot { com.leborss.app.ui.Kids.adult(it.category) || com.leborss.app.ui.Kids.adult(it.title) } else series
     val channelsF = if (kids) channels.filterNot { com.leborss.app.ui.Kids.adult(it.name) || com.leborss.app.ui.Kids.adult(it.groupName) } else channels
-    PageBackdrop("op_recherche", moviesF.firstOrNull()?.poster ?: seriesF.firstOrNull()?.poster) {
-      Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
         Text("Rechercher", style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text,
             modifier = Modifier.padding(16.dp))
         OutlinedTextField(
@@ -111,6 +110,5 @@ fun RechercheScreen(nav: NavController) {
                 }
             }
         }
-      }
     }
 }

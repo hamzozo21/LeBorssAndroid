@@ -27,8 +27,7 @@ fun FavorisScreen(nav: NavController) {
         if (sid == null) emptyFlow() else c.channelRepo.favoriteChannels(sid, "")
     }.collectAsState(initial = emptyList())
 
-    PageBackdrop("op_favoris") {
-      Column(Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize()) {
         Text("Favoris", style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text,
             modifier = Modifier.padding(16.dp))
         if (favs.isEmpty()) {
@@ -61,6 +60,5 @@ fun FavorisScreen(nav: NavController) {
                 }
             }
         }
-      }
     }
 }

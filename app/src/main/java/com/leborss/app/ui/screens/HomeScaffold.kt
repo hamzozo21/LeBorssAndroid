@@ -53,8 +53,8 @@ fun HomeScaffold(nav: NavController) {
         Dest.SERIES -> "op_rail_series"; Dest.GUIDE -> "op_rail_guide"; Dest.FAVORIS -> "op_rail_favoris"
         Dest.RECHERCHE -> "op_rail_recherche"; Dest.PARAMETRES -> "op_rail_reglages"
     }
-    val railAlpha = if (live.active)
-        com.leborss.app.ui.LivePreview.frac(com.leborss.app.ui.container().settings.get(railKey, "100 %")) else 1f
+    val railAlpha = com.leborss.app.ui.LivePreview.frac(
+        com.leborss.app.ui.container().settings.get(railKey, "100 %"))
     Box(Modifier.fillMaxSize().background(LeBorss.colors.bg)) {
         if (live.active) {
             val ch = live.channel

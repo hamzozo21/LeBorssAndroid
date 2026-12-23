@@ -48,8 +48,7 @@ private enum class Sec(val label: String) {
 @Composable
 fun ParametresScreen(nav: NavController) {
     var sec by rememberSaveable { mutableStateOf(Sec.GENERAL) }
-    PageBackdrop("op_reglages") {
-      Row(Modifier.fillMaxSize()) {
+    Row(Modifier.fillMaxSize()) {
         Column(Modifier.width(220.dp).fillMaxHeight().background(LeBorss.colors.surface)
             .verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
             Text("PARAMÈTRES", style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.textMuted,
@@ -84,7 +83,6 @@ fun ParametresScreen(nav: NavController) {
                 }
             }
         }
-      }
     }
 }
 
@@ -279,12 +277,6 @@ fun ParametresScreen(nav: NavController) {
     SelectRow(c, "Live — liste des chaînes", "op_list", opts, "80 %")
     SelectRow(c, "Films — catégories", "op_cat_films", opts, "80 %")
     SelectRow(c, "Séries — catégories", "op_cat_series", opts, "80 %")
-    GroupLabel("Opacité du fond d'affiche — par page")
-    SelectRow(c, "Accueil", "op_accueil", opts, "80 %")
-    SelectRow(c, "Favoris", "op_favoris", opts, "80 %")
-    SelectRow(c, "Guide", "op_guide", opts, "80 %")
-    SelectRow(c, "Recherche", "op_recherche", opts, "80 %")
-    SelectRow(c, "Réglages", "op_reglages", opts, "80 %")
     GroupLabel("Opacité du menu de gauche — par page")
     SelectRow(c, "Menu — Accueil", "op_rail_accueil", opts, "100 %")
     SelectRow(c, "Menu — Live", "op_rail_live", opts, "100 %")

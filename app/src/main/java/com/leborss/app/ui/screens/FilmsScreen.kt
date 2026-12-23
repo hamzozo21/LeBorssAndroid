@@ -26,6 +26,7 @@ fun FilmsScreen(nav: NavController) {
     val frFirst = c.settings.bool("fr_first", false)
     var cats = if (kids) categories.filterNot { com.leborss.app.ui.Kids.adult(it.name) } else categories
     if (frFirst) cats = cats.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.name) }
+    com.leborss.app.ui.CatOrder.parse(c.settings.get("order_films", "")).let { o -> if (o.isNotEmpty()) cats = com.leborss.app.ui.CatOrder.apply(cats, o) { it.name } }
     val mv = movies.filterNot { kids && (com.leborss.app.ui.Kids.adult(it.category) || com.leborss.app.ui.Kids.adult(it.title)) }
     CatalogLayout("Films", cats, cat, { cat = it },
         mv.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->

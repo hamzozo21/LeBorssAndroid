@@ -8,6 +8,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,6 +30,7 @@ import com.leborss.app.ui.container
 import com.leborss.app.ui.nav.Routes
 import com.leborss.app.ui.theme.AccentChoices
 import com.leborss.app.ui.theme.LeBorss
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -35,7 +38,8 @@ import java.io.File
 
 private enum class Sec(val label: String) {
     GENERAL("Général"), PLAYLISTS("Listes de lecture"), EPG("EPG (guide TV)"),
-    APPARENCE("Apparence"), LECTEUR("Lecteur"), TELECOMMANDE("Télécommande"),
+    APPARENCE("Apparence"), ORGANISER("Organiser les catégories"),
+    LECTEUR("Lecteur"), TELECOMMANDE("Télécommande"),
     PARENTAL("Contrôle parental"), DVR("Enregistrement"), SAUVEGARDE("Sauvegarde"),
     LICENCE("Licence"), APROPOS("À propos")
 }
@@ -67,6 +71,7 @@ fun ParametresScreen(nav: NavController) {
                     Sec.PLAYLISTS -> PlaylistsSec(nav)
                     Sec.EPG -> EpgSec()
                     Sec.APPARENCE -> ApparenceSec()
+                    Sec.ORGANISER -> OrganiserSec()
                     Sec.LECTEUR -> LecteurSec()
                     Sec.TELECOMMANDE -> TelecommandeSec()
                     Sec.PARENTAL -> ParentalSec()
@@ -421,6 +426,66 @@ fun ParametresScreen(nav: NavController) {
     ActionRow("Rechercher des mises à jour") {}
     ActionRow("Conditions d'utilisation") {}
     ActionRow("Politique de confidentialité") {}
+}
+
+@Composable private fun OrganiserSec() {
+    val c = container()
+    val sid by produceState(initialValue = com.leborss.app.ui.HomeCache.sourceId) { value = c.channelRepo.activeSource()?.id }
+    var type by remember { mutableStateOf("films") }
+    val names by remember(sid, type) {
+        val s = sid
+        when {
+            s == null -> kotlinx.coroutines.flow.emptyFlow<List<String>>()
+            type == "live" -> c.channelRepo.groupCounts(s).map { l -> l.map { it.category } }
+            type == "series" -> c.channelRepo.seriesCategories(s).map { l -> l.map { it.name } }
+            else -> c.channelRepo.movieCategories(s).map { l -> l.map { it.name } }
+        }
+    }.collectAsState(initial = emptyList())
+
+    val key = "order_$type"
+    var order by remember(type) { mutableStateOf(com.leborss.app.ui.CatOrder.parse(c.settings.get(key, ""))) }
+    LaunchedEffect(names, type) { if (names.isNotEmpty()) order = com.leborss.app.ui.CatOrder.merge(order, names) }
+
+    fun save(l: List<String>) { order = l; c.settings.set(key, com.leborss.app.ui.CatOrder.join(l)) }
+    fun move(i: Int, d: Int) {
+        val j = i + d
+        if (j < 0 || j >= order.size) return
+        val m = order.toMutableList(); val t = m[i]; m[i] = m[j]; m[j] = t; save(m)
+    }
+
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 4.dp)) {
+        listOf("live" to "Chaînes", "films" to "Films", "series" to "Séries").forEach { (t, lbl) ->
+            val sel = type == t
+            Surface(color = if (sel) LeBorss.colors.accent else LeBorss.colors.surface2,
+                shape = MaterialTheme.shapes.small, modifier = Modifier.clickable { type = t }) {
+                Text(lbl, color = if (sel) LeBorss.colors.onAccent else LeBorss.colors.textMuted,
+                    style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+            }
+        }
+    }
+    Text("Utilise ↑ / ↓ pour placer tes bouquets dans l'ordre de ton choix. L'ordre est mémorisé.",
+        color = LeBorss.colors.textMuted, style = MaterialTheme.typography.labelMedium,
+        modifier = Modifier.padding(vertical = 8.dp))
+    if (order.isEmpty()) {
+        Text("Aucune catégorie (ajoute une source).", color = LeBorss.colors.textMuted,
+            modifier = Modifier.padding(vertical = 8.dp))
+    }
+    order.forEachIndexed { i, nm ->
+        Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("${i + 1}. $nm", color = LeBorss.colors.text, maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            IconButton(onClick = { move(i, -1) }, enabled = i > 0) {
+                Icon(Icons.Filled.KeyboardArrowUp, "Monter",
+                    tint = if (i > 0) LeBorss.colors.accent else LeBorss.colors.textMuted)
+            }
+            IconButton(onClick = { move(i, 1) }, enabled = i < order.size - 1) {
+                Icon(Icons.Filled.KeyboardArrowDown, "Descendre",
+                    tint = if (i < order.size - 1) LeBorss.colors.accent else LeBorss.colors.textMuted)
+            }
+        }
+        Divider(color = LeBorss.colors.border, thickness = 0.5.dp)
+    }
 }
 
 private fun nowLabel(): String {

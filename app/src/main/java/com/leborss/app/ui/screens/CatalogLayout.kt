@@ -50,13 +50,21 @@ fun CatalogLayout(
     }
 }
 
-/** Jaquette : celle fournie par la liste, sinon récupérée (Cinemeta) et mise en cache. */
+/** Jaquette : pour les séries on préfère la vraie affiche (Cinemeta), l'image de la
+ *  liste (souvent une photo d'épisode) servant de secours. Pour les films, on garde
+ *  l'affiche fournie et on ne cherche que si elle manque. Résultats mis en cache. */
 @Composable
 fun resolvePoster(poster: String?, title: String, series: Boolean): String? {
-    if (!poster.isNullOrBlank()) return poster
     val c = container()
+    if (series) {
+        val url by produceState<String?>(initialValue = poster, title) {
+            value = runCatching { c.channelRepo.posterFor(title, true) }.getOrNull() ?: poster
+        }
+        return url
+    }
+    if (!poster.isNullOrBlank()) return poster
     val url by produceState<String?>(initialValue = null, title) {
-        value = runCatching { c.channelRepo.posterFor(title, series) }.getOrNull()
+        value = runCatching { c.channelRepo.posterFor(title, false) }.getOrNull()
     }
     return url
 }

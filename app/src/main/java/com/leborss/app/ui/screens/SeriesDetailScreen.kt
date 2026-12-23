@@ -4,18 +4,24 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
@@ -23,6 +29,7 @@ import com.leborss.app.data.xtream.XtreamClient
 import com.leborss.app.ui.container
 import com.leborss.app.ui.nav.Routes
 import com.leborss.app.ui.theme.LeBorss
+import com.leborss.app.ui.tvFocus
 
 @Composable
 fun SeriesDetailScreen(nav: NavController, seriesRef: Long, title: String) {
@@ -44,80 +51,152 @@ fun SeriesDetailScreen(nav: NavController, seriesRef: Long, title: String) {
     val seasons = d.episodes.map { it.season }.distinct().sortedBy { it.toIntOrNull() ?: 0 }
     val curSeason = season ?: seasons.firstOrNull()
     val eps = d.episodes.filter { it.season == curSeason }
+        .sortedBy { it.num ?: Int.MAX_VALUE }
+    val firstEp = eps.firstOrNull()
 
     val appear = remember { androidx.compose.animation.core.Animatable(0f) }
     LaunchedEffect(Unit) { appear.animateTo(1f, androidx.compose.animation.core.tween(260)) }
-    LazyColumn(Modifier.fillMaxSize().graphicsLayer { alpha = appear.value; translationY = (1f - appear.value) * 40f }) {
-        item {
-            Box(Modifier.fillMaxWidth().height(240.dp)) {
-                AsyncImage(model = meta?.backdrop, contentDescription = title,
-                    contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                Box(Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(listOf(Color.Transparent, LeBorss.colors.bg))))
-                Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-                    Text(title, style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text, maxLines = 2)
-                    Spacer(Modifier.height(6.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        meta?.rating?.takeIf { it.isNotBlank() }?.let { Chip("★ $it") }
-                        meta?.year?.takeIf { it.isNotBlank() }?.let { Chip(it) }
-                        meta?.genre?.takeIf { it.isNotBlank() }?.let { Chip(it.take(22)) }
-                    }
+
+    BoxWithConstraints(
+        Modifier.fillMaxSize().background(LeBorss.colors.bg)
+            .graphicsLayer { alpha = appear.value }
+    ) {
+        val wide = maxWidth >= 620.dp
+        // Fond plein écran assombri
+        AsyncImage(model = meta?.backdrop, contentDescription = title,
+            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        Box(Modifier.fillMaxSize().background(LeBorss.colors.bg.copy(alpha = 0.78f)))
+        Box(Modifier.fillMaxSize().background(
+            Brush.horizontalGradient(0f to LeBorss.colors.bg, 0.55f to LeBorss.colors.bg.copy(alpha = 0.6f), 1f to Color.Transparent)))
+
+        if (wide) {
+            Row(Modifier.fillMaxSize().padding(start = 28.dp, end = 20.dp, top = 24.dp, bottom = 16.dp)) {
+                // Colonne gauche : infos
+                Column(Modifier.weight(0.44f).fillMaxHeight().verticalScroll(rememberScrollState())) {
+                    SeriesInfo(title, meta, firstEp,
+                        onPlay = { firstEp?.let { nav.navigate(Routes.player(it.url, it.title)) } })
                 }
-            }
-        }
-        meta?.plot?.takeIf { it.isNotBlank() }?.let {
-            item {
-                Text(it, style = MaterialTheme.typography.bodyMedium, color = LeBorss.colors.textMuted,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
-            }
-        }
-        meta?.cast?.takeIf { it.isNotBlank() }?.let {
-            item {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    Text("Avec", style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.textMuted)
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = LeBorss.colors.text)
-                }
-            }
-        }
-        meta?.director?.takeIf { it.isNotBlank() }?.let {
-            item {
-                Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    Text("Réalisation", style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.textMuted)
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = LeBorss.colors.text)
-                }
-            }
-        }
-        if (seasons.size > 1) {
-            item {
-                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    seasons.forEach { s ->
-                        val sel = s == curSeason
-                        Surface(color = if (sel) LeBorss.colors.accent else LeBorss.colors.surface2,
-                            shape = MaterialTheme.shapes.small, modifier = Modifier.clickable { season = s }) {
-                            Text("Saison $s", color = if (sel) LeBorss.colors.onAccent else LeBorss.colors.textMuted,
-                                style = MaterialTheme.typography.labelMedium,
-                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
+                Spacer(Modifier.width(24.dp))
+                // Colonne droite : saisons + épisodes
+                Column(Modifier.weight(0.56f).fillMaxHeight()) {
+                    SeasonTabs(seasons, curSeason) { season = it }
+                    Spacer(Modifier.height(8.dp))
+                    LazyColumn(Modifier.fillMaxSize()) {
+                        items(eps, key = { it.url }) { e ->
+                            EpisodeRow(e) { nav.navigate(Routes.player(e.url, e.title)) }
                         }
                     }
                 }
             }
-        }
-        items(eps.size) { i ->
-            val e = eps[i]
-            Column(Modifier.fillMaxWidth().clickable { nav.navigate(Routes.player(e.url, e.title)) }
-                .padding(horizontal = 16.dp, vertical = 12.dp)) {
-                Text(e.title, style = MaterialTheme.typography.bodyLarge, color = LeBorss.colors.text)
+        } else {
+            // Portrait : une colonne
+            LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                item { Spacer(Modifier.height(140.dp)) }
+                item {
+                    SeriesInfo(title, meta, firstEp,
+                        onPlay = { firstEp?.let { nav.navigate(Routes.player(it.url, it.title)) } })
+                }
+                item { SeasonTabs(seasons, curSeason) { season = it } }
+                items(eps, key = { it.url }) { e ->
+                    EpisodeRow(e) { nav.navigate(Routes.player(e.url, e.title)) }
+                }
+                item { Spacer(Modifier.height(24.dp)) }
             }
-            Divider(color = LeBorss.colors.border, thickness = 0.5.dp)
         }
     }
 }
 
 @Composable
-private fun Chip(text: String) {
-    Surface(color = LeBorss.colors.surface2, shape = MaterialTheme.shapes.small) {
-        Text(text, color = LeBorss.colors.text, style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Medium, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+private fun SeriesInfo(
+    title: String, meta: XtreamClient.SeriesMeta?, firstEp: XtreamClient.EpisodeRef?, onPlay: () -> Unit,
+) {
+    var fav by remember { mutableStateOf(false) }
+    Text(title, style = MaterialTheme.typography.headlineMedium, color = LeBorss.colors.text,
+        fontWeight = FontWeight.Bold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+    Spacer(Modifier.height(8.dp))
+    val line = buildList {
+        meta?.year?.takeIf { it.isNotBlank() }?.let { add(it) }
+        meta?.rating?.takeIf { it.isNotBlank() }?.let { add("★ $it") }
+        meta?.genre?.takeIf { it.isNotBlank() }?.let { add(it) }
+    }.joinToString("  ·  ")
+    if (line.isNotBlank())
+        Text(line, style = MaterialTheme.typography.bodyMedium, color = LeBorss.colors.textMuted)
+    Spacer(Modifier.height(12.dp))
+    meta?.plot?.takeIf { it.isNotBlank() }?.let {
+        Text(it, style = MaterialTheme.typography.bodyMedium, color = LeBorss.colors.text,
+            maxLines = 6, overflow = TextOverflow.Ellipsis)
+        Spacer(Modifier.height(12.dp))
+    }
+    meta?.director?.takeIf { it.isNotBlank() }?.let {
+        Text("Réalisation : $it", style = MaterialTheme.typography.bodySmall, color = LeBorss.colors.textMuted)
+        Spacer(Modifier.height(4.dp))
+    }
+    meta?.cast?.takeIf { it.isNotBlank() }?.let {
+        Text("Avec : $it", style = MaterialTheme.typography.bodySmall, color = LeBorss.colors.textMuted,
+            maxLines = 2, overflow = TextOverflow.Ellipsis)
+    }
+    Spacer(Modifier.height(16.dp))
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+        Button(onClick = onPlay, enabled = firstEp != null,
+            colors = ButtonDefaults.buttonColors(containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent),
+            modifier = Modifier.tvFocus(MaterialTheme.shapes.small)) {
+            Icon(Icons.Filled.PlayArrow, null, modifier = Modifier.size(20.dp))
+            Spacer(Modifier.width(6.dp))
+            Text(firstEp?.let { "Lire S${it.season} · É${it.num ?: 1}" } ?: "Lire",
+                fontWeight = FontWeight.SemiBold)
+        }
+        OutlinedButton(onClick = { fav = !fav },
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = LeBorss.colors.text),
+            modifier = Modifier.tvFocus(MaterialTheme.shapes.small)) {
+            Icon(if (fav) Icons.Filled.Star else Icons.Outlined.StarBorder, null, modifier = Modifier.size(18.dp),
+                tint = if (fav) LeBorss.colors.accent else LeBorss.colors.text)
+            Spacer(Modifier.width(6.dp))
+            Text("Favori")
+        }
+    }
+}
+
+@Composable
+private fun SeasonTabs(seasons: List<String>, current: String?, onSelect: (String) -> Unit) {
+    if (seasons.size <= 1) return
+    Row(Modifier.horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        seasons.forEach { s ->
+            val sel = s == current
+            Surface(
+                color = if (sel) LeBorss.colors.surface2 else Color.Transparent,
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.tvFocus(MaterialTheme.shapes.small).clickable { onSelect(s) },
+            ) {
+                Text("Saison $s", color = if (sel) LeBorss.colors.accent else LeBorss.colors.textMuted,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = if (sel) FontWeight.SemiBold else FontWeight.Normal,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun EpisodeRow(e: XtreamClient.EpisodeRef, onPlay: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().tvFocus(MaterialTheme.shapes.small).clickable(onClick = onPlay)
+            .padding(horizontal = 6.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text("${e.num ?: ""}", style = MaterialTheme.typography.titleMedium, color = LeBorss.colors.textMuted,
+            modifier = Modifier.width(40.dp))
+        Column(Modifier.weight(1f)) {
+            Text(e.title, style = MaterialTheme.typography.bodyLarge, color = LeBorss.colors.text,
+                fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            e.plot?.takeIf { it.isNotBlank() }?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = LeBorss.colors.textMuted,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        e.duration?.takeIf { it.isNotBlank() }?.let {
+            Spacer(Modifier.width(10.dp))
+            Text(it, style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.textMuted)
+        }
     }
 }

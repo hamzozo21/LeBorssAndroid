@@ -77,6 +77,15 @@ data class XtreamEpisode(
     val title: String? = null,
     @SerialName("container_extension") val containerExtension: String? = "mp4",
     val season: Int? = null,
+    @SerialName("episode_num") val episodeNum: JsonElement? = null,
+    val info: XEpisodeInfo? = null,
+)
+
+@Serializable
+data class XEpisodeInfo(
+    val plot: String? = null,
+    val duration: String? = null,
+    @SerialName("movie_image") val movieImage: String? = null,
 )
 
 @Serializable
@@ -88,6 +97,9 @@ data class XVodInfo(
     val genre: String? = null,
     val rating: String? = null,
     val duration: String? = null,
+    val cast: String? = null,
+    val actors: String? = null,
+    val director: String? = null,
     @SerialName("backdrop_path") val backdrop: List<String> = emptyList(),
     @SerialName("releasedate") val releaseDate: String? = null,
 )

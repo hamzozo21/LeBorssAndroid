@@ -192,7 +192,8 @@ class ChannelRepository(
         val vodId = movie.streamUrl.substringAfterLast('/').substringBeforeLast('.')
         if (vodId.isBlank()) return null
         val info = xtream.vodInfo(src.server!!, src.username!!, src.password!!, vodId) ?: return null
-        return MovieMeta(info.plot, info.genre, info.rating, info.backdrop.firstOrNull(), info.duration, info.releaseDate?.take(4))
+        return MovieMeta(info.plot, info.genre, info.rating, info.backdrop.firstOrNull(), info.duration, info.releaseDate?.take(4),
+            info.cast ?: info.actors, info.director)
     }
 
     private companion object {
@@ -288,4 +289,6 @@ data class MovieMeta(
     val backdrop: String? = null,
     val duration: String? = null,
     val year: String? = null,
+    val cast: String? = null,
+    val director: String? = null,
 )

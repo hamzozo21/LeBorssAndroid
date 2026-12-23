@@ -137,18 +137,32 @@ private fun WideCatalog(
                     Text("Aucun contenu", color = LeBorss.colors.textMuted)
                 }
             } else {
-                // Titre compact (pas de grand hero : on maximise la grille d'affiches)
-                Text(selected ?: "Derniers ajouts", style = MaterialTheme.typography.titleLarge,
-                    color = LeBorss.colors.text,
-                    modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 6.dp))
+                val featured = items.first()
+                val newIds = items.take(12).map { it.id }.toSet()
+                // Hero + grille scrollent ensemble : le hero ne pousse plus les affiches hors écran
                 LazyVerticalGrid(
-                    columns = GridCells.Adaptive(120.dp),
+                    columns = GridCells.Adaptive(132.dp),
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    gridItems(items, key = { it.id }) { item -> PosterCell(item, series, onOpen) }
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        WideHero(featured) { onOpen(featured.id) }
+                    }
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Row(Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 2.dp),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(selected ?: "Derniers ajouts", style = MaterialTheme.typography.titleLarge,
+                                color = LeBorss.colors.text)
+                            Spacer(Modifier.width(10.dp))
+                            Text("Tri : Ajout récent · ${items.size}",
+                                style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.textMuted)
+                        }
+                    }
+                    gridItems(items, key = { it.id }) { item ->
+                        PosterCell(item, series, onOpen, item.id in newIds)
+                    }
                 }
             }
         }
@@ -158,18 +172,58 @@ private fun WideCatalog(
 /* ---------------- Cellule affiche ---------------- */
 
 @Composable
-private fun PosterCell(item: BrowseItem, series: Boolean, onOpen: (Long) -> Unit) {
+private fun PosterCell(item: BrowseItem, series: Boolean, onOpen: (Long) -> Unit, isNew: Boolean = false) {
     Column(Modifier.padding(horizontal = 2.dp).tvFocus(RoundedCornerShape(12.dp)).clickable { onOpen(item.id) }) {
         Box {
             AsyncImage(
                 model = resolvePoster(item.poster, item.title, series), contentDescription = item.title, contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)),
             )
+            if (isNew) {
+                Surface(color = LeBorss.colors.accent, shape = RoundedCornerShape(6.dp),
+                    modifier = Modifier.align(Alignment.TopStart).padding(6.dp)) {
+                    Text("Nouveau", color = LeBorss.colors.onAccent, style = MaterialTheme.typography.labelSmall,
+                        fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp))
+                }
+            }
             RatingBadge(item.rating, Modifier.align(Alignment.BottomStart))
         }
         Spacer(Modifier.height(5.dp))
         Text(item.title, style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.text,
             maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp))
+    }
+}
+
+/* ---------------- Hero paysage (catalogue grand écran) ---------------- */
+
+@Composable
+private fun WideHero(item: BrowseItem, onOpen: () -> Unit) {
+    val c = container()
+    val meta by produceState<MovieMeta?>(initialValue = null, item.id) {
+        value = runCatching { c.channelRepo.getMovie(item.id)?.let { c.channelRepo.movieMeta(it) } }.getOrNull()
+    }
+    Box(Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(14.dp)).clickable { onOpen() }) {
+        AsyncImage(model = meta?.backdrop ?: item.poster, contentDescription = item.title,
+            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        Box(Modifier.fillMaxSize().background(
+            Brush.horizontalGradient(0f to LeBorss.colors.bg, 0.5f to LeBorss.colors.bg.copy(alpha = 0.55f), 1f to Color.Transparent)))
+        Box(Modifier.fillMaxSize().background(
+            Brush.verticalGradient(0.55f to Color.Transparent, 1f to LeBorss.colors.bg)))
+        Column(Modifier.align(Alignment.CenterStart).fillMaxWidth(0.62f).padding(start = 4.dp, end = 12.dp)) {
+            Text(item.title, style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text,
+                maxLines = 2, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold)
+            Spacer(Modifier.height(8.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                meta?.year?.takeIf { it.isNotBlank() }?.let { HeroChip(it) }
+                meta?.genre?.takeIf { it.isNotBlank() }?.let { HeroChip(it.take(18)) }
+                (item.rating ?: meta?.rating)?.takeIf { it.isNotBlank() }?.let { HeroChip("★ $it") }
+            }
+            meta?.plot?.takeIf { it.isNotBlank() }?.let {
+                Spacer(Modifier.height(10.dp))
+                Text(it, style = MaterialTheme.typography.bodyMedium, color = LeBorss.colors.textMuted,
+                    maxLines = 3, overflow = TextOverflow.Ellipsis)
+            }
+        }
     }
 }
 

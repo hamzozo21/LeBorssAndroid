@@ -102,7 +102,10 @@ class XtreamClient(
         }
     }
 
-    data class EpisodeRef(val title: String, val url: String, val season: String)
+    data class EpisodeRef(
+        val title: String, val url: String, val season: String,
+        val num: Int? = null, val plot: String? = null, val duration: String? = null,
+    )
     data class SeriesMeta(
         val plot: String?, val cast: String?, val genre: String?,
         val director: String?, val year: String?, val backdrop: String?, val rating: String?,
@@ -116,10 +119,14 @@ class XtreamClient(
         val out = mutableListOf<EpisodeRef>()
         for ((season, eps) in info.episodes) {
             for (e in eps) {
+                val n = e.episodeNum?.toString()?.trim('"')?.toIntOrNull()
                 out += EpisodeRef(
                     title = e.title ?: "Épisode ${e.id}",
                     url = "${server.trimEnd('/')}/series/$user/$pass/${e.id}.${e.containerExtension ?: "mp4"}",
                     season = season,
+                    num = n,
+                    plot = e.info?.plot,
+                    duration = e.info?.duration,
                 )
             }
         }

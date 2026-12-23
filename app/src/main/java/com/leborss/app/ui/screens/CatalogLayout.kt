@@ -139,7 +139,7 @@ private fun WideCatalog(
 
     Row(Modifier.fillMaxSize()) {
         LazyColumn(
-            Modifier.width(220.dp).fillMaxHeight().background(LeBorss.colors.surface.copy(alpha = catAlpha)),
+            Modifier.width(178.dp).fillMaxHeight().background(LeBorss.colors.surface.copy(alpha = catAlpha)),
             contentPadding = PaddingValues(vertical = 12.dp),
         ) {
             item {

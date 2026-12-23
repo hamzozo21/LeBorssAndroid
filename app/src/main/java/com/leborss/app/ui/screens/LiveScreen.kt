@@ -118,7 +118,7 @@ fun LiveScreen(nav: NavController) {
 
     Row(Modifier.fillMaxSize()) {
         // Volet gauche : catégories + compteurs
-        Column(Modifier.width(240.dp).fillMaxHeight().background(LeBorss.colors.surface.copy(alpha = catAlpha))) {
+        Column(Modifier.width(186.dp).fillMaxHeight().background(LeBorss.colors.surface.copy(alpha = catAlpha))) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(

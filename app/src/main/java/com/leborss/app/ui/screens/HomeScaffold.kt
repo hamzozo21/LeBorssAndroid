@@ -30,12 +30,12 @@ import com.leborss.app.ui.tvFocus
 
 private enum class Dest(val label: String, val icon: ImageVector) {
     ACCUEIL("Accueil", Icons.Filled.Home),
+    RECHERCHE("Recherche", Icons.Filled.Search),
     LIVE("Live", Icons.Filled.LiveTv),
     FILMS("Films", Icons.Filled.Movie),
     SERIES("Séries", Icons.Filled.VideoLibrary),
     GUIDE("Guide", Icons.Filled.GridView),
     FAVORIS("Favoris", Icons.Filled.Star),
-    RECHERCHE("Recherche", Icons.Filled.Search),
     PARAMETRES("Réglages", Icons.Filled.Settings),
 }
 

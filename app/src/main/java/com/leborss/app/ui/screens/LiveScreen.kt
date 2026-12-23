@@ -319,6 +319,7 @@ private fun ChannelTile(
 ) {
     Surface(
         color = LeBorss.colors.surface, shape = MaterialTheme.shapes.medium,
+        shadowElevation = 4.dp, tonalElevation = 2.dp,
         onClick = onClick, modifier = Modifier.tvFocus(MaterialTheme.shapes.medium).fillMaxWidth(),
     ) {
         Box {

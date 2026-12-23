@@ -18,6 +18,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -70,7 +71,8 @@ fun resolvePoster(poster: String?, title: String, series: Boolean): String? {
 @Composable
 fun PosterImage(poster: String?, title: String, series: Boolean, modifier: Modifier) {
     val model = resolvePoster(poster, title, series)
-    Box(modifier.background(LeBorss.colors.surface2), contentAlignment = Alignment.Center) {
+    Box(modifier.shadow(5.dp, RoundedCornerShape(12.dp), clip = false)
+        .background(LeBorss.colors.surface2), contentAlignment = Alignment.Center) {
         if (model != null) {
             AsyncImage(model = model, contentDescription = title, contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize())

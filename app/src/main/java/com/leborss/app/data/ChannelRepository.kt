@@ -238,12 +238,17 @@ class ChannelRepository(
     suspend fun refreshEpgNow(): Int {
         val s = activeSource()
         val manual = db.settingDao().get("epg_url_manual")?.ifBlank { null }
+        // URL EPG : manuelle > enregistrée > déduite du lien M3U (sans ré-ajout)
+        val derived = s?.epgUrl?.ifBlank { null } ?: s?.url?.let { deriveXmltv(it) }
         when {
             manual != null -> runCatching { epgRepo.refreshFromUrl(manual) }
             s == null -> {}
             s.type == "xtream" && s.server != null && s.username != null && s.password != null ->
                 runCatching { epgRepo.refreshFromXtream(s.server, s.username, s.password) }
-            !s.epgUrl.isNullOrBlank() -> runCatching { epgRepo.refreshFromUrl(s.epgUrl) }
+            derived != null -> {
+                runCatching { epgRepo.refreshFromUrl(derived) }
+                if (s.epgUrl.isNullOrBlank()) runCatching { db.sourceDao().setEpgUrl(s.id, derived) }
+            }
         }
         return db.epgDao().count()
     }

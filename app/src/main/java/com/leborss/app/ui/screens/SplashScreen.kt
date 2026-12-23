@@ -37,9 +37,9 @@ fun SplashScreen(nav: NavController) {
         var src = c.channelRepo.activeSource()
         // Rafraîchissement unique : convertit M3U get.php -> Xtream et recharge le catalogue
         // avec les lecteurs résilients (classification + affiches propres, comme les apps de réf.).
-        if (src != null && !c.settings.bool("xtream_upgraded", false)) {
+        if (src != null && !c.settings.bool("hybrid_v2", false)) {
             runCatching { c.channelRepo.reloadActiveSource() }
-            c.settings.setBool("xtream_upgraded", true)
+            c.settings.setBool("hybrid_v2", true)
             src = c.channelRepo.activeSource()
         }
         val dest = when {

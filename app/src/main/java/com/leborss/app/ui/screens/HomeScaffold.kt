@@ -45,10 +45,13 @@ fun HomeScaffold(nav: NavController) {
     // Focus initial sur le menu : la télécommande a un point de départ à l'ouverture.
     val railFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { railFocus.requestFocus() } }
+    // Opacité du menu (révèle le fond sombre de l'app ; jamais blanc, aucun fond clair derrière)
+    val railAlpha = com.leborss.app.ui.LivePreview.frac(
+        com.leborss.app.ui.container().settings.get("op_rail", "100 %"))
     Row(Modifier.fillMaxSize().background(LeBorss.colors.bg)) {
         // Barre latérale maison : toujours visible, défilable si l'écran est court
         Column(
-            Modifier.width(78.dp).fillMaxHeight().background(LeBorss.colors.surface)
+            Modifier.width(78.dp).fillMaxHeight().background(LeBorss.colors.surface.copy(alpha = railAlpha))
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {

@@ -134,9 +134,10 @@ private fun WideCatalog(
     title: String, categories: List<CategoryCount>, selected: String?,
     onSelect: (String?) -> Unit, items: List<BrowseItem>, series: Boolean, onOpen: (Long) -> Unit,
 ) {
+    val catAlpha = com.leborss.app.ui.LivePreview.frac(container().settings.get("op_cat", "100 %"))
     Row(Modifier.fillMaxSize()) {
         LazyColumn(
-            Modifier.width(220.dp).fillMaxHeight().background(LeBorss.colors.surface),
+            Modifier.width(220.dp).fillMaxHeight().background(LeBorss.colors.surface.copy(alpha = catAlpha)),
             contentPadding = PaddingValues(vertical = 12.dp),
         ) {
             item {

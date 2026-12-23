@@ -107,12 +107,13 @@ fun LiveScreen(nav: NavController) {
     val countsF = if (c.settings.bool("fr_first", false))
         countsOrd.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.category) } else countsOrd
 
-    // Opacité réglable de la liste des chaînes (mode liste : la vidéo passe derrière).
+    // Opacités réglables des panneaux.
     val listAlpha = if (listMode) com.leborss.app.ui.LivePreview.frac(c.settings.get("op_list", "80 %")) else 1f
+    val catAlpha = com.leborss.app.ui.LivePreview.frac(c.settings.get("op_cat", "100 %"))
 
     Row(Modifier.fillMaxSize()) {
         // Volet gauche : catégories + compteurs
-        Column(Modifier.width(240.dp).fillMaxHeight().background(LeBorss.colors.surface)) {
+        Column(Modifier.width(240.dp).fillMaxHeight().background(LeBorss.colors.surface.copy(alpha = catAlpha))) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(

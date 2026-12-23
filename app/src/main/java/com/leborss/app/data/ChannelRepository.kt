@@ -153,33 +153,30 @@ class ChannelRepository(
     /** Recharge la source active (re-parse M3U / re-fetch Xtream). Renvoie le nombre d'entrées, -1 si Xtream. */
     suspend fun reloadActiveSource(): Int = withContext(Dispatchers.IO) {
         val s = db.sourceDao().active() ?: return@withContext 0
-        when (s.type) {
-            "m3u" -> {
-                // Upgrade M3U get.php -> Xtream API (classification propre comme TiviMate)
-                val cr = xtreamCredsFromUrl(s.url)
-                val movies = if (cr != null && runCatching { xtream.authenticate(cr.server, cr.user, cr.pass) }.isSuccess)
-                    runCatching { xtream.loadVod(s.id, cr.server, cr.user, cr.pass) }.getOrNull() else null
-                if (cr != null && !movies.isNullOrEmpty()) {
-                    val channels = xtream.loadLive(s.id, cr.server, cr.user, cr.pass)
-                    db.channelDao().replaceLive(s.id, channels)
-                    val series = runCatching { xtream.loadSeries(s.id, cr.server, cr.user, cr.pass) }.getOrDefault(emptyList())
-                    db.vodDao().replaceVod(s.id, movies, series)
-                    db.sourceDao().update(s.copy(type = "xtream", server = cr.server,
-                        username = cr.user, password = cr.pass, updatedAt = System.currentTimeMillis()))
+        val cr = xtreamCredsFromUrl(s.url)
+        when {
+            // M3U get.php : HYBRIDE -> live depuis le M3U (avec logos) + films/séries depuis l'API Xtream
+            s.url != null && cr != null -> {
+                val total = fillFromM3u(s.id, s.url!!)   // live (logos) + films/séries de secours
+                if (runCatching { xtream.authenticate(cr.server, cr.user, cr.pass) }.isSuccess) {
+                    val movies = runCatching { xtream.loadVod(s.id, cr.server, cr.user, cr.pass) }.getOrNull()
+                    if (!movies.isNullOrEmpty()) {
+                        val series = runCatching { xtream.loadSeries(s.id, cr.server, cr.user, cr.pass) }.getOrDefault(emptyList())
+                        db.vodDao().replaceVod(s.id, movies, series)   // remplace SEULEMENT films/séries
+                    }
                     runCatching { epgRepo.refreshFromXtream(cr.server, cr.user, cr.pass) }
-                    -1
-                } else s.url?.let { fillFromM3u(s.id, it) } ?: 0 // repli : M3U propre (titres corrigés)
-            }
-            "xtream" -> {
-                val srv = s.server; val usr = s.username; val pwd = s.password
-                if (srv != null && usr != null && pwd != null) {
-                    val channels = runCatching { xtream.loadLive(s.id, srv, usr, pwd) }.getOrNull()
-                    if (channels != null) db.channelDao().replaceLive(s.id, channels)
-                    val movies = runCatching { xtream.loadVod(s.id, srv, usr, pwd) }.getOrDefault(emptyList())
-                    val series = runCatching { xtream.loadSeries(s.id, srv, usr, pwd) }.getOrDefault(emptyList())
-                    // On ne remplace le catalogue que si l'API a renvoyé du contenu (sinon on garde l'existant)
-                    if (movies.isNotEmpty() || series.isNotEmpty()) db.vodDao().replaceVod(s.id, movies, series)
                 }
+                total
+            }
+            // M3U simple (sans identifiants Xtream)
+            s.url != null -> fillFromM3u(s.id, s.url!!)
+            // Xtream pur (ajouté directement)
+            s.type == "xtream" && s.server != null && s.username != null && s.password != null -> {
+                val srv = s.server!!; val usr = s.username!!; val pwd = s.password!!
+                runCatching { xtream.loadLive(s.id, srv, usr, pwd) }.getOrNull()?.let { db.channelDao().replaceLive(s.id, it) }
+                val movies = runCatching { xtream.loadVod(s.id, srv, usr, pwd) }.getOrDefault(emptyList())
+                val series = runCatching { xtream.loadSeries(s.id, srv, usr, pwd) }.getOrDefault(emptyList())
+                if (movies.isNotEmpty() || series.isNotEmpty()) db.vodDao().replaceVod(s.id, movies, series)
                 -1
             }
             else -> 0

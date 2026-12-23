@@ -48,8 +48,10 @@ private enum class Sec(val label: String) {
 @Composable
 fun ParametresScreen(nav: NavController) {
     var sec by rememberSaveable { mutableStateOf(Sec.GENERAL) }
+    val navAlpha = com.leborss.app.ui.LivePreview.frac(
+        com.leborss.app.ui.container().settings.get("op_cat_reglages", "80 %"))
     Row(Modifier.fillMaxSize()) {
-        Column(Modifier.width(220.dp).fillMaxHeight().background(LeBorss.colors.surface)
+        Column(Modifier.width(220.dp).fillMaxHeight().background(LeBorss.colors.surface.copy(alpha = navAlpha))
             .verticalScroll(rememberScrollState()).padding(vertical = 12.dp)) {
             Text("PARAMÈTRES", style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.textMuted,
                 modifier = Modifier.padding(start = 16.dp, bottom = 8.dp))
@@ -271,13 +273,15 @@ fun ParametresScreen(nav: NavController) {
     SelectRow(c, "Taille du texte", "text_size", listOf("Petite", "Moyenne", "Grande", "Très grande"), "Moyenne")
     SelectRow(c, "Transparence de l'interface", "ui_opacity", listOf("0 %", "25 %", "50 %", "75 %"), "0 %")
     SwitchRow(c, "Effet verre (translucide)", "glass", false, "Panneaux givrés façon verre")
-    GroupLabel("Opacité des panneaux — réglable page par page")
     val opts = listOf("0 %", "5 %", "10 %", "15 %", "20 %", "25 %", "30 %", "35 %", "40 %", "45 %",
         "50 %", "55 %", "60 %", "65 %", "70 %", "75 %", "80 %", "85 %", "90 %", "95 %", "100 %")
+    GroupLabel("Opacité de la barre du milieu — par page")
     SelectRow(c, "Live — catégories", "op_cat_live", opts, "80 %")
     SelectRow(c, "Live — liste des chaînes", "op_list", opts, "80 %")
     SelectRow(c, "Films — catégories", "op_cat_films", opts, "80 %")
     SelectRow(c, "Séries — catégories", "op_cat_series", opts, "80 %")
+    SelectRow(c, "Guide — chaînes", "op_cat_guide", opts, "80 %")
+    SelectRow(c, "Réglages — menu", "op_cat_reglages", opts, "80 %")
     GroupLabel("Opacité du menu de gauche — par page")
     SelectRow(c, "Menu — Accueil", "op_rail_accueil", opts, "100 %")
     SelectRow(c, "Menu — Live", "op_rail_live", opts, "100 %")

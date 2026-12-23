@@ -111,6 +111,7 @@ fun GuideScreen(nav: NavController) {
                 items(chans, key = { it.id }) { ch ->
                     GuideRow(
                         ch, progs[ch.epgChannelId].orEmpty(), windowStart, totalW, hScroll, tf,
+                        labelAlpha = com.leborss.app.ui.LivePreview.frac(c.settings.get("op_cat_guide", "80 %")),
                         onLive = { nav.navigate(Routes.player(ch.streamUrl, ch.name)) },
                         onReplay = { p ->
                             scope.launch {
@@ -129,11 +130,13 @@ fun GuideScreen(nav: NavController) {
 private fun GuideRow(
     ch: ChannelEntity, programmes: List<EpgProgrammeEntity>, windowStart: Long,
     totalW: androidx.compose.ui.unit.Dp, hScroll: androidx.compose.foundation.ScrollState,
-    tf: SimpleDateFormat, onLive: () -> Unit, onReplay: (EpgProgrammeEntity) -> Unit,
+    tf: SimpleDateFormat, labelAlpha: Float, onLive: () -> Unit, onReplay: (EpgProgrammeEntity) -> Unit,
 ) {
     val now = System.currentTimeMillis()
     Row(Modifier.height(60.dp).padding(vertical = 2.dp)) {
-        Row(Modifier.width(LABEL_W).fillMaxHeight().clickable(onClick = onLive).padding(horizontal = 8.dp),
+        Row(Modifier.width(LABEL_W).fillMaxHeight()
+            .background(LeBorss.colors.surface.copy(alpha = labelAlpha))
+            .clickable(onClick = onLive).padding(horizontal = 8.dp),
             verticalAlignment = Alignment.CenterVertically) {
             if ((ch.number ?: 0) > 0)
                 Text("${ch.number}", color = LeBorss.colors.textMuted,

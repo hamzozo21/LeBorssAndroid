@@ -47,6 +47,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Bascule unique : harmonise tout avec le logo (bleu). Respecte ensuite les choix de l'utilisateur.
+        val s0 = (applicationContext as PlayerApp).container.settings
+        if (!s0.bool("harmony_blue_applied", false)) {
+            s0.set("accent", "Bleu")
+            s0.setBool("harmony_blue_applied", true)
+        }
         syncIcon()
         applyImmersive()
         val c = (applicationContext as PlayerApp).container

@@ -253,6 +253,18 @@ fun ParametresScreen(nav: NavController) {
     SelectRow(c, "Couleurs du thème", "accent", AccentChoices.keys.toList(), "Violet", "Change l'accent en direct")
     SwitchRow(c, "Harmoniser le logo avec l'accent", "logo_tint", false,
         "Le logo de l'app prend la couleur choisie")
+    val ctx = LocalContext.current
+    val accentName = c.settings.get("accent", "Violet")
+    val iconFollow = c.settings.bool("icon_follow", false)
+    LaunchedEffect(accentName, iconFollow) {
+        val want = if (iconFollow) accentName else "Violet"
+        if (c.settings.get("icon_applied", "") != want) {
+            com.leborss.app.ui.IconAlias.apply(ctx, want)
+            c.settings.set("icon_applied", want)
+        }
+    }
+    SwitchRow(c, "Harmoniser l'icône du téléphone", "icon_follow", false,
+        "L'icône d'accueil suit la couleur (elle peut clignoter au changement)")
     SelectRow(c, "Taille du texte", "text_size", listOf("Petite", "Moyenne", "Grande", "Très grande"), "Moyenne")
     SelectRow(c, "Transparence de l'interface", "ui_opacity", listOf("0 %", "25 %", "50 %", "75 %"), "50 %")
     GroupLabel("Contenu")

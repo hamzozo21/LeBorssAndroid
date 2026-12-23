@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
@@ -47,25 +48,18 @@ fun HomeScaffold(nav: NavController) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             val tintLogo = com.leborss.app.ui.container().settings.bool("logo_tint", false)
-            if (tintLogo) {
-                Column(Modifier.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(
-                        painter = painterResource(R.drawable.logo_mark),
-                        contentDescription = "Le Borss",
-                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(LeBorss.colors.accent),
-                        modifier = Modifier.height(34.dp),
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text("LE BORSS", color = LeBorss.colors.accent,
-                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
-                }
-            } else {
-                Image(
-                    painter = painterResource(R.drawable.leborss_logo),
-                    contentDescription = "Le Borss",
-                    modifier = Modifier.padding(vertical = 10.dp).height(46.dp),
-                )
-            }
+            // Harmonisation = même logo 3D, teinte décalée vers l'accent (on garde le relief).
+            val filter = if (tintLogo) {
+                val hsv = FloatArray(3)
+                android.graphics.Color.colorToHSV(LeBorss.colors.accent.toArgb(), hsv)
+                androidx.compose.ui.graphics.ColorFilter.colorMatrix(hueRotation(hsv[0] - 265f))
+            } else null
+            Image(
+                painter = painterResource(R.drawable.leborss_logo),
+                contentDescription = "Le Borss",
+                colorFilter = filter,
+                modifier = Modifier.padding(vertical = 10.dp).height(46.dp),
+            )
             Dest.entries.forEach { d -> RailItem(d, dest == d) { dest = d } }
             Spacer(Modifier.height(8.dp))
         }
@@ -101,4 +95,18 @@ private fun RailItem(d: Dest, selected: Boolean, onClick: () -> Unit) {
         Text(d.label, color = fg, style = MaterialTheme.typography.labelMedium,
             textAlign = TextAlign.Center, maxLines = 1)
     }
+}
+
+/** Matrice de rotation de teinte (garde le relief, change la couleur). */
+private fun hueRotation(deg: Float): androidx.compose.ui.graphics.ColorMatrix {
+    val rad = Math.toRadians(deg.toDouble())
+    val cos = kotlin.math.cos(rad).toFloat()
+    val sin = kotlin.math.sin(rad).toFloat()
+    val lr = 0.213f; val lg = 0.715f; val lb = 0.072f
+    return androidx.compose.ui.graphics.ColorMatrix(floatArrayOf(
+        lr + cos * (1 - lr) + sin * (-lr), lg + cos * (-lg) + sin * (-lg), lb + cos * (-lb) + sin * (1 - lb), 0f, 0f,
+        lr + cos * (-lr) + sin * (0.143f), lg + cos * (1 - lg) + sin * (0.140f), lb + cos * (-lb) + sin * (-0.283f), 0f, 0f,
+        lr + cos * (-lr) + sin * (-(1 - lr)), lg + cos * (-lg) + sin * (lg), lb + cos * (1 - lb) + sin * (lb), 0f, 0f,
+        0f, 0f, 0f, 1f, 0f,
+    ))
 }

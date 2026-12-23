@@ -63,7 +63,8 @@ fun GuideScreen(nav: NavController) {
     val tf = remember { SimpleDateFormat("HH:mm", Locale.FRANCE) }
     val totalW = (WINDOW_MIN * MIN_W).dp
 
-    Column(Modifier.fillMaxSize()) {
+    PageBackdrop("op_guide") {
+      Column(Modifier.fillMaxSize()) {
         Text("Guide TV", style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text,
             modifier = Modifier.padding(16.dp))
         // Contrôles
@@ -122,6 +123,7 @@ fun GuideScreen(nav: NavController) {
                 }
             }
         }
+      }
     }
 }
 

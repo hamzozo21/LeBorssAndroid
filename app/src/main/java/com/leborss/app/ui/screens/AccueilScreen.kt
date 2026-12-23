@@ -68,7 +68,8 @@ fun AccueilScreen(nav: NavController) {
     }
     val heroIsMovie = movieItems.isNotEmpty()
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    PageBackdrop("op_accueil", hero.poster) {
+      LazyColumn(Modifier.fillMaxSize()) {
         item { HeroBanner(hero) { if (heroIsMovie) openMovie(hero.id) else openSeries(hero.id) } }
         if (history.isNotEmpty()) {
             item { ContinueRow(history) { h -> nav.navigate(Routes.player(h.url, h.title)) } }
@@ -86,6 +87,7 @@ fun AccueilScreen(nav: NavController) {
             item { PosterRail("Séries récemment ajoutées", seriesItems.takeLast(20).reversed(), openSeries) }
         }
         item { Spacer(Modifier.height(16.dp)) }
+      }
     }
 }
 

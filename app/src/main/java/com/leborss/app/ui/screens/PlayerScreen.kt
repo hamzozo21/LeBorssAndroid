@@ -85,6 +85,36 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
     }
     DisposableEffect(Unit) { onDispose { player.release() } }
 
+    // Auto-reconnexion : si le flux coupe, on retente quelques fois avant d'afficher une erreur.
+    var retryTick by remember { mutableStateOf(0) }
+    var retries by remember { mutableStateOf(0) }
+    var reconnecting by remember { mutableStateOf(false) }
+    var fatalError by remember { mutableStateOf(false) }
+    DisposableEffect(player) {
+        val l = object : androidx.media3.common.Player.Listener {
+            override fun onPlayerError(error: androidx.media3.common.PlaybackException) {
+                if (retries < 5) { reconnecting = true; fatalError = false; retryTick++ }
+                else { reconnecting = false; fatalError = true }
+            }
+            override fun onPlaybackStateChanged(state: Int) {
+                if (state == androidx.media3.common.Player.STATE_READY) {
+                    retries = 0; reconnecting = false; fatalError = false
+                }
+            }
+        }
+        player.addListener(l)
+        onDispose { player.removeListener(l) }
+    }
+    LaunchedEffect(retryTick) {
+        if (retryTick > 0) {
+            retries++
+            kotlinx.coroutines.delay(1500L)
+            runCatching {
+                player.setMediaItem(MediaItem.fromUri(currentUrl)); player.prepare(); player.playWhenReady = true
+            }
+        }
+    }
+
     // Chaînes de la source active (pour le zapping) — seulement pertinent en direct.
     val sourceId by produceState(initialValue = com.leborss.app.ui.HomeCache.sourceId) { value = c.channelRepo.activeSource()?.id?.also { com.leborss.app.ui.HomeCache.sourceId = it } }
     val channels by remember(sourceId) {
@@ -94,6 +124,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
 
     fun play(ch: ChannelEntity) {
         currentUrl = ch.streamUrl; currentTitle = ch.name
+        retries = 0; reconnecting = false; fatalError = false
         player.setMediaItem(MediaItem.fromUri(ch.streamUrl)); player.prepare(); player.playWhenReady = true
         barVisible = false
     }
@@ -156,7 +187,20 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
 
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
-            factory = { PlayerView(it).apply { this.player = player; useController = false; resizeMode = resize } },
+            factory = {
+                PlayerView(it).apply {
+                    this.player = player; useController = false; resizeMode = resize
+                    // Sous-titres lisibles : blanc, contour noir, un peu plus gros.
+                    subtitleView?.apply {
+                        setStyle(androidx.media3.ui.CaptionStyleCompat(
+                            android.graphics.Color.WHITE, android.graphics.Color.TRANSPARENT,
+                            android.graphics.Color.TRANSPARENT,
+                            androidx.media3.ui.CaptionStyleCompat.EDGE_TYPE_OUTLINE,
+                            android.graphics.Color.BLACK, null))
+                        setFractionalTextSize(0.055f)
+                    }
+                }
+            },
             modifier = Modifier.fillMaxSize(),
         )
         // Gestes : tap = afficher/masquer, double-tap gauche/droite = ±10 s
@@ -259,6 +303,36 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
                 Icon(if (recording) Icons.Filled.Stop else Icons.Filled.FiberManualRecord,
                     contentDescription = "Enregistrer",
                     tint = if (recording) Color.Red else Color.White)
+            }
+        }
+        // Reconnexion en cours
+        if (reconnecting) {
+            Surface(color = Color.Black.copy(alpha = 0.55f), shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.align(Alignment.Center)) {
+                Row(Modifier.padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(color = LeBorss.colors.accent, modifier = Modifier.size(22.dp), strokeWidth = 2.dp)
+                    Spacer(Modifier.width(12.dp))
+                    Text("Reconnexion…", color = Color.White, style = MaterialTheme.typography.bodyLarge)
+                }
+            }
+        }
+        // Erreur fatale après plusieurs tentatives
+        if (fatalError) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.72f)),
+                contentAlignment = Alignment.Center) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text("Flux indisponible", color = Color.White, style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.height(6.dp))
+                    Text("Vérifie ta connexion ou choisis une autre chaîne.",
+                        color = LeBorss.colors.textMuted, style = MaterialTheme.typography.bodyMedium)
+                    Spacer(Modifier.height(14.dp))
+                    Button(onClick = { retries = 0; fatalError = false; retryTick++ },
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent)) {
+                        Text("Réessayer")
+                    }
+                }
             }
         }
         // Play / pause central (affiché au tap)

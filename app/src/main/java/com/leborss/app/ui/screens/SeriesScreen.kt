@@ -33,10 +33,21 @@ fun SeriesScreen(nav: NavController) {
         (kids && (com.leborss.app.ui.Kids.adult(it.category) || com.leborss.app.ui.Kids.adult(it.title))) ||
             (it.category != null && it.category in hidden)
     }
-    CatalogLayout("Séries", cats, cat, { cat = it },
-        sv.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }, series = true) { id ->
-        sv.firstOrNull { it.id == id }?.let { s ->
-            if (!s.streamUrl.isNullOrBlank()) nav.navigate(Routes.player(s.streamUrl, s.title))
+    // Regroupe les épisodes M3U sous un seul titre de série (une carte par série).
+    val groups = LinkedHashMap<String, com.leborss.app.data.db.SeriesEntity>()
+    sv.forEach { s ->
+        val m3u = !s.streamUrl.isNullOrBlank()
+        val key = if (m3u) "m3u:" + com.leborss.app.ui.SeriesKey.base(s.title).lowercase() else "x:${s.seriesRef}"
+        groups.getOrPut(key) { s }
+    }
+    val items = groups.values.map { s ->
+        val m3u = !s.streamUrl.isNullOrBlank()
+        BrowseItem(s.id, if (m3u) com.leborss.app.ui.SeriesKey.base(s.title) else s.title, s.poster, s.category, s.rating)
+    }
+    CatalogLayout("Séries", cats, cat, { cat = it }, items, series = true) { id ->
+        groups.values.firstOrNull { it.id == id }?.let { s ->
+            if (!s.streamUrl.isNullOrBlank())
+                nav.navigate(Routes.seriesDetail(0L, com.leborss.app.ui.SeriesKey.base(s.title)))
             else nav.navigate(Routes.seriesDetail(s.seriesRef, s.title))
         }
     }

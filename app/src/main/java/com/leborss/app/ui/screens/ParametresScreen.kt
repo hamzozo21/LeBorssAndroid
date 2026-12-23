@@ -218,6 +218,17 @@ fun ParametresScreen(nav: NavController) {
         }
     }
     ActionRow("Ajouter une liste de lecture", "Xtream Codes / M3U") { nav.navigate(Routes.ADD_XTREAM) }
+    var reloading by remember { mutableStateOf(false) }
+    var reloadMsg by remember { mutableStateOf<String?>(null) }
+    ActionRow(if (reloading) "Rechargement en cours…" else "Recharger la playlist",
+        "Ré-importe le catalogue (corrige les titres, met à jour le contenu)") {
+        if (!reloading) { reloading = true; scope.launch {
+            val n = runCatching { c.channelRepo.reloadActiveSource() }.getOrDefault(0)
+            reloading = false
+            reloadMsg = if (n == 0) "Aucune source active à recharger." else "Catalogue rechargé."
+        } }
+    }
+    reloadMsg?.let { Text(it, color = LeBorss.colors.success, modifier = Modifier.padding(top = 6.dp)) }
     SwitchRow(c, "Mise à jour au démarrage de l'application", "pl_update_boot", false)
 }
 

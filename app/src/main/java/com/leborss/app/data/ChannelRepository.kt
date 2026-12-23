@@ -76,6 +76,14 @@ class ChannelRepository(
                 createdAt = now, updatedAt = now,
             )
         )
+        val total = fillFromM3u(id, url)
+        if (total == 0) throw XtreamException("Aucune chaîne trouvée (format M3U invalide ?)")
+        db.sourceDao().setActive(id)
+        id
+    }
+
+    /** (Ré)importe le contenu d'une playlist M3U dans une source existante. Renvoie le nombre d'entrées. */
+    private suspend fun fillFromM3u(id: Long, url: String): Int = withContext(Dispatchers.IO) {
         db.channelDao().clear(id)
         db.vodDao().clearMovies(id)
         db.vodDao().clearSeries(id)
@@ -113,11 +121,29 @@ class ChannelRepository(
         if (live.isNotEmpty()) db.channelDao().insertAll(live.toList())
         if (vod.isNotEmpty()) db.vodDao().insertMovies(vod.toList())
         if (ser.isNotEmpty()) db.vodDao().insertSeries(ser.toList())
-        if (total == 0) throw XtreamException("Aucune chaîne trouvée (format M3U invalide ?)")
         val epg = tvgUrl ?: deriveXmltv(url)
         epg?.let { db.sourceDao().setEpgUrl(id, it) }
-        db.sourceDao().setActive(id)
-        id
+        total
+    }
+
+    /** Recharge la source active (re-parse M3U / re-fetch Xtream). Renvoie le nombre d'entrées, -1 si Xtream. */
+    suspend fun reloadActiveSource(): Int = withContext(Dispatchers.IO) {
+        val s = db.sourceDao().active() ?: return@withContext 0
+        when (s.type) {
+            "m3u" -> s.url?.let { fillFromM3u(s.id, it) } ?: 0
+            "xtream" -> {
+                val srv = s.server; val usr = s.username; val pwd = s.password
+                if (srv != null && usr != null && pwd != null) runCatching {
+                    val channels = xtream.loadLive(s.id, srv, usr, pwd)
+                    db.channelDao().replaceLive(s.id, channels)
+                    val movies = xtream.loadVod(s.id, srv, usr, pwd)
+                    val series = xtream.loadSeries(s.id, srv, usr, pwd)
+                    db.vodDao().replaceVod(s.id, movies, series)
+                }
+                -1
+            }
+            else -> 0
+        }
     }
 
     /** Détecte une entrée VOD/film/série dans un M3U (groupe, nom ou URL). */
@@ -143,6 +169,9 @@ class ChannelRepository(
     fun favoriteChannels(sourceId: Long, q: String) = db.channelDao().favorites(sourceId, q)
     fun movies(sourceId: Long): Flow<List<MovieEntity>> = db.vodDao().movies(sourceId)
     fun series(sourceId: Long): Flow<List<SeriesEntity>> = db.vodDao().series(sourceId)
+    suspend fun seriesAll(sourceId: Long): List<SeriesEntity> = db.vodDao().seriesAll(sourceId)
+    suspend fun seriesExtMeta(title: String): com.leborss.app.data.meta.CinemetaClient.Meta? =
+        runCatching { cinemeta.meta(title, true) }.getOrNull()
     fun searchMovies(sourceId: Long, q: String) = db.vodDao().searchMovies(sourceId, q)
     fun searchSeries(sourceId: Long, q: String) = db.vodDao().searchSeries(sourceId, q)
     fun movieCategories(sourceId: Long) = db.vodDao().movieCategories(sourceId)

@@ -4,9 +4,16 @@ import com.leborss.app.data.db.ChannelEntity
 
 /** Parseur M3U -> ChannelEntity. Version streaming pour éviter l'OutOfMemory. */
 object M3uLoader {
-    @PublishedApi internal val NAME = Regex(",(.*)$")
     @PublishedApi internal fun attr(line: String, key: String): String? =
         Regex("$key=\"([^\"]*)\"").find(line)?.groupValues?.getOrNull(1)?.ifBlank { null }
+
+    /** Titre affiché = texte après le dernier guillemet (fin des attributs) puis la virgule.
+     *  Évite de capturer les virgules présentes dans l'URL du logo (ex. 0,190,281_.jpg). */
+    @PublishedApi internal fun titleOf(line: String): String {
+        val q = line.lastIndexOf('"')
+        val seg = if (q >= 0) line.substring(q + 1) else line
+        return (if (seg.contains(',')) seg.substringAfter(",") else line.substringAfterLast(",")).trim()
+    }
 
     /** Parse ligne par ligne et émet chaque chaîne (pas de grande liste en mémoire). */
     inline fun parseStreaming(
@@ -28,7 +35,7 @@ object M3uLoader {
                     (attr(line, "url-tvg") ?: attr(line, "x-tvg-url"))?.let { onTvgUrl(it) }
                 }
                 line.startsWith("#EXTINF") -> {
-                    pendingName = NAME.find(line)?.groupValues?.getOrNull(1)?.trim()
+                    pendingName = titleOf(line)
                     pendingLogo = attr(line, "tvg-logo")
                     pendingGroup = attr(line, "group-title") ?: "Autres"
                     pendingEpg = attr(line, "tvg-id")

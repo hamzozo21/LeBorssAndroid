@@ -36,9 +36,30 @@ fun SeriesDetailScreen(nav: NavController, seriesRef: Long, title: String) {
     val c = container()
     var details by remember { mutableStateOf<XtreamClient.SeriesDetails?>(null) }
     var season by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(seriesRef) {
-        details = runCatching { c.channelRepo.seriesDetails(seriesRef) }
-            .getOrDefault(XtreamClient.SeriesDetails(null, emptyList()))
+    LaunchedEffect(seriesRef, title) {
+        details = if (seriesRef != 0L) {
+            runCatching { c.channelRepo.seriesDetails(seriesRef) }
+                .getOrDefault(XtreamClient.SeriesDetails(null, emptyList()))
+        } else {
+            // Série M3U : on regroupe tous les épisodes partageant le même titre de base.
+            val src = c.channelRepo.activeSource()
+            val rows = src?.let { runCatching { c.channelRepo.seriesAll(it.id) }.getOrNull() } ?: emptyList()
+            val mine = rows.filter {
+                !it.streamUrl.isNullOrBlank() && com.leborss.app.ui.SeriesKey.base(it.title).equals(title, true)
+            }
+            val eps = mine.mapNotNull { row ->
+                val url = row.streamUrl ?: return@mapNotNull null
+                val (s, n) = com.leborss.app.ui.SeriesKey.seasonEpisode(row.title)
+                XtreamClient.EpisodeRef(title = row.title, url = url, season = s.toString(), num = n)
+            }.sortedWith(compareBy({ it.season.toIntOrNull() ?: 0 }, { it.num ?: Int.MAX_VALUE }))
+            // Enrichissement (synopsis, fond, casting) via Cinemeta
+            val ext = runCatching { c.channelRepo.seriesExtMeta(title) }.getOrNull()
+            val meta = XtreamClient.SeriesMeta(
+                plot = ext?.plot, cast = ext?.cast, genre = ext?.genre, director = ext?.director,
+                year = ext?.year, backdrop = ext?.backdrop ?: mine.firstOrNull()?.poster, rating = null,
+            )
+            XtreamClient.SeriesDetails(meta, eps)
+        }
     }
     val d = details
     if (d == null) {

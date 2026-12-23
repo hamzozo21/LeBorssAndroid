@@ -36,6 +36,7 @@ interface VodDao {
     fun seriesByCategory(sourceId: Long, cat: String): Flow<List<SeriesEntity>>
     @Query("SELECT * FROM series WHERE sourceId = :sourceId ORDER BY id DESC LIMIT 500")
     fun seriesRecent(sourceId: Long): Flow<List<SeriesEntity>>
+    @Query("SELECT * FROM series WHERE sourceId = :sourceId") suspend fun seriesAll(sourceId: Long): List<SeriesEntity>
 
     @Transaction
     suspend fun replaceVod(sourceId: Long, movies: List<MovieEntity>, series: List<SeriesEntity>) {

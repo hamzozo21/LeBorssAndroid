@@ -50,8 +50,7 @@ fun FavorisScreen(nav: NavController) {
             ) {
                 items(favs, key = { it.id }) { ch ->
                     Surface(color = LeBorss.colors.surface, shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.card3d(MaterialTheme.shapes.medium)
-                            .tvFocus(MaterialTheme.shapes.medium).fillMaxWidth()
+                        modifier = Modifier.tvFocus(MaterialTheme.shapes.medium).fillMaxWidth()
                             .clickable { nav.navigate(Routes.player(ch.streamUrl, ch.name)) }) {
                         Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Box(Modifier.fillMaxWidth().height(60.dp), contentAlignment = Alignment.Center) {

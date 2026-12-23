@@ -47,13 +47,13 @@ fun Modifier.tvFocus(shape: Shape = RoundedCornerShape(12.dp)): Modifier = compo
  */
 fun Modifier.card3d(shape: Shape = RoundedCornerShape(12.dp)): Modifier =
     this
-        .shadow(elevation = 8.dp, shape = shape, clip = false)
+        .shadow(elevation = 12.dp, shape = shape, clip = false)
         .border(
-            width = 1.dp,
+            width = 1.5.dp,
             brush = Brush.verticalGradient(
-                0f to Color.White.copy(alpha = 0.28f),
-                0.45f to Color.White.copy(alpha = 0.05f),
-                1f to Color.Black.copy(alpha = 0.35f),
+                0f to Color.White.copy(alpha = 0.50f),   // arête du haut éclairée
+                0.5f to Color.White.copy(alpha = 0.06f),
+                1f to Color.Black.copy(alpha = 0.50f),    // arête du bas assombrie
             ),
             shape = shape,
         )

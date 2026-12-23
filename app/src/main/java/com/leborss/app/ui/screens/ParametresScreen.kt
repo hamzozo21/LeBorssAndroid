@@ -251,6 +251,8 @@ fun ParametresScreen(nav: NavController) {
     SelectRow(c, "Taille du texte", "text_size", listOf("Petite", "Moyenne", "Grande", "Très grande"), "Moyenne")
     SelectRow(c, "Transparence de l'interface", "ui_opacity", listOf("0 %", "25 %", "50 %", "75 %"), "50 %")
     GroupLabel("Contenu")
+    SwitchRow(c, "Contenu français en premier", "fr_first", false,
+        "Chaînes, films et séries FR en tête des listes")
     SwitchRow(c, "Afficher les logos des chaînes", "show_logos", true)
     SwitchRow(c, "Afficher les numéros de chaîne", "show_numbers", true)
     SwitchRow(c, "Afficher les notes (★) sur les affiches", "show_ratings", true)

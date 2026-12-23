@@ -87,7 +87,9 @@ fun LiveScreen(nav: NavController) {
 
     val kids = c.settings.bool("kids_mode", false)
     val shownF = if (kids) shown.filterNot { com.leborss.app.ui.Kids.adult(it.name) || com.leborss.app.ui.Kids.adult(it.groupName) } else shown
-    val countsF = if (kids) counts.filterNot { com.leborss.app.ui.Kids.adult(it.category) } else counts
+    val countsK = if (kids) counts.filterNot { com.leborss.app.ui.Kids.adult(it.category) } else counts
+    val countsF = if (c.settings.bool("fr_first", false))
+        countsK.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.category) } else countsK
     Row(Modifier.fillMaxSize()) {
         // Volet gauche : catégories + compteurs
         Column(Modifier.width(240.dp).fillMaxHeight().background(LeBorss.colors.surface)) {

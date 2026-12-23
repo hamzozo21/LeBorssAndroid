@@ -38,13 +38,31 @@ val LocalLeBorssColors = staticCompositionLocalOf { LeBorssColors() }
 
 // Accents proposés dans Apparence → Couleurs du thème (accent, texte sur accent).
 val AccentChoices: LinkedHashMap<String, Pair<Color, Color>> = linkedMapOf(
-    "Violet" to (Color(0xFF8E24E0) to Color(0xFFFFFFFF)),
-    "Vert"   to (Color(0xFF00C853) to Color(0xFF05080A)),
-    "Bleu"   to (Color(0xFF2F6BFF) to Color(0xFFFFFFFF)),
-    "Cyan"   to (Color(0xFF00ACC1) to Color(0xFF05080A)),
-    "Orange" to (Color(0xFFF57C00) to Color(0xFF05080A)),
-    "Rouge"  to (Color(0xFFE53935) to Color(0xFFFFFFFF)),
-    "Rose"   to (Color(0xFFEC407A) to Color(0xFFFFFFFF)),
+    "Violet"        to (Color(0xFF8E24E0) to Color(0xFFFFFFFF)),
+    "Violet clair"  to (Color(0xFFB388FF) to Color(0xFF05080A)),
+    "Violet foncé"  to (Color(0xFF5E17A0) to Color(0xFFFFFFFF)),
+    "Vert"          to (Color(0xFF00C853) to Color(0xFF05080A)),
+    "Vert clair"    to (Color(0xFF69F0AE) to Color(0xFF05080A)),
+    "Vert foncé"    to (Color(0xFF00803A) to Color(0xFFFFFFFF)),
+    "Bleu"          to (Color(0xFF2F6BFF) to Color(0xFFFFFFFF)),
+    "Bleu clair"    to (Color(0xFF64B5FF) to Color(0xFF05080A)),
+    "Bleu foncé"    to (Color(0xFF1A3FB0) to Color(0xFFFFFFFF)),
+    "Indigo"        to (Color(0xFF3D5AFE) to Color(0xFFFFFFFF)),
+    "Cyan"          to (Color(0xFF00ACC1) to Color(0xFF05080A)),
+    "Cyan clair"    to (Color(0xFF4DD0E1) to Color(0xFF05080A)),
+    "Turquoise"     to (Color(0xFF1DE9B6) to Color(0xFF05080A)),
+    "Teal"          to (Color(0xFF009688) to Color(0xFFFFFFFF)),
+    "Lime"          to (Color(0xFFAEEA00) to Color(0xFF05080A)),
+    "Jaune"         to (Color(0xFFFFD600) to Color(0xFF05080A)),
+    "Ambre"         to (Color(0xFFFFC400) to Color(0xFF05080A)),
+    "Orange"        to (Color(0xFFF57C00) to Color(0xFF05080A)),
+    "Orange foncé"  to (Color(0xFFE65100) to Color(0xFFFFFFFF)),
+    "Corail"        to (Color(0xFFFF6E40) to Color(0xFF05080A)),
+    "Rouge"         to (Color(0xFFE53935) to Color(0xFFFFFFFF)),
+    "Rouge foncé"   to (Color(0xFFB71C1C) to Color(0xFFFFFFFF)),
+    "Rose"          to (Color(0xFFEC407A) to Color(0xFFFFFFFF)),
+    "Rose clair"    to (Color(0xFFFF80AB) to Color(0xFF05080A)),
+    "Magenta"       to (Color(0xFFD500F9) to Color(0xFFFFFFFF)),
 )
 
 // Couleurs de fond proposées (Apparence → Couleur de fond).
@@ -62,4 +80,12 @@ val BgChoices: LinkedHashMap<String, Color> = linkedMapOf(
     "Violet nuit"  to Color(0xFF0E0A1E),
     "Bordeaux"     to Color(0xFF1A0A0E),
     "Café"         to Color(0xFF140F0A),
+    // Fonds plus clairs (restent lisibles avec le texte clair)
+    "Gris foncé"   to Color(0xFF1A1D22),
+    "Gris"         to Color(0xFF23272E),
+    "Gris clair"   to Color(0xFF2C323B),
+    "Ardoise"      to Color(0xFF1C2530),
+    "Bleu-gris"    to Color(0xFF1B2733),
+    "Gris chaud"   to Color(0xFF26231F),
+    "Taupe"        to Color(0xFF2A2522),
 )

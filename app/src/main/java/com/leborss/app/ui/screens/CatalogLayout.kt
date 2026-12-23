@@ -30,6 +30,7 @@ import com.leborss.app.data.MovieMeta
 import com.leborss.app.data.db.CategoryCount
 import com.leborss.app.ui.container
 import com.leborss.app.ui.theme.LeBorss
+import com.leborss.app.ui.card3d
 import com.leborss.app.ui.tvFocus
 
 /** Films/Séries responsive : barre de catégories + grosses affiches sur mobile,
@@ -70,7 +71,8 @@ fun resolvePoster(poster: String?, title: String, series: Boolean): String? {
 @Composable
 fun PosterImage(poster: String?, title: String, series: Boolean, modifier: Modifier) {
     val model = resolvePoster(poster, title, series)
-    Box(modifier.background(LeBorss.colors.surface2), contentAlignment = Alignment.Center) {
+    Box(Modifier.card3d(RoundedCornerShape(12.dp)).then(modifier).background(LeBorss.colors.surface2),
+        contentAlignment = Alignment.Center) {
         if (model != null) {
             AsyncImage(model = model, contentDescription = title, contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize())

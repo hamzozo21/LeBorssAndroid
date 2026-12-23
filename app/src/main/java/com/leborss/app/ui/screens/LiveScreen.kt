@@ -42,6 +42,7 @@ import com.leborss.app.data.db.ChannelEntity
 import com.leborss.app.ui.container
 import com.leborss.app.ui.nav.Routes
 import com.leborss.app.ui.theme.LeBorss
+import com.leborss.app.ui.card3d
 import com.leborss.app.ui.tvFocus
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
@@ -307,7 +308,8 @@ private fun ChannelTile(
 ) {
     Surface(
         color = LeBorss.colors.surface, shape = MaterialTheme.shapes.medium,
-        onClick = onClick, modifier = Modifier.tvFocus(MaterialTheme.shapes.medium).fillMaxWidth(),
+        onClick = onClick,
+        modifier = Modifier.card3d(MaterialTheme.shapes.medium).tvFocus(MaterialTheme.shapes.medium).fillMaxWidth(),
     ) {
         Box {
             Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {

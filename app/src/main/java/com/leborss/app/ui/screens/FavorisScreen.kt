@@ -15,6 +15,8 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.leborss.app.ui.container
 import com.leborss.app.ui.nav.Routes
+import com.leborss.app.ui.card3d
+import com.leborss.app.ui.tvFocus
 import com.leborss.app.ui.theme.LeBorss
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -48,7 +50,9 @@ fun FavorisScreen(nav: NavController) {
             ) {
                 items(favs, key = { it.id }) { ch ->
                     Surface(color = LeBorss.colors.surface, shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.fillMaxWidth().clickable { nav.navigate(Routes.player(ch.streamUrl, ch.name)) }) {
+                        modifier = Modifier.card3d(MaterialTheme.shapes.medium)
+                            .tvFocus(MaterialTheme.shapes.medium).fillMaxWidth()
+                            .clickable { nav.navigate(Routes.player(ch.streamUrl, ch.name)) }) {
                         Column(Modifier.padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                             Box(Modifier.fillMaxWidth().height(60.dp), contentAlignment = Alignment.Center) {
                                 AsyncImage(model = ch.logo, contentDescription = null,

@@ -272,7 +272,7 @@ fun ParametresScreen(nav: NavController) {
     SelectRow(c, "Transparence de l'interface", "ui_opacity", listOf("0 %", "25 %", "50 %", "75 %"), "0 %")
     SwitchRow(c, "Effet verre (translucide)", "glass", false, "Panneaux givrés façon verre")
     GroupLabel("Opacité des panneaux — réglable page par page")
-    val opts = listOf("0 %", "20 %", "40 %", "60 %", "80 %", "100 %")
+    val opts = listOf("0 %", "10 %", "20 %", "30 %", "40 %", "50 %", "60 %", "70 %", "80 %", "90 %", "100 %")
     SelectRow(c, "Live — catégories", "op_cat_live", opts, "80 %")
     SelectRow(c, "Live — liste des chaînes", "op_list", opts, "80 %")
     SelectRow(c, "Films — catégories", "op_cat_films", opts, "80 %")

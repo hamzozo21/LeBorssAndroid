@@ -133,22 +133,7 @@ private fun WideCatalog(
     onSelect: (String?) -> Unit, items: List<BrowseItem>, series: Boolean, onOpen: (Long) -> Unit,
 ) {
     val c = container()
-    // Fond = affiche en vedette (opacité des panneaux réglable dans Apparence)
-    val featuredId = items.firstOrNull()?.id
-    val fallback = items.firstOrNull()?.poster
-    val backdrop by produceState<String?>(fallback, featuredId) {
-        value = runCatching {
-            featuredId?.let { c.channelRepo.getMovie(it)?.let { m -> c.channelRepo.movieMeta(m)?.backdrop } }
-        }.getOrNull() ?: fallback
-    }
-    androidx.compose.runtime.LaunchedEffect(backdrop) {
-        com.leborss.app.ui.LivePreview.channel = null
-        com.leborss.app.ui.LivePreview.imageUrl = backdrop
-        com.leborss.app.ui.LivePreview.active = backdrop != null
-    }
-    androidx.compose.runtime.DisposableEffect(Unit) {
-        onDispose { com.leborss.app.ui.LivePreview.active = false; com.leborss.app.ui.LivePreview.imageUrl = null }
-    }
+    // Fond d'origine (sombre) conservé : pas d'affiche plein écran derrière les panneaux.
     val catAlpha = com.leborss.app.ui.LivePreview.frac(
         c.settings.get(if (series) "op_cat_series" else "op_cat_films", "80 %"))
 

@@ -18,6 +18,18 @@ import com.leborss.app.ui.theme.Mint
 import com.leborss.app.ui.theme.OnMint
 
 class MainActivity : ComponentActivity() {
+    // La bascule d'icône se fait en arrière-plan : désactiver l'alias de lancement
+    // pendant que l'app est au premier plan la fermerait.
+    override fun onStop() {
+        super.onStop()
+        val s = (applicationContext as PlayerApp).container.settings
+        val want = if (s.bool("icon_follow", false)) s.get("accent", "Violet") else "Violet"
+        if (s.get("icon_applied", "") != want) {
+            com.leborss.app.ui.IconAlias.apply(this, want)
+            s.set("icon_applied", want)
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         val c = (applicationContext as PlayerApp).container

@@ -42,7 +42,8 @@ class MainActivity : ComponentActivity() {
             val pct = c.settings.get("ui_opacity", "0 %").filter { it.isDigit() }.toIntOrNull() ?: 0
             val surfaceAlpha = (1f - pct / 100f).coerceIn(0.2f, 1f)
             val glass = c.settings.bool("glass", false)
-            LeBorssTheme(accent = accent, onAccent = onAccent, textScale = scale, surfaceAlpha = surfaceAlpha, glass = glass) {
+            val bgColor = com.leborss.app.ui.theme.BgChoices[c.settings.get("bg_color", "Noir profond")] ?: com.leborss.app.ui.theme.BgNight
+            LeBorssTheme(accent = accent, onAccent = onAccent, textScale = scale, surfaceAlpha = surfaceAlpha, glass = glass, bg = bgColor) {
                 Surface(modifier = Modifier.fillMaxSize(), color = LeBorss.colors.bg) {
                     AppNav()
                 }

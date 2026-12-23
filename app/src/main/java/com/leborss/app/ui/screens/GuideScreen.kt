@@ -97,8 +97,18 @@ fun GuideScreen(nav: NavController) {
             }
         } else {
             val scope = rememberCoroutineScope()
+            // Le Guide suit le même ordre que Live : masquage + ordre perso des bouquets + FR
+            val hidden = com.leborss.app.ui.HiddenCats.set(c.settings.get("hidden_live", ""))
+            var chans = channels.filterNot { it.groupName != null && it.groupName in hidden }
+            val order = com.leborss.app.ui.CatOrder.parse(c.settings.get("order_live", ""))
+            if (order.isNotEmpty()) {
+                val idx = order.withIndex().associate { it.value to it.index }
+                chans = chans.sortedBy { idx[it.groupName] ?: Int.MAX_VALUE }
+            }
+            if (c.settings.bool("fr_first", false))
+                chans = chans.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.groupName) || com.leborss.app.ui.Fr.isFrench(it.name) }
             LazyColumn(Modifier.fillMaxSize()) {
-                items(channels, key = { it.id }) { ch ->
+                items(chans, key = { it.id }) { ch ->
                     GuideRow(
                         ch, progs[ch.epgChannelId].orEmpty(), windowStart, totalW, hScroll, tf,
                         onLive = { nav.navigate(Routes.player(ch.streamUrl, ch.name)) },

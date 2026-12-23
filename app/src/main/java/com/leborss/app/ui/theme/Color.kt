@@ -46,3 +46,12 @@ val AccentChoices: LinkedHashMap<String, Pair<Color, Color>> = linkedMapOf(
     "Rouge"  to (Color(0xFFE53935) to Color(0xFFFFFFFF)),
     "Rose"   to (Color(0xFFEC407A) to Color(0xFFFFFFFF)),
 )
+
+// Couleurs de fond proposées (Apparence → Couleur de fond).
+val BgChoices: LinkedHashMap<String, Color> = linkedMapOf(
+    "Noir profond" to Color(0xFF05080A),
+    "Bleu nuit"    to Color(0xFF0A1020),
+    "Marine"       to Color(0xFF071A2B),
+    "Anthracite"   to Color(0xFF121214),
+    "Prune"        to Color(0xFF140A1E),
+)

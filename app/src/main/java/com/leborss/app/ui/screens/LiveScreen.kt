@@ -86,12 +86,16 @@ fun LiveScreen(nav: NavController) {
     }
 
     val kids = c.settings.bool("kids_mode", false)
+    val frFirst = c.settings.bool("fr_first", false)
     val hidden = com.leborss.app.ui.HiddenCats.set(c.settings.get("hidden_live", ""))
-    val shownF = shown.filterNot {
+    val shownFiltered = shown.filterNot {
         (kids && (com.leborss.app.ui.Kids.adult(it.name) || com.leborss.app.ui.Kids.adult(it.groupName))) ||
             // masque les chaînes des catégories désactivées, sauf si on l'a sélectionnée exprès
             (selected != it.groupName && it.groupName != null && it.groupName in hidden)
     }
+    val shownF = if (frFirst && (selected == ALL || selected == FAVS))
+        shownFiltered.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.groupName) || com.leborss.app.ui.Fr.isFrench(it.name) }
+    else shownFiltered
     val countsK0 = if (kids) counts.filterNot { com.leborss.app.ui.Kids.adult(it.category) } else counts
     val countsK = countsK0.filterNot { it.category in hidden }
     val liveOrder = com.leborss.app.ui.CatOrder.parse(c.settings.get("order_live", ""))

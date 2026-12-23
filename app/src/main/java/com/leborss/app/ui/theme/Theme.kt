@@ -24,22 +24,23 @@ fun LeBorssTheme(
     textScale: Float = 1f,
     surfaceAlpha: Float = 1f,
     glass: Boolean = false,
+    bg: Color = BgNight,
     content: @Composable () -> Unit,
 ) {
     val scheme = darkColorScheme(
         primary = accent, onPrimary = onAccent,
-        background = BgNight, onBackground = TextPrimary,
+        background = bg, onBackground = TextPrimary,
         surface = SurfaceCard, onSurface = TextPrimary,
         surfaceVariant = Surface2, onSurfaceVariant = TextMuted,
         error = Danger,
     )
     val colors = if (glass) LeBorssColors(
-        accent = accent, onAccent = onAccent,
+        bg = bg, accent = accent, onAccent = onAccent,
         surface = Color(0x1FFFFFFF),   // blanc translucide ~12 %
         surface2 = Color(0x2EFFFFFF),  // blanc translucide ~18 %
         border = Color(0x33FFFFFF),
     ) else LeBorssColors(
-        accent = accent, onAccent = onAccent,
+        bg = bg, accent = accent, onAccent = onAccent,
         surface = SurfaceCard.copy(alpha = surfaceAlpha),
         surface2 = Surface2.copy(alpha = surfaceAlpha),
     )

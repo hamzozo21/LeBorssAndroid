@@ -251,6 +251,7 @@ fun ParametresScreen(nav: NavController) {
 @Composable private fun ApparenceSec() {
     val c = container()
     SelectRow(c, "Couleurs du thème", "accent", AccentChoices.keys.toList(), "Violet", "Change l'accent en direct")
+    SelectRow(c, "Couleur de fond", "bg_color", com.leborss.app.ui.theme.BgChoices.keys.toList(), "Noir profond")
     SwitchRow(c, "Harmoniser le logo avec l'accent", "logo_tint", false,
         "Le logo de l'app prend la couleur choisie")
     SwitchRow(c, "Harmoniser l'icône du téléphone", "icon_follow", false,

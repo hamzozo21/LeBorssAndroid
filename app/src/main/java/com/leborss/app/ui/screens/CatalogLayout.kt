@@ -117,19 +117,17 @@ private fun WideCatalog(
                     Text("Aucun contenu", color = LeBorss.colors.textMuted)
                 }
             } else {
-                val featured = items.first()
+                // Titre compact (pas de grand hero : on maximise la grille d'affiches)
+                Text(selected ?: "Derniers ajouts", style = MaterialTheme.typography.titleLarge,
+                    color = LeBorss.colors.text,
+                    modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 6.dp))
                 LazyVerticalGrid(
-                    columns = GridCells.Adaptive(132.dp),
+                    columns = GridCells.Adaptive(120.dp),
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    item(span = { GridItemSpan(maxLineSpan) }) { CatalogHero(featured) { onOpen(featured.id) } }
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Text(selected ?: "Derniers ajouts", style = MaterialTheme.typography.titleLarge,
-                            color = LeBorss.colors.text, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
-                    }
                     gridItems(items, key = { it.id }) { item -> PosterCell(item, onOpen) }
                 }
             }

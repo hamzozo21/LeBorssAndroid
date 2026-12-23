@@ -17,6 +17,8 @@ import com.leborss.app.ui.container
 import com.leborss.app.ui.nav.Routes
 import com.leborss.app.ui.card3d
 import com.leborss.app.ui.tvFocus
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Star
 import com.leborss.app.ui.theme.LeBorss
 import kotlinx.coroutines.flow.emptyFlow
 
@@ -33,14 +35,11 @@ fun FavorisScreen(nav: NavController) {
         Text("Favoris", style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text,
             modifier = Modifier.padding(16.dp))
         if (favs.isEmpty()) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text("Pas encore de favori", color = LeBorss.colors.text, style = MaterialTheme.typography.titleLarge)
-                    Spacer(Modifier.height(6.dp))
-                    Text("Touchez l'étoile sur une chaîne pour l'ajouter.",
-                        color = LeBorss.colors.textMuted, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
+            com.leborss.app.ui.EmptyState(
+                icon = androidx.compose.material.icons.Icons.Filled.Star,
+                title = "Pas encore de favori",
+                subtitle = "Touchez l'étoile sur une chaîne pour l'ajouter.",
+            )
         } else {
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(104.dp),

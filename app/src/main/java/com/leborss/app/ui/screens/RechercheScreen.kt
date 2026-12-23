@@ -80,9 +80,11 @@ fun RechercheScreen(nav: NavController) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         )
         if (qt.length < 2) {
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Text("Tapez au moins 2 lettres", color = LeBorss.colors.textMuted)
-            }
+            com.leborss.app.ui.EmptyState(
+                icon = androidx.compose.material.icons.Icons.Filled.Search,
+                title = "Rechercher",
+                subtitle = "Films, séries et chaînes — tapez au moins 2 lettres.",
+            )
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(top = 8.dp)) {
                 if (moviesF.isNotEmpty()) item {

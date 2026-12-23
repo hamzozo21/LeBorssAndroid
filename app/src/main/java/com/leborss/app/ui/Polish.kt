@@ -13,6 +13,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -60,6 +61,38 @@ fun SkeletonBox(modifier: Modifier = Modifier, corner: Int = 12) {
 @Composable
 fun PosterSkeleton(modifier: Modifier = Modifier) {
     Box(modifier.clip(RoundedCornerShape(12.dp)).shimmer().fillMaxSize())
+}
+
+/** État vide soigné : pastille d'accent + icône + titre + sous-titre. */
+@Composable
+fun EmptyState(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    subtitle: String? = null,
+    modifier: Modifier = Modifier.fillMaxSize(),
+) {
+    androidx.compose.foundation.layout.Box(modifier, contentAlignment = androidx.compose.ui.Alignment.Center) {
+        androidx.compose.foundation.layout.Column(
+            horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally,
+        ) {
+            Box(
+                Modifier.size(88.dp)
+                    .background(LeBorss.colors.accent.copy(alpha = 0.12f), androidx.compose.foundation.shape.CircleShape),
+                contentAlignment = androidx.compose.ui.Alignment.Center,
+            ) {
+                androidx.compose.material3.Icon(icon, null, tint = LeBorss.colors.accent, modifier = Modifier.size(44.dp))
+            }
+            androidx.compose.foundation.layout.Spacer(Modifier.size(16.dp))
+            androidx.compose.material3.Text(title, color = LeBorss.colors.text,
+                style = androidx.compose.material3.MaterialTheme.typography.titleLarge)
+            if (subtitle != null) {
+                androidx.compose.foundation.layout.Spacer(Modifier.size(6.dp))
+                androidx.compose.material3.Text(subtitle, color = LeBorss.colors.textMuted,
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            }
+        }
+    }
 }
 
 /**

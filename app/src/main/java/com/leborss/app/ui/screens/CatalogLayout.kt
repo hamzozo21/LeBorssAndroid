@@ -149,7 +149,8 @@ private fun WideCatalog(
     androidx.compose.runtime.DisposableEffect(Unit) {
         onDispose { com.leborss.app.ui.LivePreview.active = false; com.leborss.app.ui.LivePreview.imageUrl = null }
     }
-    val catAlpha = com.leborss.app.ui.LivePreview.frac(c.settings.get("op_cat", "90 %"))
+    val catAlpha = com.leborss.app.ui.LivePreview.frac(
+        c.settings.get(if (series) "op_cat_series" else "op_cat_films", "80 %"))
 
     Row(Modifier.fillMaxSize()) {
         LazyColumn(

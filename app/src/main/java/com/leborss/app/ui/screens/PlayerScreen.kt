@@ -7,12 +7,18 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.ui.graphics.Brush
+import androidx.media3.common.C
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -85,6 +91,7 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
     val recScope = rememberCoroutineScope()
     val recorder = remember { StreamRecorder(c.http, c.settings.userAgent) }
     var recording by remember { mutableStateOf(false) }
+    var showTracks by remember { mutableStateOf(false) }
     val canRecord = c.settings.bool("feat_dvr", false)
     DisposableEffect(Unit) { onDispose { recorder.stop() } }
     LaunchedEffect(currentUrl) { runCatching { c.channelRepo.recordPlay(currentUrl, currentTitle) } }
@@ -126,7 +133,12 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
             }
             Text(currentTitle, color = Color.White, style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 4.dp))
+            IconButton(onClick = { showTracks = true }) {
+                Icon(Icons.Filled.ClosedCaption, contentDescription = "Pistes audio / sous-titres", tint = Color.White)
+            }
+            if (canRecord) Spacer(Modifier.width(48.dp))
         }
+        if (showTracks) TrackPickerDialog(player) { showTracks = false }
         if (canRecord) {
             IconButton(
                 onClick = {
@@ -189,4 +201,68 @@ private fun ZapCard(ch: ChannelEntity, selected: Boolean, onClick: () -> Unit) {
         Text(ch.name, color = Color.White, style = MaterialTheme.typography.labelMedium,
             maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
     }
+}
+
+@androidx.annotation.OptIn(UnstableApi::class)
+@Composable
+private fun TrackPickerDialog(player: ExoPlayer, onDismiss: () -> Unit) {
+    val groups = player.currentTracks.groups
+    val audio = groups.filter { it.type == C.TRACK_TYPE_AUDIO }
+    val text = groups.filter { it.type == C.TRACK_TYPE_TEXT }
+
+    fun label(g: Tracks.Group, i: Int): String {
+        val f = g.getTrackFormat(i)
+        return f.label ?: f.language?.let { java.util.Locale(it).displayLanguage.ifBlank { it } } ?: "Piste ${i + 1}"
+    }
+    fun select(g: Tracks.Group, i: Int, type: Int) {
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(type, false)
+            .setOverrideForType(TrackSelectionOverride(g.mediaTrackGroup, i))
+            .build()
+    }
+    fun disableText() {
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true).build()
+    }
+    val textOn = text.any { g -> (0 until g.length).any { g.isTrackSelected(it) } }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { TextButton(onClick = onDismiss) { Text("Fermer") } },
+        containerColor = com.leborss.app.ui.theme.LeBorss.colors.surface,
+        title = { Text("Audio & sous-titres", color = com.leborss.app.ui.theme.LeBorss.colors.text) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                val muted = com.leborss.app.ui.theme.LeBorss.colors.textMuted
+                val accent = com.leborss.app.ui.theme.LeBorss.colors.accent
+                val txt = com.leborss.app.ui.theme.LeBorss.colors.text
+                if (audio.isNotEmpty()) {
+                    Text("Audio", color = accent, style = MaterialTheme.typography.labelMedium)
+                    audio.forEach { g ->
+                        for (i in 0 until g.length) {
+                            val sel = g.isTrackSelected(i)
+                            Text(label(g, i), color = if (sel) accent else txt,
+                                modifier = Modifier.fillMaxWidth().clickable { select(g, i, C.TRACK_TYPE_AUDIO) }
+                                    .padding(vertical = 10.dp))
+                        }
+                    }
+                }
+                Text("Sous-titres", color = accent, style = MaterialTheme.typography.labelMedium,
+                    modifier = Modifier.padding(top = 10.dp))
+                Text("Désactivés", color = if (!textOn) accent else txt,
+                    modifier = Modifier.fillMaxWidth().clickable { disableText() }.padding(vertical = 10.dp))
+                text.forEach { g ->
+                    for (i in 0 until g.length) {
+                        val sel = g.isTrackSelected(i)
+                        Text(label(g, i), color = if (sel) accent else txt,
+                            modifier = Modifier.fillMaxWidth().clickable { select(g, i, C.TRACK_TYPE_TEXT) }
+                                .padding(vertical = 10.dp))
+                    }
+                }
+                if (audio.isEmpty() && text.isEmpty())
+                    Text("Aucune piste alternative disponible", color = muted,
+                        modifier = Modifier.padding(vertical = 8.dp))
+            }
+        },
+    )
 }

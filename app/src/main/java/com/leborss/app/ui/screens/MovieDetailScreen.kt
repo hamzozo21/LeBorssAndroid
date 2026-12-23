@@ -9,6 +9,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
@@ -39,7 +40,9 @@ fun MovieDetailScreen(nav: NavController, movieId: Long) {
         if (m.category == null) emptyFlow() else c.channelRepo.moviesByCategory(sourceId, m.category!!)
     }.collectAsState(initial = emptyList())
 
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    val appear = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) { appear.animateTo(1f, androidx.compose.animation.core.tween(260)) }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).graphicsLayer { alpha = appear.value; translationY = (1f - appear.value) * 40f }) {
         Box(Modifier.fillMaxWidth().height(260.dp)) {
             AsyncImage(model = meta?.backdrop ?: m.poster, contentDescription = m.title,
                 contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())

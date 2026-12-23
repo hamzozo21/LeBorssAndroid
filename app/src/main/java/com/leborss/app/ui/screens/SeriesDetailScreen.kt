@@ -10,6 +10,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -44,7 +45,9 @@ fun SeriesDetailScreen(nav: NavController, seriesRef: Long, title: String) {
     val curSeason = season ?: seasons.firstOrNull()
     val eps = d.episodes.filter { it.season == curSeason }
 
-    LazyColumn(Modifier.fillMaxSize()) {
+    val appear = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(Unit) { appear.animateTo(1f, androidx.compose.animation.core.tween(260)) }
+    LazyColumn(Modifier.fillMaxSize().graphicsLayer { alpha = appear.value; translationY = (1f - appear.value) * 40f }) {
         item {
             Box(Modifier.fillMaxWidth().height(240.dp)) {
                 AsyncImage(model = meta?.backdrop, contentDescription = title,

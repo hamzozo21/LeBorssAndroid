@@ -1,9 +1,15 @@
 package com.leborss.app.ui.screens
 
+import android.app.Activity
+import android.content.Intent
+import android.speech.RecognizerIntent
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -23,6 +29,19 @@ fun RechercheScreen(nav: NavController) {
     val sourceId by produceState(initialValue = com.leborss.app.ui.HomeCache.sourceId) { value = c.channelRepo.activeSource()?.id?.also { com.leborss.app.ui.HomeCache.sourceId = it } }
     var q by remember { mutableStateOf("") }
     val qt = q.trim()
+
+    val voiceLauncher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { res ->
+        if (res.resultCode == Activity.RESULT_OK) {
+            res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()?.let { q = it }
+        }
+    }
+    fun startVoice() {
+        val i = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Dis le nom d'une chaîne, d'un film ou d'une série")
+        }
+        runCatching { voiceLauncher.launch(i) }
+    }
 
     val channels by remember(sourceId, qt) {
         val sid = sourceId
@@ -44,6 +63,11 @@ fun RechercheScreen(nav: NavController) {
             value = q, onValueChange = { q = it },
             placeholder = { Text("Chaîne, film, série…") },
             leadingIcon = { Icon(Icons.Filled.Search, null, tint = LeBorss.colors.textMuted) },
+            trailingIcon = {
+                IconButton(onClick = { startVoice() }) {
+                    Icon(Icons.Filled.Mic, contentDescription = "Recherche vocale", tint = LeBorss.colors.accent)
+                }
+            },
             singleLine = true,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedBorderColor = LeBorss.colors.accent, unfocusedBorderColor = LeBorss.colors.borderInput,

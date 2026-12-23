@@ -271,6 +271,11 @@ fun ParametresScreen(nav: NavController) {
     SelectRow(c, "Taille du texte", "text_size", listOf("Petite", "Moyenne", "Grande", "Très grande"), "Moyenne")
     SelectRow(c, "Transparence de l'interface", "ui_opacity", listOf("0 %", "25 %", "50 %", "75 %"), "0 %")
     SwitchRow(c, "Effet verre (translucide)", "glass", false, "Panneaux givrés façon verre")
+    GroupLabel("Opacité en mode liste (Live) — laisse voir la chaîne derrière")
+    val opts = listOf("0 %", "20 %", "40 %", "60 %", "80 %", "100 %")
+    SelectRow(c, "Opacité du menu (gauche)", "op_rail", opts, "100 %")
+    SelectRow(c, "Opacité des catégories (milieu)", "op_cat", opts, "90 %")
+    SelectRow(c, "Opacité de la liste des chaînes", "op_list", opts, "80 %")
     GroupLabel("Contenu")
     SwitchRow(c, "Contenu français en premier", "fr_first", false,
         "Chaînes, films et séries FR en tête des listes")

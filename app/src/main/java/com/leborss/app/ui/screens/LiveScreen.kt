@@ -106,9 +106,18 @@ fun LiveScreen(nav: NavController) {
         com.leborss.app.ui.CatOrder.apply(countsK, liveOrder) { it.category } else countsK
     val countsF = if (c.settings.bool("fr_first", false))
         countsOrd.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.category) } else countsOrd
+
+    // Opacités réglables des panneaux (actives en mode liste : la vidéo passe derrière).
+    val catAlpha = if (listMode) com.leborss.app.ui.LivePreview.frac(c.settings.get("op_cat", "90 %")) else 1f
+    val listAlpha = if (listMode) com.leborss.app.ui.LivePreview.frac(c.settings.get("op_list", "80 %")) else 1f
+    // Pilote le lecteur de fond (rendu par le Scaffold, derrière le menu + les panneaux).
+    LaunchedEffect(listMode) { com.leborss.app.ui.LivePreview.active = listMode }
+    LaunchedEffect(preview) { com.leborss.app.ui.LivePreview.channel = preview }
+    DisposableEffect(Unit) { onDispose { com.leborss.app.ui.LivePreview.active = false } }
+
     Row(Modifier.fillMaxSize()) {
         // Volet gauche : catégories + compteurs
-        Column(Modifier.width(240.dp).fillMaxHeight().background(LeBorss.colors.surface)) {
+        Column(Modifier.width(240.dp).fillMaxHeight().background(LeBorss.colors.surface.copy(alpha = catAlpha))) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
@@ -162,22 +171,12 @@ fun LiveScreen(nav: NavController) {
                 }
             }
         } else {
-            // Mode liste : la chaîne joue EN PLEIN ÉCRAN derrière, la liste flotte par-dessus
-            Box(Modifier.weight(1f).fillMaxHeight().background(Color.Black)) {
+            // Mode liste : la vidéo est en fond (rendue par le Scaffold). Ici, seule la liste + le bandeau.
+            Box(Modifier.weight(1f).fillMaxHeight()) {
                 val p = preview
-                if (p != null) FullPlayer(p)
-
-                // Liste par-dessus, avec un dégradé pour la lisibilité
-                Box(
-                    Modifier.fillMaxHeight().width(360.dp).background(
-                        Brush.horizontalGradient(
-                            0f to LeBorss.colors.bg.copy(alpha = 0.94f),
-                            0.72f to LeBorss.colors.bg.copy(alpha = 0.74f),
-                            1f to Color.Transparent,
-                        )
-                    )
-                ) {
-                    LazyColumn(Modifier.fillMaxHeight().width(320.dp)) {
+                // Liste par-dessus la vidéo, opacité réglable
+                Box(Modifier.fillMaxHeight().width(340.dp).background(LeBorss.colors.bg.copy(alpha = listAlpha))) {
+                    LazyColumn(Modifier.fillMaxSize()) {
                         items(shownF, key = { it.id }) { ch ->
                             ChannelRow(ch, epg[ch.epgChannelId], ch.id in favIds, selected = preview?.id == ch.id,
                                 onClick = {
@@ -196,7 +195,7 @@ fun LiveScreen(nav: NavController) {
                     // Bandeau bas : nom + émission + plein écran (à droite de la liste)
                     Row(
                         Modifier.align(Alignment.BottomStart).fillMaxWidth()
-                            .padding(start = 376.dp, end = 20.dp, bottom = 18.dp),
+                            .padding(start = 356.dp, end = 20.dp, bottom = 18.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
@@ -223,7 +222,7 @@ fun LiveScreen(nav: NavController) {
 /** Lecteur plein écran (sans contrôles) utilisé comme fond du mode liste. */
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
-private fun FullPlayer(ch: ChannelEntity) {
+internal fun FullPlayer(ch: ChannelEntity) {
     val c = container(); val ctx = LocalContext.current
     // UN SEUL lecteur, créé une fois : changer de chaîne ne le recrée pas (plus de gel/lenteur).
     val player = remember {

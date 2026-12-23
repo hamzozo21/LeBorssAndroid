@@ -45,10 +45,16 @@ fun HomeScaffold(nav: NavController) {
     // Focus initial sur le menu : la télécommande a un point de départ à l'ouverture.
     val railFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { railFocus.requestFocus() } }
-    Row(Modifier.fillMaxSize().background(LeBorss.colors.bg)) {
+    // Aperçu live en fond : la vidéo passe derrière le menu + les panneaux (mode liste).
+    val live = com.leborss.app.ui.LivePreview
+    val railAlpha = if (live.active)
+        com.leborss.app.ui.LivePreview.frac(com.leborss.app.ui.container().settings.get("op_rail", "100 %")) else 1f
+    Box(Modifier.fillMaxSize().background(LeBorss.colors.bg)) {
+        if (live.active) live.channel?.let { FullPlayer(it) }
+        Row(Modifier.fillMaxSize()) {
         // Barre latérale maison : toujours visible, défilable si l'écran est court
         Column(
-            Modifier.width(78.dp).fillMaxHeight().background(LeBorss.colors.surface)
+            Modifier.width(78.dp).fillMaxHeight().background(LeBorss.colors.surface.copy(alpha = railAlpha))
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -82,6 +88,7 @@ fun HomeScaffold(nav: NavController) {
                 Dest.RECHERCHE -> RechercheScreen(nav)
                 Dest.PARAMETRES -> ParametresScreen(nav)
             }
+        }
         }
     }
 }

@@ -51,6 +51,7 @@ class MainActivity : ComponentActivity() {
         val s0 = (applicationContext as PlayerApp).container.settings
         if (!s0.bool("harmony_blue_applied", false)) {
             s0.set("accent", "Bleu")
+            s0.setBool("fr_first", true)   // contenu FR en premier par défaut (comme les apps de réf.)
             s0.setBool("harmony_blue_applied", true)
         }
         syncIcon()

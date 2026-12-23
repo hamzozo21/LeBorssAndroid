@@ -31,7 +31,14 @@ fun SplashScreen(nav: NavController) {
         val start = System.currentTimeMillis()
         c.licenseRepo.startTrial()
         val status = c.licenseRepo.status()
-        val src = c.channelRepo.activeSource()
+        var src = c.channelRepo.activeSource()
+        // Rafraîchissement unique : convertit M3U get.php -> Xtream et recharge le catalogue
+        // avec les lecteurs résilients (classification + affiches propres, comme les apps de réf.).
+        if (src != null && !c.settings.bool("xtream_upgraded", false)) {
+            runCatching { c.channelRepo.reloadActiveSource() }
+            c.settings.setBool("xtream_upgraded", true)
+            src = c.channelRepo.activeSource()
+        }
         val dest = when {
             status.state == LicenseState.EXPIRED -> Routes.LICENSE
             src != null -> Routes.HOME

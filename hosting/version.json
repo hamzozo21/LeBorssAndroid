@@ -1,6 +1,6 @@
 {
-  "versionCode": 56,
-  "versionName": "5.6",
-  "apkUrl": "https://leborss-licence.web.app/LeBorss.apk",
-  "changelog": "Nouveautés 5.6 :\n• Système de licence : abonnement, essai 7 jours, expiration vérifiée à chaque lancement, activation/désactivation à distance via le back-office\n• Lecteur : double-tap ±10s, gestes volume/luminosité, Picture-in-Picture, reprise séries\n• Auto-reconnexion des flux, sous-titres stylés, lecteur externe VLC, rappels dans le Guide\n• Fluidité : images en fondu, skeletons, transitions, haptique, fonds flous, effet 3D affiches\n• Opacité réglable par page et nouvelles couleurs"
+  "versionCode": 54,
+  "versionName": "5.4",
+  "apkUrl": "https://github.com/hamzozo21/LeBorssAndroid/releases/download/v5.4/app-release.apk",
+  "changelog": "Nouvelle version disponible"
 }

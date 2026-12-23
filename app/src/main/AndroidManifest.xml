@@ -59,7 +59,7 @@
         <!-- MainActivity Compose (nouveau point d'entrée) -->
         <activity android:name=".ui.MainActivity" android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden|smallestScreenSize|screenLayout"
-            android:screenOrientation="sensor"
+            android:screenOrientation="sensorLandscape"
             android:windowSoftInputMode="adjustResize"/>
 
         <!-- Alias d'icônes : une par couleur d'accent. L'app bascule celui actif. -->

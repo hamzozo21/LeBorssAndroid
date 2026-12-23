@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -54,12 +55,20 @@ fun SplashScreen(nav: NavController) {
         Modifier.fillMaxSize().background(LeBorss.colors.bg),
         contentAlignment = Alignment.Center,
     ) {
+        // Harmonisation : le logo du splash suit la couleur choisie dans l'appli (comme l'en-tête).
+        val tintLogo = c.settings.bool("logo_tint", false)
+        val filter = if (tintLogo) {
+            val hsv = FloatArray(3)
+            android.graphics.Color.colorToHSV(LeBorss.colors.accent.toArgb(), hsv)
+            androidx.compose.ui.graphics.ColorFilter.colorMatrix(hueRotation(hsv[0] - 265f))
+        } else null
         // Logo borné en largeur ET en hauteur : jamais rogné, même en paysage.
         Image(
-            painter = painterResource(R.drawable.leborss_logo),
+            painter = painterResource(R.drawable.leborss_splash),
             contentDescription = "Le Borss",
             contentScale = ContentScale.Fit,
-            modifier = Modifier.fillMaxSize().padding(horizontal = 56.dp, vertical = 96.dp),
+            colorFilter = filter,
+            modifier = Modifier.fillMaxSize().padding(horizontal = 48.dp, vertical = 120.dp),
         )
         Column(
             Modifier.align(Alignment.BottomCenter).padding(bottom = 40.dp),
@@ -70,4 +79,18 @@ fun SplashScreen(nav: NavController) {
             Text("Chargement…", style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.textMuted)
         }
     }
+}
+
+/** Rotation de teinte (garde le relief, change la couleur) — identique à l'en-tête. */
+private fun hueRotation(deg: Float): androidx.compose.ui.graphics.ColorMatrix {
+    val rad = Math.toRadians(deg.toDouble())
+    val cos = kotlin.math.cos(rad).toFloat()
+    val sin = kotlin.math.sin(rad).toFloat()
+    val lr = 0.213f; val lg = 0.715f; val lb = 0.072f
+    return androidx.compose.ui.graphics.ColorMatrix(floatArrayOf(
+        lr + cos * (1 - lr) + sin * (-lr), lg + cos * (-lg) + sin * (-lg), lb + cos * (-lb) + sin * (1 - lb), 0f, 0f,
+        lr + cos * (-lr) + sin * (0.143f), lg + cos * (1 - lg) + sin * (0.140f), lb + cos * (-lb) + sin * (-0.283f), 0f, 0f,
+        lr + cos * (-lr) + sin * (-(1 - lr)), lg + cos * (-lg) + sin * (lg), lb + cos * (1 - lb) + sin * (lb), 0f, 0f,
+        0f, 0f, 0f, 1f, 0f,
+    ))
 }

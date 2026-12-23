@@ -31,6 +31,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.AspectRatioFrameLayout
@@ -224,20 +225,47 @@ fun LiveScreen(nav: NavController) {
 @Composable
 private fun FullPlayer(ch: ChannelEntity) {
     val c = container(); val ctx = LocalContext.current
-    val player = remember(ch.streamUrl) {
+    // UN SEUL lecteur, créé une fois : changer de chaîne ne le recrée pas (plus de gel/lenteur).
+    val player = remember {
         val http = DefaultHttpDataSource.Factory()
             .setUserAgent(c.settings.userAgent).setAllowCrossProtocolRedirects(true)
+        // Petits buffers : démarrage rapide pour le direct.
+        val load = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(2_000, 20_000, 1_000, 2_000).build()
         ExoPlayer.Builder(ctx)
+            .setLoadControl(load)
             .setMediaSourceFactory(DefaultMediaSourceFactory(http))
-            .build().apply { setMediaItem(MediaItem.fromUri(ch.streamUrl)); prepare(); playWhenReady = true }
+            .build().apply { playWhenReady = true }
     }
-    DisposableEffect(ch.streamUrl) { onDispose { player.release() } }
-    // TextureView (et non PlayerView/SurfaceView) : se compose correctement SOUS la liste,
-    // sinon la vidéo s'affiche en noir derrière les éléments Compose superposés.
-    AndroidView(
-        factory = { android.view.TextureView(it).apply { player.setVideoTextureView(this) } },
-        modifier = Modifier.fillMaxSize(),
-    )
+    var buffering by remember { mutableStateOf(true) }
+    DisposableEffect(Unit) {
+        val l = object : androidx.media3.common.Player.Listener {
+            override fun onPlaybackStateChanged(state: Int) {
+                buffering = state == androidx.media3.common.Player.STATE_BUFFERING
+            }
+        }
+        player.addListener(l)
+        onDispose { player.removeListener(l); player.release() }
+    }
+    // Changement de chaîne : on remplace seulement la source. Petit délai anti-rafales
+    // (si on parcourt vite les chaînes, seule la dernière est réellement chargée).
+    LaunchedEffect(ch.streamUrl) {
+        buffering = true
+        kotlinx.coroutines.delay(280)
+        player.setMediaItem(MediaItem.fromUri(ch.streamUrl))
+        player.prepare()
+        player.playWhenReady = true
+    }
+    Box(Modifier.fillMaxSize()) {
+        // TextureView (et non PlayerView/SurfaceView) : se compose correctement SOUS la liste.
+        AndroidView(
+            factory = { android.view.TextureView(it).apply { player.setVideoTextureView(this) } },
+            modifier = Modifier.fillMaxSize(),
+        )
+        if (buffering) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            CircularProgressIndicator(color = LeBorss.colors.accent)
+        }
+    }
 }
 
 @Composable

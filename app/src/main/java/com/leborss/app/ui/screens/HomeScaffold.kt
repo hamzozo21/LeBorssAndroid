@@ -52,7 +52,7 @@ fun HomeScaffold(nav: NavController) {
             val filter = if (tintLogo) {
                 val hsv = FloatArray(3)
                 android.graphics.Color.colorToHSV(LeBorss.colors.accent.toArgb(), hsv)
-                androidx.compose.ui.graphics.ColorFilter.colorMatrix(hueRotation(hsv[0] - 265f))
+                androidx.compose.ui.graphics.ColorFilter.colorMatrix(hueRotation(hsv[0] - 223f))
             } else null
             Image(
                 painter = painterResource(R.drawable.leborss_logo),

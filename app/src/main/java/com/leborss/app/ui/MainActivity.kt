@@ -22,7 +22,7 @@ class MainActivity : ComponentActivity() {
     // pendant que l'app est au premier plan la fermerait.
     private fun syncIcon() {
         val s = (applicationContext as PlayerApp).container.settings
-        val want = if (s.bool("icon_follow", false)) s.get("accent", "Violet") else "Violet"
+        val want = if (s.bool("icon_follow", false)) s.get("accent", "Bleu") else "Bleu"
         if (s.get("icon_applied", "") != want) {
             com.leborss.app.ui.IconAlias.apply(this, want)
             s.set("icon_applied", want)
@@ -52,7 +52,7 @@ class MainActivity : ComponentActivity() {
         val c = (applicationContext as PlayerApp).container
         setContent {
             // Lectures observées : changer l'accent / la taille recompose le thème en direct.
-            val accentName = c.settings.get("accent", "Violet")
+            val accentName = c.settings.get("accent", "Bleu")
             val sizeName = c.settings.get("text_size", "Moyenne")
             val (accent, onAccent) = AccentChoices[accentName] ?: (Mint to OnMint)
             val scale = when (sizeName) { "Petite" -> 0.9f; "Grande" -> 1.15f; "Très grande" -> 1.3f; else -> 1f }

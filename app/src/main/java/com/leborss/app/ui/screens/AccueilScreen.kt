@@ -22,6 +22,7 @@ import androidx.navigation.NavController
 import coil.compose.AsyncImage
 import com.leborss.app.data.db.WatchHistoryEntity
 import com.leborss.app.ui.HomeCache
+import com.leborss.app.ui.tvFocus
 import com.leborss.app.ui.container
 import com.leborss.app.ui.nav.Routes
 import com.leborss.app.ui.theme.LeBorss
@@ -94,8 +95,7 @@ private fun ContinueRow(items: List<WatchHistoryEntity>, onOpen: (WatchHistoryEn
         LazyRow(contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(items, key = { it.url }) { h ->
-                Box(Modifier.width(180.dp).height(104.dp).clip(RoundedCornerShape(10.dp))
-                    .clickable { onOpen(h) }) {
+                Box(Modifier.width(180.dp).height(104.dp).clip(RoundedCornerShape(10.dp)).tvFocus(RoundedCornerShape(10.dp)).clickable { onOpen(h) }) {
                     if (!h.poster.isNullOrBlank()) {
                         AsyncImage(model = h.poster, contentDescription = h.title,
                             contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())

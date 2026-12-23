@@ -39,6 +39,7 @@ import com.leborss.app.data.db.ChannelEntity
 import com.leborss.app.ui.container
 import com.leborss.app.ui.nav.Routes
 import com.leborss.app.ui.theme.LeBorss
+import com.leborss.app.ui.tvFocus
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
@@ -191,7 +192,7 @@ private fun PreviewPane(ch: ChannelEntity, now: String?, onWatch: () -> Unit) {
 @Composable
 private fun ChannelRow(ch: ChannelEntity, now: String?, isFav: Boolean, selected: Boolean, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick)
+        Modifier.fillMaxWidth().tvFocus().clickable(onClick = onClick)
             .background(if (selected) LeBorss.colors.accent.copy(alpha = 0.16f) else Color.Transparent)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -240,7 +241,7 @@ private fun ChannelTile(
 ) {
     Surface(
         color = LeBorss.colors.surface, shape = MaterialTheme.shapes.medium,
-        onClick = onClick, modifier = Modifier.fillMaxWidth(),
+        onClick = onClick, modifier = Modifier.tvFocus(MaterialTheme.shapes.medium).fillMaxWidth(),
     ) {
         Box {
             Column(Modifier.fillMaxWidth().padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {

@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clipToBounds
 import coil.compose.AsyncImage
 import com.leborss.app.ui.theme.LeBorss
+import com.leborss.app.ui.tvFocus
 
 data class BrowseItem(val id: Long, val title: String, val poster: String?, val category: String?, val rating: String? = null)
 
@@ -118,7 +119,7 @@ fun NumberedRail(title: String, items: List<BrowseItem>, onOpen: (Long) -> Unit)
             horizontalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             itemsIndexed(items.take(10), key = { _, it -> it.id }) { i, item ->
-                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.clickable { onOpen(item.id) }) {
+                Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.tvFocus(RoundedCornerShape(12.dp)).clickable { onOpen(item.id) }) {
                     Text(
                         "${i + 1}",
                         style = androidx.compose.ui.text.TextStyle(
@@ -150,7 +151,7 @@ fun RatingBadge(rating: String?, modifier: Modifier = Modifier) {
 
 @Composable
 private fun PosterCard(item: BrowseItem, onOpen: (Long) -> Unit) {
-    Column(Modifier.width(120.dp).clickable { onOpen(item.id) }) {
+    Column(Modifier.width(120.dp).tvFocus(RoundedCornerShape(12.dp)).clickable { onOpen(item.id) }) {
         Box {
             AsyncImage(
                 model = item.poster, contentDescription = item.title,

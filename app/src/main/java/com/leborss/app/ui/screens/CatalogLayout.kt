@@ -26,6 +26,7 @@ import com.leborss.app.data.MovieMeta
 import com.leborss.app.data.db.CategoryCount
 import com.leborss.app.ui.container
 import com.leborss.app.ui.theme.LeBorss
+import com.leborss.app.ui.tvFocus
 
 /** Films/Séries façon 1.3.4 : volet catégories à gauche + hero + grille à droite. */
 @Composable
@@ -69,7 +70,7 @@ fun CatalogLayout(
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     items(items, key = { it.id }) { item ->
-                        Column(Modifier.clickable { onOpen(item.id) }) {
+                        Column(Modifier.tvFocus(RoundedCornerShape(10.dp)).clickable { onOpen(item.id) }) {
                             Box {
                                 AsyncImage(
                                     model = item.poster, contentDescription = item.title,

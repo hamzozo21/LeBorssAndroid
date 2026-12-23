@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.leborss.app.R
 import com.leborss.app.ui.theme.LeBorss
+import com.leborss.app.ui.tvFocus
 
 private enum class Dest(val label: String, val icon: ImageVector) {
     ACCUEIL("Accueil", Icons.Filled.Home),
@@ -71,7 +72,7 @@ fun HomeScaffold(nav: NavController) {
 private fun RailItem(d: Dest, selected: Boolean, onClick: () -> Unit) {
     val fg = if (selected) LeBorss.colors.accent else LeBorss.colors.textMuted
     Column(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp),
+        Modifier.fillMaxWidth().tvFocus(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(

@@ -1,6 +1,6 @@
 {
-  "versionCode": 54,
-  "versionName": "5.4",
-  "apkUrl": "https://github.com/hamzozo21/LeBorssAndroid/releases/download/v5.4/app-release.apk",
-  "changelog": "Nouvelle version disponible"
+  "versionCode": 55,
+  "versionName": "5.5",
+  "apkUrl": "https://leborss-licence.web.app/LeBorss.apk",
+  "changelog": "Nouveautés 5.5 :\n• Lecteur : double-tap ±10s, gestes volume/luminosité, Picture-in-Picture, barre de progression, reprise séries\n• Auto-reconnexion des flux + sous-titres stylés\n• Fluidité : fondu des images, skeletons, transitions animées, retour haptique\n• Fonds flous sur les fiches, effet 3D sur les affiches\n• Opacité réglable par page (menu, catégories), nouvelles couleurs\n• Lecteur externe VLC + rappels dans le Guide"
 }

@@ -13,6 +13,7 @@ object M3uLoader {
         sourceId: Long,
         lines: Iterator<String>,
         startNum: Int = 1,
+        onTvgUrl: (String) -> Unit = {},
         emit: (ChannelEntity) -> Unit,
     ): Int {
         var num = startNum
@@ -23,6 +24,9 @@ object M3uLoader {
         while (lines.hasNext()) {
             val line = lines.next().trim()
             when {
+                line.startsWith("#EXTM3U") -> {
+                    (attr(line, "url-tvg") ?: attr(line, "x-tvg-url"))?.let { onTvgUrl(it) }
+                }
                 line.startsWith("#EXTINF") -> {
                     pendingName = NAME.find(line)?.groupValues?.getOrNull(1)?.trim()
                     pendingLogo = attr(line, "tvg-logo")

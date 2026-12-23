@@ -14,6 +14,7 @@ data class SourceEntity(
     val username: String? = null,
     val password: String? = null,
     val active: Boolean = false,
+    val epgUrl: String? = null,     // M3U : url-tvg du XMLTV
     val createdAt: Long,
     val updatedAt: Long,
 )
@@ -86,6 +87,7 @@ data class SeriesEntity(
     val poster: String? = null,
     val category: String? = null,
     val rating: String? = null,
+    val streamUrl: String? = null,  // M3U : série jouable directement
 )
 
 @androidx.room.Entity(tableName = "watch_history")

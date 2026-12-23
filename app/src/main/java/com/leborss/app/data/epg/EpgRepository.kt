@@ -19,8 +19,11 @@ class EpgRepository(
         .build()
 
     /** Récupère le XMLTV complet du serveur Xtream et le stocke. */
-    suspend fun refreshFromXtream(server: String, user: String, pass: String) = withContext(Dispatchers.IO) {
-        val url = "${server.trimEnd('/')}/xmltv.php?username=$user&password=$pass"
+    suspend fun refreshFromXtream(server: String, user: String, pass: String) =
+        refreshFromUrl("${server.trimEnd('/')}/xmltv.php?username=$user&password=$pass")
+
+    /** Récupère un XMLTV depuis une URL directe (M3U url-tvg) et le stocke. */
+    suspend fun refreshFromUrl(url: String) = withContext(Dispatchers.IO) {
         epgHttp.newCall(Request.Builder().url(url).build()).execute().use { resp ->
             if (!resp.isSuccessful) return@withContext
             val stream = resp.body?.byteStream() ?: return@withContext

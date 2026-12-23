@@ -77,22 +77,33 @@ class ChannelRepository(
         )
         db.channelDao().clear(id)
         db.vodDao().clearMovies(id)
+        db.vodDao().clearSeries(id)
         var total = 0
+        var tvgUrl: String? = null
         val live = ArrayList<ChannelEntity>(BATCH)
         val vod = ArrayList<MovieEntity>(BATCH)
+        val ser = ArrayList<SeriesEntity>(BATCH)
         http.newCall(Request.Builder().url(url).build()).execute().use { r ->
             if (!r.isSuccessful) throw XtreamException("HTTP ${r.code}")
             val reader = r.body?.charStream()?.buffered() ?: throw XtreamException("Réponse vide")
             reader.use { br ->
                 val it = br.lineSequence().iterator()
-                M3uLoader.parseStreaming(id, it) { ch ->
-                    if (isVodEntry(ch.groupName, ch.name, ch.streamUrl)) {
-                        vod.add(MovieEntity(sourceId = id, title = ch.name, poster = ch.logo,
-                            category = ch.groupName, streamUrl = ch.streamUrl))
-                        if (vod.size >= BATCH) { db.vodDao().insertMovies(vod.toList()); vod.clear() }
-                    } else {
-                        live.add(ch)
-                        if (live.size >= BATCH) { db.channelDao().insertAll(live.toList()); live.clear() }
+                M3uLoader.parseStreaming(id, it, onTvgUrl = { if (tvgUrl == null) tvgUrl = it }) { ch ->
+                    when {
+                        !isVodEntry(ch.groupName, ch.name, ch.streamUrl) -> {
+                            live.add(ch)
+                            if (live.size >= BATCH) { db.channelDao().insertAll(live.toList()); live.clear() }
+                        }
+                        isSeriesEntry(ch.groupName, ch.name) -> {
+                            ser.add(SeriesEntity(sourceId = id, seriesRef = 0, title = ch.name,
+                                poster = ch.logo, category = ch.groupName, streamUrl = ch.streamUrl))
+                            if (ser.size >= BATCH) { db.vodDao().insertSeries(ser.toList()); ser.clear() }
+                        }
+                        else -> {
+                            vod.add(MovieEntity(sourceId = id, title = ch.name, poster = ch.logo,
+                                category = ch.groupName, streamUrl = ch.streamUrl))
+                            if (vod.size >= BATCH) { db.vodDao().insertMovies(vod.toList()); vod.clear() }
+                        }
                     }
                     total++
                 }
@@ -100,7 +111,9 @@ class ChannelRepository(
         }
         if (live.isNotEmpty()) db.channelDao().insertAll(live.toList())
         if (vod.isNotEmpty()) db.vodDao().insertMovies(vod.toList())
+        if (ser.isNotEmpty()) db.vodDao().insertSeries(ser.toList())
         if (total == 0) throw XtreamException("Aucune chaîne trouvée (format M3U invalide ?)")
+        tvgUrl?.let { db.sourceDao().setEpgUrl(id, it) }
         db.sourceDao().setActive(id)
         id
     }
@@ -112,6 +125,14 @@ class ChannelRepository(
         val byUrl = url.contains("/movie/") || url.contains("/series/") ||
             url.endsWith(".mp4") || url.endsWith(".mkv") || url.endsWith(".avi")
         return byMeta || byUrl
+    }
+
+    private val SERIES_RE = Regex("s\\d{1,2}\\s*[\\.\\-_ ]?\\s*e\\d{1,2}", RegexOption.IGNORE_CASE)
+    private fun isSeriesEntry(group: String?, name: String): Boolean {
+        val g = (group ?: "").lowercase()
+        return g.contains("serie") || g.contains("série") || g.contains("series") ||
+            name.contains("/series/") || SERIES_RE.containsMatchIn(name) ||
+            Regex("saison\\s*\\d", RegexOption.IGNORE_CASE).containsMatchIn(name)
     }
 
     fun channels(sourceId: Long): Flow<List<ChannelEntity>> = db.channelDao().bySource(sourceId)
@@ -202,8 +223,12 @@ class ChannelRepository(
     // --- EPG : actions manuelles depuis les Réglages ---
     suspend fun refreshEpgNow(): Int {
         val s = activeSource()
-        if (s != null && s.type == "xtream" && s.server != null && s.username != null && s.password != null) {
-            runCatching { epgRepo.refreshFromXtream(s.server, s.username, s.password) }
+        if (s != null) {
+            when {
+                s.type == "xtream" && s.server != null && s.username != null && s.password != null ->
+                    runCatching { epgRepo.refreshFromXtream(s.server, s.username, s.password) }
+                !s.epgUrl.isNullOrBlank() -> runCatching { epgRepo.refreshFromUrl(s.epgUrl) }
+            }
         }
         return db.epgDao().count()
     }

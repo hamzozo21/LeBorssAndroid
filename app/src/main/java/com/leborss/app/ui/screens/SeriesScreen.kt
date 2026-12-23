@@ -27,6 +27,9 @@ fun SeriesScreen(nav: NavController) {
     val sv = series.filterNot { kids && (com.leborss.app.ui.Kids.adult(it.category) || com.leborss.app.ui.Kids.adult(it.title)) }
     CatalogLayout("Séries", cats, cat, { cat = it },
         sv.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
-        sv.firstOrNull { it.id == id }?.let { nav.navigate(Routes.seriesDetail(it.seriesRef, it.title)) }
+        sv.firstOrNull { it.id == id }?.let { s ->
+            if (!s.streamUrl.isNullOrBlank()) nav.navigate(Routes.player(s.streamUrl, s.title))
+            else nav.navigate(Routes.seriesDetail(s.seriesRef, s.title))
+        }
     }
 }

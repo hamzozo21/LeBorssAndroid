@@ -29,7 +29,7 @@ fun FilmsScreen(nav: NavController) {
     if (frFirst) cats = cats.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.name) }
     val hidden = com.leborss.app.ui.HiddenCats.set(c.settings.get("hidden_films", ""))
     cats = cats.filterNot { it.name in hidden }
-    val mv = movies.filterNot {
+    val mv = movies.filter { it.title.isNotBlank() }.filterNot {
         (kids && (com.leborss.app.ui.Kids.adult(it.category) || com.leborss.app.ui.Kids.adult(it.title))) ||
             (it.category != null && it.category in hidden)
     }

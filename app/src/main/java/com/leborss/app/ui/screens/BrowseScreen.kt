@@ -127,11 +127,8 @@ fun NumberedRail(title: String, items: List<BrowseItem>, onOpen: (Long) -> Unit)
                         color = LeBorss.colors.textMuted,
                     )
                     Box(Modifier.offset(x = (-14).dp)) {
-                        AsyncImage(
-                            model = resolvePoster(item.poster, item.title, false), contentDescription = item.title,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.width(104.dp).height(156.dp).clip(RoundedCornerShape(12.dp)),
-                        )
+                        PosterImage(item.poster, item.title, false,
+                            Modifier.width(104.dp).height(156.dp).clip(RoundedCornerShape(12.dp)))
                         RatingBadge(item.rating, Modifier.align(Alignment.BottomStart))
                     }
                 }
@@ -153,11 +150,8 @@ fun RatingBadge(rating: String?, modifier: Modifier = Modifier) {
 private fun PosterCard(item: BrowseItem, onOpen: (Long) -> Unit) {
     Column(Modifier.width(120.dp).tvFocus(RoundedCornerShape(12.dp)).clickable { onOpen(item.id) }) {
         Box {
-            AsyncImage(
-                model = resolvePoster(item.poster, item.title, false), contentDescription = item.title,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.width(120.dp).height(180.dp).clip(RoundedCornerShape(12.dp)),
-            )
+            PosterImage(item.poster, item.title, false,
+                Modifier.width(120.dp).height(180.dp).clip(RoundedCornerShape(12.dp)))
             RatingBadge(item.rating, Modifier.align(Alignment.BottomStart))
         }
         Spacer(Modifier.height(6.dp))

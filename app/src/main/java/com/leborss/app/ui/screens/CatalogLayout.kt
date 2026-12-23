@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -63,6 +64,22 @@ fun resolvePoster(poster: String?, title: String, series: Boolean): String? {
         value = runCatching { c.channelRepo.posterFor(title, series) }.getOrNull()
     }
     return url
+}
+
+/** Affiche avec repli : fond + titre quand aucune image n'est disponible (jamais de carte vide). */
+@Composable
+fun PosterImage(poster: String?, title: String, series: Boolean, modifier: Modifier) {
+    val model = resolvePoster(poster, title, series)
+    Box(modifier.background(LeBorss.colors.surface2), contentAlignment = Alignment.Center) {
+        if (model != null) {
+            AsyncImage(model = model, contentDescription = title, contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize())
+        } else {
+            Text(title, color = LeBorss.colors.textMuted, style = MaterialTheme.typography.labelMedium,
+                maxLines = 3, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                modifier = Modifier.padding(6.dp))
+        }
+    }
 }
 
 /* ---------------- Mobile : une colonne, grosses affiches ---------------- */
@@ -171,10 +188,8 @@ private fun WideCatalog(
 private fun PosterCell(item: BrowseItem, series: Boolean, onOpen: (Long) -> Unit, isNew: Boolean = false) {
     Column(Modifier.padding(horizontal = 2.dp).tvFocus(RoundedCornerShape(12.dp)).clickable { onOpen(item.id) }) {
         Box {
-            AsyncImage(
-                model = resolvePoster(item.poster, item.title, series), contentDescription = item.title, contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)),
-            )
+            PosterImage(item.poster, item.title, series,
+                Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)))
             if (isNew) {
                 Surface(color = LeBorss.colors.accent, shape = RoundedCornerShape(6.dp),
                     modifier = Modifier.align(Alignment.TopStart).padding(6.dp)) {

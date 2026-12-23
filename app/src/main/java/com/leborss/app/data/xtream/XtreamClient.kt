@@ -80,7 +80,8 @@ class XtreamClient(
         val arr = json.parseToJsonElement(
             get("${base(server, user, pass)}&action=get_vod_streams")).jsonArray
         return arr.mapNotNull { el ->
-            runCatching { json.decodeFromJsonElement(XtreamVodStream.serializer(), el) }.getOrNull()?.let { v ->
+            runCatching { json.decodeFromJsonElement(XtreamVodStream.serializer(), el) }.getOrNull()
+                ?.takeIf { it.name.isNotBlank() }?.let { v ->
                 MovieEntity(
                     sourceId = sourceId, title = v.name, poster = v.streamIcon,
                     category = v.categoryId?.let { catName[it] },
@@ -101,6 +102,7 @@ class XtreamClient(
             get("${base(server, user, pass)}&action=get_series")).jsonArray
         return arr.mapNotNull { el ->
             runCatching { json.decodeFromJsonElement(XtreamSeriesItem.serializer(), el) }.getOrNull()
+                ?.takeIf { it.name.isNotBlank() }
         }.map { it2 ->
             SeriesEntity(
                 sourceId = sourceId, seriesRef = it2.seriesId, title = it2.name,

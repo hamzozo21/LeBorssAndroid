@@ -44,8 +44,8 @@ fun AccueilScreen(nav: NavController) {
     val history by c.channelRepo.history().collectAsState(initial = emptyList())
     val kids = c.settings.bool("kids_mode", false)
     fun ok(cat: String?, title: String) = !kids || (!com.leborss.app.ui.Kids.adult(cat) && !com.leborss.app.ui.Kids.adult(title))
-    val movieItems = movies.filter { ok(it.category, it.title) }.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }
-    val seriesItems = series.filter { ok(it.category, it.title) }.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }
+    val movieItems = movies.filter { it.title.isNotBlank() && ok(it.category, it.title) }.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }
+    val seriesItems = series.filter { it.title.isNotBlank() && ok(it.category, it.title) }.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }
 
     if (sourceId == null) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

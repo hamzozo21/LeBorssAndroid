@@ -107,17 +107,12 @@ fun LiveScreen(nav: NavController) {
     val countsF = if (c.settings.bool("fr_first", false))
         countsOrd.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.category) } else countsOrd
 
-    // Opacités réglables des panneaux (actives en mode liste : la vidéo passe derrière).
-    val catAlpha = if (listMode) com.leborss.app.ui.LivePreview.frac(c.settings.get("op_cat", "90 %")) else 1f
+    // Opacité réglable de la liste des chaînes (mode liste : la vidéo passe derrière).
     val listAlpha = if (listMode) com.leborss.app.ui.LivePreview.frac(c.settings.get("op_list", "80 %")) else 1f
-    // Pilote le lecteur de fond (rendu par le Scaffold, derrière le menu + les panneaux).
-    LaunchedEffect(listMode) { com.leborss.app.ui.LivePreview.active = listMode }
-    LaunchedEffect(preview) { com.leborss.app.ui.LivePreview.channel = preview }
-    DisposableEffect(Unit) { onDispose { com.leborss.app.ui.LivePreview.active = false } }
 
     Row(Modifier.fillMaxSize()) {
         // Volet gauche : catégories + compteurs
-        Column(Modifier.width(240.dp).fillMaxHeight().background(LeBorss.colors.surface.copy(alpha = catAlpha))) {
+        Column(Modifier.width(240.dp).fillMaxHeight().background(LeBorss.colors.surface)) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
@@ -171,9 +166,10 @@ fun LiveScreen(nav: NavController) {
                 }
             }
         } else {
-            // Mode liste : la vidéo est en fond (rendue par le Scaffold). Ici, seule la liste + le bandeau.
-            Box(Modifier.weight(1f).fillMaxHeight()) {
+            // Mode liste : la chaîne joue en fond (dans la zone contenu), la liste flotte par-dessus.
+            Box(Modifier.weight(1f).fillMaxHeight().background(Color.Black)) {
                 val p = preview
+                if (p != null) FullPlayer(p)
                 // Liste par-dessus la vidéo, opacité réglable
                 Box(Modifier.fillMaxHeight().width(340.dp).background(LeBorss.colors.bg.copy(alpha = listAlpha))) {
                     LazyColumn(Modifier.fillMaxSize()) {

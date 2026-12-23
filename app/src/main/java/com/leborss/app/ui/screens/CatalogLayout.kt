@@ -134,28 +134,9 @@ private fun WideCatalog(
     title: String, categories: List<CategoryCount>, selected: String?,
     onSelect: (String?) -> Unit, items: List<BrowseItem>, series: Boolean, onOpen: (Long) -> Unit,
 ) {
-    val c = container()
-    // Fond = affiche en vedette (opacité des panneaux réglable dans Apparence)
-    val featuredId = items.firstOrNull()?.id
-    val fallback = items.firstOrNull()?.poster
-    val backdrop by produceState<String?>(fallback, featuredId) {
-        value = runCatching {
-            featuredId?.let { c.channelRepo.getMovie(it)?.let { m -> c.channelRepo.movieMeta(m)?.backdrop } }
-        }.getOrNull() ?: fallback
-    }
-    androidx.compose.runtime.LaunchedEffect(backdrop) {
-        com.leborss.app.ui.LivePreview.channel = null
-        com.leborss.app.ui.LivePreview.imageUrl = backdrop
-        com.leborss.app.ui.LivePreview.active = backdrop != null
-    }
-    androidx.compose.runtime.DisposableEffect(Unit) {
-        onDispose { com.leborss.app.ui.LivePreview.active = false; com.leborss.app.ui.LivePreview.imageUrl = null }
-    }
-    val catAlpha = com.leborss.app.ui.LivePreview.frac(c.settings.get("op_cat", "90 %"))
-
     Row(Modifier.fillMaxSize()) {
         LazyColumn(
-            Modifier.width(220.dp).fillMaxHeight().background(LeBorss.colors.surface.copy(alpha = catAlpha)),
+            Modifier.width(220.dp).fillMaxHeight().background(LeBorss.colors.surface),
             contentPadding = PaddingValues(vertical = 12.dp),
         ) {
             item {

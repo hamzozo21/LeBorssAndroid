@@ -7,7 +7,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.decodeFromJsonElement
 import okhttp3.OkHttpClient
 import okhttp3.Request
 
@@ -69,31 +71,37 @@ class XtreamClient(
         }
     }
 
-    /** Films (VOD) -> MovieEntity. */
+    /** Films (VOD) -> MovieEntity. Résilient : un enregistrement mal formé est ignoré. */
     suspend fun loadVod(sourceId: Long, server: String, user: String, pass: String): List<MovieEntity> {
-        val cats = json.decodeFromString<List<XtreamCategory>>(
-            get("${base(server, user, pass)}&action=get_vod_categories"))
+        val cats = runCatching {
+            json.decodeFromString<List<XtreamCategory>>(get("${base(server, user, pass)}&action=get_vod_categories"))
+        }.getOrDefault(emptyList())
         val catName = cats.associate { it.categoryId to it.categoryName }
-        val streams = json.decodeFromString<List<XtreamVodStream>>(
-            get("${base(server, user, pass)}&action=get_vod_streams"))
-        return streams.map { v ->
-            MovieEntity(
-                sourceId = sourceId, title = v.name, poster = v.streamIcon,
-                category = v.categoryId?.let { catName[it] },
-                rating = ratingOf(v.rating),
-                streamUrl = "${server.trimEnd('/')}/movie/$user/$pass/${v.streamId}.${v.containerExtension ?: "mp4"}",
-            )
+        val arr = json.parseToJsonElement(
+            get("${base(server, user, pass)}&action=get_vod_streams")).jsonArray
+        return arr.mapNotNull { el ->
+            runCatching { json.decodeFromJsonElement(XtreamVodStream.serializer(), el) }.getOrNull()?.let { v ->
+                MovieEntity(
+                    sourceId = sourceId, title = v.name, poster = v.streamIcon,
+                    category = v.categoryId?.let { catName[it] },
+                    rating = ratingOf(v.rating),
+                    streamUrl = "${server.trimEnd('/')}/movie/$user/$pass/${v.streamId}.${v.containerExtension ?: "mp4"}",
+                )
+            }
         }
     }
 
-    /** Séries (grille) -> SeriesEntity. */
+    /** Séries (grille) -> SeriesEntity. Résilient : un enregistrement mal formé est ignoré. */
     suspend fun loadSeries(sourceId: Long, server: String, user: String, pass: String): List<SeriesEntity> {
-        val cats = json.decodeFromString<List<XtreamCategory>>(
-            get("${base(server, user, pass)}&action=get_series_categories"))
+        val cats = runCatching {
+            json.decodeFromString<List<XtreamCategory>>(get("${base(server, user, pass)}&action=get_series_categories"))
+        }.getOrDefault(emptyList())
         val catName = cats.associate { it.categoryId to it.categoryName }
-        val items = json.decodeFromString<List<XtreamSeriesItem>>(
-            get("${base(server, user, pass)}&action=get_series"))
-        return items.map { it2 ->
+        val arr = json.parseToJsonElement(
+            get("${base(server, user, pass)}&action=get_series")).jsonArray
+        return arr.mapNotNull { el ->
+            runCatching { json.decodeFromJsonElement(XtreamSeriesItem.serializer(), el) }.getOrNull()
+        }.map { it2 ->
             SeriesEntity(
                 sourceId = sourceId, seriesRef = it2.seriesId, title = it2.name,
                 poster = it2.cover, category = it2.categoryId?.let { catName[it] },

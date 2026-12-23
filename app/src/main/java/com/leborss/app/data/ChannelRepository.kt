@@ -157,28 +157,28 @@ class ChannelRepository(
             "m3u" -> {
                 // Upgrade M3U get.php -> Xtream API (classification propre comme TiviMate)
                 val cr = xtreamCredsFromUrl(s.url)
-                if (cr != null && runCatching { xtream.authenticate(cr.server, cr.user, cr.pass) }.isSuccess) {
+                val movies = if (cr != null && runCatching { xtream.authenticate(cr.server, cr.user, cr.pass) }.isSuccess)
+                    runCatching { xtream.loadVod(s.id, cr.server, cr.user, cr.pass) }.getOrNull() else null
+                if (cr != null && !movies.isNullOrEmpty()) {
                     val channels = xtream.loadLive(s.id, cr.server, cr.user, cr.pass)
                     db.channelDao().replaceLive(s.id, channels)
-                    runCatching {
-                        val movies = xtream.loadVod(s.id, cr.server, cr.user, cr.pass)
-                        val series = xtream.loadSeries(s.id, cr.server, cr.user, cr.pass)
-                        db.vodDao().replaceVod(s.id, movies, series)
-                    }
+                    val series = runCatching { xtream.loadSeries(s.id, cr.server, cr.user, cr.pass) }.getOrDefault(emptyList())
+                    db.vodDao().replaceVod(s.id, movies, series)
                     db.sourceDao().update(s.copy(type = "xtream", server = cr.server,
                         username = cr.user, password = cr.pass, updatedAt = System.currentTimeMillis()))
                     runCatching { epgRepo.refreshFromXtream(cr.server, cr.user, cr.pass) }
                     -1
-                } else s.url?.let { fillFromM3u(s.id, it) } ?: 0
+                } else s.url?.let { fillFromM3u(s.id, it) } ?: 0 // repli : M3U propre (titres corrigés)
             }
             "xtream" -> {
                 val srv = s.server; val usr = s.username; val pwd = s.password
-                if (srv != null && usr != null && pwd != null) runCatching {
-                    val channels = xtream.loadLive(s.id, srv, usr, pwd)
-                    db.channelDao().replaceLive(s.id, channels)
-                    val movies = xtream.loadVod(s.id, srv, usr, pwd)
-                    val series = xtream.loadSeries(s.id, srv, usr, pwd)
-                    db.vodDao().replaceVod(s.id, movies, series)
+                if (srv != null && usr != null && pwd != null) {
+                    val channels = runCatching { xtream.loadLive(s.id, srv, usr, pwd) }.getOrNull()
+                    if (channels != null) db.channelDao().replaceLive(s.id, channels)
+                    val movies = runCatching { xtream.loadVod(s.id, srv, usr, pwd) }.getOrDefault(emptyList())
+                    val series = runCatching { xtream.loadSeries(s.id, srv, usr, pwd) }.getOrDefault(emptyList())
+                    // On ne remplace le catalogue que si l'API a renvoyé du contenu (sinon on garde l'existant)
+                    if (movies.isNotEmpty() || series.isNotEmpty()) db.vodDao().replaceVod(s.id, movies, series)
                 }
                 -1
             }

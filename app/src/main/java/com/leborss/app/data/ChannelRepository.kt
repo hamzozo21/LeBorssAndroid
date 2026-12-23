@@ -113,7 +113,8 @@ class ChannelRepository(
         if (vod.isNotEmpty()) db.vodDao().insertMovies(vod.toList())
         if (ser.isNotEmpty()) db.vodDao().insertSeries(ser.toList())
         if (total == 0) throw XtreamException("Aucune chaîne trouvée (format M3U invalide ?)")
-        tvgUrl?.let { db.sourceDao().setEpgUrl(id, it) }
+        val epg = tvgUrl ?: deriveXmltv(url)
+        epg?.let { db.sourceDao().setEpgUrl(id, it) }
         db.sourceDao().setActive(id)
         id
     }
@@ -221,14 +222,28 @@ class ChannelRepository(
     fun channelCount(sourceId: Long) = db.channelDao().countFlow(sourceId)
 
     // --- EPG : actions manuelles depuis les Réglages ---
+    /** Déduit l'URL XMLTV depuis un lien M3U get.php (Xtream déguisé en M3U). */
+    private fun deriveXmltv(m3u: String): String? = try {
+        val u = java.net.URI(m3u)
+        val q = (u.query ?: "").split("&").mapNotNull {
+            val p = it.split("="); if (p.size == 2) p[0] to p[1] else null
+        }.toMap()
+        val user = q["username"]; val pass = q["password"]
+        if ((u.path?.contains("get.php") == true) && user != null && pass != null) {
+            val port = if (u.port > 0) ":${u.port}" else ""
+            "${u.scheme}://${u.host}$port/xmltv.php?username=$user&password=$pass"
+        } else null
+    } catch (e: Exception) { null }
+
     suspend fun refreshEpgNow(): Int {
         val s = activeSource()
-        if (s != null) {
-            when {
-                s.type == "xtream" && s.server != null && s.username != null && s.password != null ->
-                    runCatching { epgRepo.refreshFromXtream(s.server, s.username, s.password) }
-                !s.epgUrl.isNullOrBlank() -> runCatching { epgRepo.refreshFromUrl(s.epgUrl) }
-            }
+        val manual = db.settingDao().get("epg_url_manual")?.ifBlank { null }
+        when {
+            manual != null -> runCatching { epgRepo.refreshFromUrl(manual) }
+            s == null -> {}
+            s.type == "xtream" && s.server != null && s.username != null && s.password != null ->
+                runCatching { epgRepo.refreshFromXtream(s.server, s.username, s.password) }
+            !s.epgUrl.isNullOrBlank() -> runCatching { epgRepo.refreshFromUrl(s.epgUrl) }
         }
         return db.epgDao().count()
     }

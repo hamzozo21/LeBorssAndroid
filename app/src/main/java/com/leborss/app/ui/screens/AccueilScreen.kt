@@ -80,10 +80,10 @@ fun AccueilScreen(nav: NavController) {
             item { NumberedRail("Top séries de la semaine", seriesItems.take(10), openSeries) }
         }
         if (movieItems.isNotEmpty()) {
-            item { PosterRail("Récemment ajouté", movieItems.takeLast(20).reversed(), openMovie) }
+            item { PosterRail("Films récemment ajoutés", movieItems.takeLast(20).reversed(), openMovie) }
         }
         if (seriesItems.isNotEmpty()) {
-            item { PosterRail("Séries", seriesItems.take(30), openSeries) }
+            item { PosterRail("Séries récemment ajoutées", seriesItems.takeLast(20).reversed(), openSeries) }
         }
         item { Spacer(Modifier.height(16.dp)) }
     }

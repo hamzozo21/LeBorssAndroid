@@ -223,6 +223,7 @@ fun ParametresScreen(nav: NavController) {
     var msg by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(Unit) { count = runCatching { c.channelRepo.epgCount() }.getOrDefault(0) }
     GroupLabel("Sources EPG")
+    TextRow(c, "URL EPG (XMLTV) manuelle", "epg_url_manual", "", "http://serveur/xmltv.php?username=…&password=…")
     SelectRow(c, "Jours d'EPG à conserver", "epg_days", listOf("1", "3", "7", "14"), "3")
     SwitchRow(c, "Stocker les descriptions des programmes", "epg_store_desc", true)
     GroupLabel("Options de mise à jour")

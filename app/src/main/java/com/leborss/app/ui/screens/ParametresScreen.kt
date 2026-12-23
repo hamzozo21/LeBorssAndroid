@@ -246,6 +246,8 @@ fun ParametresScreen(nav: NavController) {
 @Composable private fun ApparenceSec() {
     val c = container()
     SelectRow(c, "Couleurs du thème", "accent", AccentChoices.keys.toList(), "Violet", "Change l'accent en direct")
+    SwitchRow(c, "Harmoniser le logo avec l'accent", "logo_tint", false,
+        "Le logo de l'app prend la couleur choisie")
     SelectRow(c, "Taille du texte", "text_size", listOf("Petite", "Moyenne", "Grande", "Très grande"), "Moyenne")
     SelectRow(c, "Transparence de l'interface", "ui_opacity", listOf("0 %", "25 %", "50 %", "75 %"), "50 %")
     GroupLabel("Contenu")

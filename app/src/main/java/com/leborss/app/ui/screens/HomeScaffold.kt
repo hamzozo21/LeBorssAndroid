@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.leborss.app.R
@@ -45,11 +46,26 @@ fun HomeScaffold(nav: NavController) {
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Image(
-                painter = painterResource(R.drawable.leborss_logo),
-                contentDescription = "Le Borss",
-                modifier = Modifier.padding(vertical = 10.dp).height(46.dp),
-            )
+            val tintLogo = com.leborss.app.ui.container().settings.bool("logo_tint", false)
+            if (tintLogo) {
+                Column(Modifier.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Image(
+                        painter = painterResource(R.drawable.logo_mark),
+                        contentDescription = "Le Borss",
+                        colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(LeBorss.colors.accent),
+                        modifier = Modifier.height(34.dp),
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text("LE BORSS", color = LeBorss.colors.accent,
+                        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold)
+                }
+            } else {
+                Image(
+                    painter = painterResource(R.drawable.leborss_logo),
+                    contentDescription = "Le Borss",
+                    modifier = Modifier.padding(vertical = 10.dp).height(46.dp),
+                )
+            }
             Dest.entries.forEach { d -> RailItem(d, dest == d) { dest = d } }
             Spacer(Modifier.height(8.dp))
         }

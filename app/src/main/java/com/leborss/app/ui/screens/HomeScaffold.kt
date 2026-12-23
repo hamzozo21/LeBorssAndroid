@@ -47,8 +47,14 @@ fun HomeScaffold(nav: NavController) {
     LaunchedEffect(Unit) { runCatching { railFocus.requestFocus() } }
     // Aperçu live en fond : la vidéo passe derrière le menu + les panneaux (mode liste).
     val live = com.leborss.app.ui.LivePreview
+    // Opacité du menu propre à chaque page.
+    val railKey = when (dest) {
+        Dest.ACCUEIL -> "op_rail_accueil"; Dest.LIVE -> "op_rail_live"; Dest.FILMS -> "op_rail_films"
+        Dest.SERIES -> "op_rail_series"; Dest.GUIDE -> "op_rail_guide"; Dest.FAVORIS -> "op_rail_favoris"
+        Dest.RECHERCHE -> "op_rail_recherche"; Dest.PARAMETRES -> "op_rail_reglages"
+    }
     val railAlpha = if (live.active)
-        com.leborss.app.ui.LivePreview.frac(com.leborss.app.ui.container().settings.get("op_rail", "100 %")) else 1f
+        com.leborss.app.ui.LivePreview.frac(com.leborss.app.ui.container().settings.get(railKey, "100 %")) else 1f
     Box(Modifier.fillMaxSize().background(LeBorss.colors.bg)) {
         if (live.active) {
             val ch = live.channel

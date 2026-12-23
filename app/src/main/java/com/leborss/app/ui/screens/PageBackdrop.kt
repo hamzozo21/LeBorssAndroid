@@ -43,8 +43,18 @@ fun PageBackdrop(
             }
         }
     }
+    val img = model ?: fallback
+    // Publie l'affiche au scaffold : elle s'affiche aussi DERRIÈRE le menu de gauche,
+    // dont l'opacité (réglée par page) peut alors la révéler.
+    androidx.compose.runtime.LaunchedEffect(img) {
+        LivePreview.channel = null
+        LivePreview.imageUrl = img
+        LivePreview.active = img != null
+    }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose { LivePreview.active = false; LivePreview.imageUrl = null }
+    }
     Box(Modifier.fillMaxSize()) {
-        val img = model ?: fallback
         if (img != null) {
             AsyncImage(model = img, contentDescription = null, contentScale = ContentScale.Crop,
                 alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())

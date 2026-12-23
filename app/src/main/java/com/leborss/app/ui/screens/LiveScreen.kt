@@ -19,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -32,6 +33,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import androidx.navigation.NavController
 import coil.compose.AsyncImage
@@ -159,30 +161,68 @@ fun LiveScreen(nav: NavController) {
                 }
             }
         } else {
-            // Mode liste + aperçu
-            LazyColumn(Modifier.width(300.dp).fillMaxHeight().background(LeBorss.colors.bg)) {
-                items(shownF, key = { it.id }) { ch ->
-                    ChannelRow(ch, epg[ch.epgChannelId], ch.id in favIds, selected = preview?.id == ch.id,
-                        onClick = { preview = ch })
-                }
-            }
+            // Mode liste : la chaîne joue EN PLEIN ÉCRAN derrière, la liste flotte par-dessus
             Box(Modifier.weight(1f).fillMaxHeight().background(Color.Black)) {
                 val p = preview
+                if (p != null) FullPlayer(p)
+
+                // Liste par-dessus, avec un dégradé pour la lisibilité
+                Box(
+                    Modifier.fillMaxHeight().width(360.dp).background(
+                        Brush.horizontalGradient(
+                            0f to LeBorss.colors.bg.copy(alpha = 0.94f),
+                            0.72f to LeBorss.colors.bg.copy(alpha = 0.74f),
+                            1f to Color.Transparent,
+                        )
+                    )
+                ) {
+                    LazyColumn(Modifier.fillMaxHeight().width(320.dp)) {
+                        items(shownF, key = { it.id }) { ch ->
+                            ChannelRow(ch, epg[ch.epgChannelId], ch.id in favIds, selected = preview?.id == ch.id,
+                                onClick = {
+                                    if (preview?.id == ch.id) nav.navigate(Routes.player(ch.streamUrl, ch.name))
+                                    else preview = ch
+                                })
+                        }
+                    }
+                }
+
                 if (p == null) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         Text("Sélectionne une chaîne", color = LeBorss.colors.textMuted)
                     }
                 } else {
-                    PreviewPane(p, epg[p.epgChannelId]) { nav.navigate(Routes.player(p.streamUrl, p.name)) }
+                    // Bandeau bas : nom + émission + plein écran (à droite de la liste)
+                    Row(
+                        Modifier.align(Alignment.BottomStart).fillMaxWidth()
+                            .padding(start = 376.dp, end = 20.dp, bottom = 18.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(p.name, style = MaterialTheme.typography.titleMedium, color = Color.White,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            epg[p.epgChannelId]?.let {
+                                Text(it, style = MaterialTheme.typography.bodySmall, color = LeBorss.colors.accent,
+                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Button(onClick = { nav.navigate(Routes.player(p.streamUrl, p.name)) },
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent)) {
+                            Text("Plein écran")
+                        }
+                    }
                 }
             }
         }
     }
 }
 
+/** Lecteur plein écran (sans contrôles) utilisé comme fond du mode liste. */
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
-private fun PreviewPane(ch: ChannelEntity, now: String?, onWatch: () -> Unit) {
+private fun FullPlayer(ch: ChannelEntity) {
     val c = container(); val ctx = LocalContext.current
     val player = remember(ch.streamUrl) {
         val http = DefaultHttpDataSource.Factory()
@@ -192,19 +232,17 @@ private fun PreviewPane(ch: ChannelEntity, now: String?, onWatch: () -> Unit) {
             .build().apply { setMediaItem(MediaItem.fromUri(ch.streamUrl)); prepare(); playWhenReady = true }
     }
     DisposableEffect(ch.streamUrl) { onDispose { player.release() } }
-    Column(Modifier.fillMaxSize()) {
-        AndroidView(factory = { PlayerView(it).apply { this.player = player; useController = false } },
-            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f))
-        Column(Modifier.padding(16.dp)) {
-            Text(ch.name, style = MaterialTheme.typography.titleLarge, color = LeBorss.colors.text)
-            if (now != null) Text(now, style = MaterialTheme.typography.bodyMedium, color = LeBorss.colors.accent)
-            Spacer(Modifier.height(12.dp))
-            Button(onClick = onWatch, colors = ButtonDefaults.buttonColors(
-                containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent)) {
-                Text("Plein écran")
+    AndroidView(
+        factory = {
+            PlayerView(it).apply {
+                this.player = player
+                useController = false
+                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+                setBackgroundColor(android.graphics.Color.BLACK)
             }
-        }
-    }
+        },
+        modifier = Modifier.fillMaxSize(),
+    )
 }
 
 @Composable

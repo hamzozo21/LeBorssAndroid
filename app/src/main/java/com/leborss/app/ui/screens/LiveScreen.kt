@@ -85,6 +85,9 @@ fun LiveScreen(nav: NavController) {
         if (listMode && preview == null) preview = shown.firstOrNull()
     }
 
+    val kids = c.settings.bool("kids_mode", false)
+    val shownF = if (kids) shown.filterNot { com.leborss.app.ui.Kids.adult(it.name) || com.leborss.app.ui.Kids.adult(it.groupName) } else shown
+    val countsF = if (kids) counts.filterNot { com.leborss.app.ui.Kids.adult(it.category) } else counts
     Row(Modifier.fillMaxSize()) {
         // Volet gauche : catégories + compteurs
         Column(Modifier.width(240.dp).fillMaxHeight().background(LeBorss.colors.surface)) {
@@ -111,7 +114,7 @@ fun LiveScreen(nav: NavController) {
             LazyColumn(Modifier.fillMaxSize()) {
                 item { CatRow(FAVS, favSet.size, selected == FAVS) { selected = FAVS } }
                 item { CatRow(ALL, total, selected == ALL) { selected = ALL } }
-                items(counts, key = { it.category }) { gc ->
+                items(countsF, key = { it.category }) { gc ->
                     CatRow(gc.category, gc.count, selected == gc.category) { selected = gc.category }
                 }
             }
@@ -132,7 +135,7 @@ fun LiveScreen(nav: NavController) {
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        gridItems(shown, key = { it.id }) { ch ->
+                        gridItems(shownF, key = { it.id }) { ch ->
                             ChannelTile(ch, epg[ch.epgChannelId], ch.id in favIds, showLogos, showNumbers,
                                 { scope.launch { c.channelRepo.toggleFavorite(ch.id, ch.id in favIds) } },
                                 { nav.navigate(Routes.player(ch.streamUrl, ch.name)) })
@@ -143,7 +146,7 @@ fun LiveScreen(nav: NavController) {
         } else {
             // Mode liste + aperçu
             LazyColumn(Modifier.width(300.dp).fillMaxHeight().background(LeBorss.colors.bg)) {
-                items(shown, key = { it.id }) { ch ->
+                items(shownF, key = { it.id }) { ch ->
                     ChannelRow(ch, epg[ch.epgChannelId], ch.id in favIds, selected = preview?.id == ch.id,
                         onClick = { preview = ch })
                 }

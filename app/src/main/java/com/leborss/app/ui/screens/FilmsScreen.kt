@@ -22,8 +22,11 @@ fun FilmsScreen(nav: NavController) {
             else -> c.channelRepo.moviesByCategory(sid, cat!!)
         }
     }.collectAsState(initial = emptyList())
-    CatalogLayout("Films", categories, cat, { cat = it },
-        movies.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
+    val kids = c.settings.bool("kids_mode", false)
+    val cats = if (kids) categories.filterNot { com.leborss.app.ui.Kids.adult(it.name) } else categories
+    val mv = movies.filterNot { kids && (com.leborss.app.ui.Kids.adult(it.category) || com.leborss.app.ui.Kids.adult(it.title)) }
+    CatalogLayout("Films", cats, cat, { cat = it },
+        mv.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
         nav.navigate(Routes.movieDetail(id))
     }
 }

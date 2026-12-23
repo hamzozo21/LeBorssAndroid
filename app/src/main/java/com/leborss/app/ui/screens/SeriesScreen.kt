@@ -22,8 +22,11 @@ fun SeriesScreen(nav: NavController) {
             else -> c.channelRepo.seriesByCategory(sid, cat!!)
         }
     }.collectAsState(initial = emptyList())
-    CatalogLayout("Séries", categories, cat, { cat = it },
-        series.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
-        series.firstOrNull { it.id == id }?.let { nav.navigate(Routes.seriesDetail(it.seriesRef, it.title)) }
+    val kids = c.settings.bool("kids_mode", false)
+    val cats = if (kids) categories.filterNot { com.leborss.app.ui.Kids.adult(it.name) } else categories
+    val sv = series.filterNot { kids && (com.leborss.app.ui.Kids.adult(it.category) || com.leborss.app.ui.Kids.adult(it.title)) }
+    CatalogLayout("Séries", cats, cat, { cat = it },
+        sv.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
+        sv.firstOrNull { it.id == id }?.let { nav.navigate(Routes.seriesDetail(it.seriesRef, it.title)) }
     }
 }

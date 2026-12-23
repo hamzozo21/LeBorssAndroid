@@ -284,6 +284,46 @@ fun ParametresScreen(nav: NavController) {
     val enabled = c.settings.bool("parental_on", false)
     var pin by remember { mutableStateOf("") }
     var saved by remember { mutableStateOf<String?>(null) }
+
+    // --- Mode enfant ---
+    val kidsOn = c.settings.bool("kids_mode", false)
+    val savedPin = c.settings.get("parental_pin", "")
+    var askExit by remember { mutableStateOf(false) }
+    GroupLabel("Mode enfant")
+    RowShell(onClick = {
+        if (!kidsOn) c.settings.setBool("kids_mode", true)
+        else if (savedPin.isBlank()) c.settings.setBool("kids_mode", false) else askExit = true
+    }) {
+        Box(Modifier.weight(1f)) { TitleCol("Mode enfant", "Masque les contenus adultes partout") }
+        Switch(checked = kidsOn, onCheckedChange = { on ->
+            if (on) c.settings.setBool("kids_mode", true)
+            else if (savedPin.isBlank()) c.settings.setBool("kids_mode", false) else askExit = true
+        })
+    }
+    if (askExit) {
+        var p by remember { mutableStateOf("") }
+        var err by remember { mutableStateOf(false) }
+        AlertDialog(
+            onDismissRequest = { askExit = false },
+            containerColor = LeBorss.colors.surface,
+            title = { Text("Quitter le mode enfant", color = LeBorss.colors.text) },
+            text = {
+                Column {
+                    LeField(p, { if (it.length <= 4 && it.all(Char::isDigit)) { p = it; err = false } },
+                        "Code PIN", password = true, keyboard = KeyboardType.NumberPassword)
+                    if (err) Text("Code incorrect", color = LeBorss.colors.danger,
+                        style = MaterialTheme.typography.labelMedium)
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    if (p == savedPin) { c.settings.setBool("kids_mode", false); askExit = false }
+                    else err = true
+                }) { Text("Valider") }
+            },
+            dismissButton = { TextButton({ askExit = false }) { Text("Annuler") } })
+    }
+    GroupLabel("Verrouillage")
     SwitchRow(c, "Activer le contrôle parental", "parental_on", false)
     if (enabled) {
         Text("Définir ou changer le code PIN (4 chiffres).", color = LeBorss.colors.textMuted,
@@ -292,7 +332,7 @@ fun ParametresScreen(nav: NavController) {
             password = true, keyboard = KeyboardType.NumberPassword)
         Spacer(Modifier.height(8.dp))
         PrimaryButton("Enregistrer le PIN", enabled = pin.length == 4) {
-            scope.launch { c.db.settingDao().put(SettingEntity("parental_pin", pin)); saved = "PIN enregistré."; pin = "" }
+            scope.launch { c.settings.set("parental_pin", pin); saved = "PIN enregistré."; pin = "" }
         }
         saved?.let { Text(it, color = LeBorss.colors.success, modifier = Modifier.padding(top = 8.dp)) }
         GroupLabel("PIN requis pour")

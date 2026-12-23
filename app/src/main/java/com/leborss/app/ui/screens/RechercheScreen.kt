@@ -56,6 +56,10 @@ fun RechercheScreen(nav: NavController) {
         if (sid == null || qt.length < 2) emptyFlow() else c.channelRepo.searchSeries(sid, qt)
     }.collectAsState(initial = emptyList())
 
+    val kids = c.settings.bool("kids_mode", false)
+    val moviesF = if (kids) movies.filterNot { com.leborss.app.ui.Kids.adult(it.category) || com.leborss.app.ui.Kids.adult(it.title) } else movies
+    val seriesF = if (kids) series.filterNot { com.leborss.app.ui.Kids.adult(it.category) || com.leborss.app.ui.Kids.adult(it.title) } else series
+    val channelsF = if (kids) channels.filterNot { com.leborss.app.ui.Kids.adult(it.name) || com.leborss.app.ui.Kids.adult(it.groupName) } else channels
     Column(Modifier.fillMaxSize()) {
         Text("Rechercher", style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text,
             modifier = Modifier.padding(16.dp))
@@ -81,21 +85,21 @@ fun RechercheScreen(nav: NavController) {
             }
         } else {
             LazyColumn(Modifier.fillMaxSize().padding(top = 8.dp)) {
-                if (movies.isNotEmpty()) item {
-                    PosterRail("Films", movies.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
+                if (moviesF.isNotEmpty()) item {
+                    PosterRail("Films", moviesF.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
                         nav.navigate(Routes.movieDetail(id))
                     }
                 }
-                if (series.isNotEmpty()) item {
-                    PosterRail("Séries", series.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
-                        series.firstOrNull { it.id == id }?.let { nav.navigate(Routes.seriesDetail(it.seriesRef, it.title)) }
+                if (seriesF.isNotEmpty()) item {
+                    PosterRail("Séries", seriesF.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
+                        seriesF.firstOrNull { it.id == id }?.let { nav.navigate(Routes.seriesDetail(it.seriesRef, it.title)) }
                     }
                 }
-                if (channels.isNotEmpty()) {
+                if (channelsF.isNotEmpty()) {
                     item { Text("Chaînes", style = MaterialTheme.typography.titleLarge, color = LeBorss.colors.text,
                         modifier = Modifier.padding(start = 16.dp, top = 18.dp, bottom = 8.dp)) }
-                    items(channels.size) { i ->
-                        val ch = channels[i]
+                    items(channelsF.size) { i ->
+                        val ch = channelsF[i]
                         Row(Modifier.fillMaxWidth().clickable { nav.navigate(Routes.player(ch.streamUrl, ch.name)) }
                             .padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                             AsyncImage(model = ch.logo, contentDescription = null, modifier = Modifier.size(36.dp))

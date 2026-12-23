@@ -56,7 +56,8 @@ fun LiveScreen(nav: NavController) {
     val scope = rememberCoroutineScope()
     val showLogos = c.settings.bool("show_logos", true)
     val showNumbers = c.settings.bool("show_numbers", true)
-    var listMode by rememberSaveable { mutableStateOf(false) }
+    // Mémorisé entre les pages (et au redémarrage) : on retrouve son mode liste/grille.
+    val listMode = c.settings.bool("live_list_mode", false)
 
     val sourceId by produceState(initialValue = com.leborss.app.ui.HomeCache.sourceId) { value = c.channelRepo.activeSource()?.id?.also { com.leborss.app.ui.HomeCache.sourceId = it } }
     val counts by remember(sourceId) {
@@ -133,7 +134,7 @@ fun LiveScreen(nav: NavController) {
                     ),
                     modifier = Modifier.weight(1f),
                 )
-                IconButton(onClick = { listMode = !listMode }) {
+                IconButton(onClick = { c.settings.setBool("live_list_mode", !listMode) }) {
                     Icon(if (listMode) Icons.Filled.GridView else Icons.Filled.ViewList,
                         contentDescription = "Mode d'affichage", tint = LeBorss.colors.accent)
                 }

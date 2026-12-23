@@ -87,6 +87,8 @@ fun LiveScreen(nav: NavController) {
     LaunchedEffect(shown, listMode) {
         if (listMode && preview == null) preview = shown.firstOrNull()
     }
+    // La chaîne mise en avant devient le fond live partagé de toute l'appli.
+    LaunchedEffect(preview) { preview?.let { com.leborss.app.ui.LivePreview.channel = it } }
 
     val kids = c.settings.bool("kids_mode", false)
     val frFirst = c.settings.bool("fr_first", false)
@@ -99,6 +101,10 @@ fun LiveScreen(nav: NavController) {
     val shownF = if (frFirst && (selected == ALL || selected == FAVS))
         shownFiltered.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.groupName) || com.leborss.app.ui.Fr.isFrench(it.name) }
     else shownFiltered
+    // Fond live par défaut si aucune chaîne encore sélectionnée.
+    LaunchedEffect(shownF) {
+        if (com.leborss.app.ui.LivePreview.channel == null) com.leborss.app.ui.LivePreview.channel = shownF.firstOrNull()
+    }
     val countsK0 = if (kids) counts.filterNot { com.leborss.app.ui.Kids.adult(it.category) } else counts
     val countsK = countsK0.filterNot { it.category in hidden }
     val liveOrder = com.leborss.app.ui.CatOrder.parse(c.settings.get("order_live", ""))
@@ -167,11 +173,10 @@ fun LiveScreen(nav: NavController) {
                 }
             }
         } else {
-            // Mode liste : la chaîne joue en fond (dans la zone contenu), la liste flotte par-dessus.
-            Box(Modifier.weight(1f).fillMaxHeight().background(Color.Black)) {
+            // Mode liste : la chaîne joue en fond PARTAGÉ (scaffold), la liste flotte par-dessus.
+            Box(Modifier.weight(1f).fillMaxHeight()) {
                 val p = preview
-                if (p != null) FullPlayer(p)
-                // Liste par-dessus la vidéo, opacité réglable
+                // Liste par-dessus la vidéo de fond, opacité réglable
                 Box(Modifier.fillMaxHeight().width(340.dp).background(LeBorss.colors.bg.copy(alpha = listAlpha))) {
                     LazyColumn(Modifier.fillMaxSize()) {
                         items(shownF, key = { it.id }) { ch ->

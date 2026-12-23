@@ -24,6 +24,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import kotlinx.coroutines.flow.first
 import com.leborss.app.R
 import com.leborss.app.ui.theme.LeBorss
 import com.leborss.app.ui.tvFocus
@@ -45,10 +46,29 @@ fun HomeScaffold(nav: NavController) {
     // Focus initial sur le menu : la télécommande a un point de départ à l'ouverture.
     val railFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { railFocus.requestFocus() } }
-    // Opacité du menu (révèle le fond sombre de l'app ; jamais blanc, aucun fond clair derrière)
+    // Opacité du menu (révèle la chaîne live en fond ; jamais blanc, plus d'effet verre)
     val railAlpha = com.leborss.app.ui.LivePreview.frac(
         com.leborss.app.ui.container().settings.get("op_rail", "100 %"))
-    Row(Modifier.fillMaxSize().background(LeBorss.colors.bg)) {
+    // Chaîne live diffusée EN FOND de toute l'appli (style NexTv) : c'est elle qui
+    // apparaît quand on baisse l'opacité des panneaux, sur n'importe quelle page.
+    val liveCh = com.leborss.app.ui.LivePreview.channel
+    val cont = com.leborss.app.ui.container()
+    LaunchedEffect(Unit) {
+        if (com.leborss.app.ui.LivePreview.channel == null) runCatching {
+            val sid = cont.channelRepo.activeSource()?.id
+            if (sid != null) {
+                val list = cont.channelRepo.filteredChannels(sid, null, "").first()
+                com.leborss.app.ui.LivePreview.channel = list.firstOrNull()
+            }
+        }
+    }
+    Box(Modifier.fillMaxSize().background(LeBorss.colors.bg)) {
+      if (liveCh != null) {
+        FullPlayer(liveCh)
+        // Voile sombre : garde les panneaux lisibles et évite tout rendu « lavé ».
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f)))
+      }
+      Row(Modifier.fillMaxSize()) {
         // Barre latérale maison : toujours visible, défilable si l'écran est court
         Column(
             Modifier.width(60.dp).fillMaxHeight()
@@ -87,6 +107,7 @@ fun HomeScaffold(nav: NavController) {
                 Dest.PARAMETRES -> ParametresScreen(nav)
             }
         }
+      }
     }
 }
 

@@ -133,5 +133,6 @@
             android:screenOrientation="landscape"
             android:supportsPictureInPicture="true"
             android:launchMode="singleTop"/>
+        <receiver android:name=".data.ReminderReceiver" android:exported="false"/>
     </application>
 </manifest>

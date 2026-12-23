@@ -11,6 +11,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.ClosedCaption
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.Forward10
@@ -273,6 +274,24 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
             }
             Text(currentTitle, color = Color.White, style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(start = 4.dp))
+            IconButton(onClick = {
+                // Ouvrir le flux dans VLC (ou un lecteur externe au choix).
+                val uri = android.net.Uri.parse(currentUrl)
+                val vlc = android.content.Intent(android.content.Intent.ACTION_VIEW).apply {
+                    setDataAndTypeAndNormalize(uri, "video/*")
+                    setPackage("org.videolan.vlc")
+                    putExtra("title", currentTitle)
+                    addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+                val ok = runCatching { context.startActivity(vlc); true }.getOrDefault(false)
+                if (!ok) runCatching {
+                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW)
+                        .setDataAndType(uri, "video/*")
+                        .addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                }
+            }) {
+                Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = "Lecteur externe (VLC)", tint = Color.White)
+            }
             IconButton(onClick = {
                 val act = context as? android.app.Activity
                 if (act != null && android.os.Build.VERSION.SDK_INT >= 26)

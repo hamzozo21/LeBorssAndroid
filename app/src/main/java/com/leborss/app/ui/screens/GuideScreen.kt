@@ -2,6 +2,9 @@ package com.leborss.app.ui.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -30,8 +33,10 @@ private const val MIN_W = 4f                 // dp par minute
 private val LABEL_W = 150.dp
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 fun GuideScreen(nav: NavController) {
     val c = container()
+    val ctx = LocalContext.current
     val sourceId by produceState(initialValue = com.leborss.app.ui.HomeCache.sourceId) { value = c.channelRepo.activeSource()?.id?.also { com.leborss.app.ui.HomeCache.sourceId = it } }
     val channels by remember(sourceId) {
         sourceId?.let { c.channelRepo.filteredChannels(it, null, "") } ?: emptyFlow()
@@ -112,6 +117,19 @@ fun GuideScreen(nav: NavController) {
                     GuideRow(
                         ch, progs[ch.epgChannelId].orEmpty(), windowStart, totalW, hScroll, tf,
                         labelAlpha = com.leborss.app.ui.LivePreview.frac(c.settings.get("op_cat_guide", "80 %")),
+                        onRemind = { p ->
+                            if (android.os.Build.VERSION.SDK_INT >= 33)
+                                runCatching {
+                                    (ctx as? android.app.Activity)?.let { a ->
+                                        androidx.core.app.ActivityCompat.requestPermissions(
+                                            a, arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 55)
+                                    }
+                                }
+                            val ok = com.leborss.app.data.Reminders.schedule(ctx, p.startAt, ch.name, p.title, ch.streamUrl)
+                            android.widget.Toast.makeText(ctx,
+                                if (ok) "Rappel programmé : ${p.title}" else "Impossible de programmer le rappel",
+                                android.widget.Toast.LENGTH_SHORT).show()
+                        },
                         onLive = { nav.navigate(Routes.player(ch.streamUrl, ch.name)) },
                         onReplay = { p ->
                             scope.launch {
@@ -127,10 +145,12 @@ fun GuideScreen(nav: NavController) {
 }
 
 @Composable
+@OptIn(ExperimentalFoundationApi::class)
 private fun GuideRow(
     ch: ChannelEntity, programmes: List<EpgProgrammeEntity>, windowStart: Long,
     totalW: androidx.compose.ui.unit.Dp, hScroll: androidx.compose.foundation.ScrollState,
-    tf: SimpleDateFormat, labelAlpha: Float, onLive: () -> Unit, onReplay: (EpgProgrammeEntity) -> Unit,
+    tf: SimpleDateFormat, labelAlpha: Float,
+    onRemind: (EpgProgrammeEntity) -> Unit, onLive: () -> Unit, onReplay: (EpgProgrammeEntity) -> Unit,
 ) {
     val now = System.currentTimeMillis()
     Row(Modifier.height(60.dp).padding(vertical = 2.dp)) {
@@ -158,17 +178,21 @@ private fun GuideRow(
                     if (w > 1f) {
                         val isNow = now in p.startAt until p.stopAt
                         val isPast = p.stopAt <= now
+                        val isFuture = p.startAt > now
                         Surface(
                             color = if (isNow) LeBorss.colors.accent else LeBorss.colors.surface,
                             shape = RoundedCornerShape(6.dp),
                             modifier = Modifier.offset(x = (startMin * MIN_W).dp)
                                 .width((w * MIN_W).dp).fillMaxHeight().padding(1.dp)
-                                .clickable { if (isPast) onReplay(p) else onLive() },
+                                .combinedClickable(
+                                    onClick = { if (isPast) onReplay(p) else onLive() },
+                                    onLongClick = { if (isFuture) onRemind(p) },
+                                ),
                         ) {
                             Column(Modifier.padding(horizontal = 6.dp, vertical = 4.dp)) {
                                 Text(p.title, color = if (isNow) LeBorss.colors.onAccent else LeBorss.colors.text,
                                     style = MaterialTheme.typography.labelMedium, maxLines = 1)
-                                Text((if (isPast) "⟲ " else "") + tf.format(Date(p.startAt)),
+                                Text((if (isPast) "⟲ " else if (isFuture) "🔔 " else "") + tf.format(Date(p.startAt)),
                                     color = if (isNow) LeBorss.colors.onAccent
                                         else if (isPast) LeBorss.colors.accent else LeBorss.colors.textMuted,
                                     style = MaterialTheme.typography.labelMedium, maxLines = 1)

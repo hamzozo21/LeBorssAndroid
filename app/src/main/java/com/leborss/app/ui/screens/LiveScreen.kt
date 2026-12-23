@@ -108,7 +108,7 @@ fun LiveScreen(nav: NavController) {
         countsOrd.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.category) } else countsOrd
 
     // Opacités réglables des panneaux (actives en mode liste : la vidéo passe derrière).
-    val catAlpha = if (listMode) com.leborss.app.ui.LivePreview.frac(c.settings.get("op_cat_live", "80 %")) else 1f
+    val catAlpha = com.leborss.app.ui.LivePreview.frac(c.settings.get("op_cat_live", "80 %"))
     val listAlpha = if (listMode) com.leborss.app.ui.LivePreview.frac(c.settings.get("op_list", "80 %")) else 1f
     // Pilote le lecteur de fond (rendu par le Scaffold, derrière le menu + les panneaux).
     LaunchedEffect(listMode) { com.leborss.app.ui.LivePreview.active = listMode }

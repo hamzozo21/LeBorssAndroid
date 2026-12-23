@@ -41,7 +41,8 @@ class MainActivity : ComponentActivity() {
             val scale = when (sizeName) { "Petite" -> 0.9f; "Grande" -> 1.15f; "Très grande" -> 1.3f; else -> 1f }
             val pct = c.settings.get("ui_opacity", "0 %").filter { it.isDigit() }.toIntOrNull() ?: 0
             val surfaceAlpha = (1f - pct / 100f).coerceIn(0.2f, 1f)
-            LeBorssTheme(accent = accent, onAccent = onAccent, textScale = scale, surfaceAlpha = surfaceAlpha) {
+            val glass = c.settings.bool("glass", false)
+            LeBorssTheme(accent = accent, onAccent = onAccent, textScale = scale, surfaceAlpha = surfaceAlpha, glass = glass) {
                 Surface(modifier = Modifier.fillMaxSize(), color = LeBorss.colors.bg) {
                     AppNav()
                 }

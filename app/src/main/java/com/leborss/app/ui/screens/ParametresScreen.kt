@@ -257,6 +257,7 @@ fun ParametresScreen(nav: NavController) {
         "L'icône d'accueil suit la couleur (appliquée quand tu quittes l'app)")
     SelectRow(c, "Taille du texte", "text_size", listOf("Petite", "Moyenne", "Grande", "Très grande"), "Moyenne")
     SelectRow(c, "Transparence de l'interface", "ui_opacity", listOf("0 %", "25 %", "50 %", "75 %"), "0 %")
+    SwitchRow(c, "Effet verre (translucide)", "glass", false, "Panneaux givrés façon verre")
     GroupLabel("Contenu")
     SwitchRow(c, "Contenu français en premier", "fr_first", false,
         "Chaînes, films et séries FR en tête des listes")

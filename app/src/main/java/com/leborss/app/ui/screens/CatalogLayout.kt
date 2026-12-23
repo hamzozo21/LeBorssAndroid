@@ -4,9 +4,11 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -20,6 +22,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import com.leborss.app.data.MovieMeta
@@ -28,7 +31,8 @@ import com.leborss.app.ui.container
 import com.leborss.app.ui.theme.LeBorss
 import com.leborss.app.ui.tvFocus
 
-/** Films/Séries façon 1.3.4 : volet catégories à gauche + hero + grille à droite. */
+/** Films/Séries responsive : barre de catégories + grosses affiches sur mobile,
+ *  deux volets sur grand écran / TV. */
 @Composable
 fun CatalogLayout(
     title: String,
@@ -38,10 +42,66 @@ fun CatalogLayout(
     items: List<BrowseItem>,
     onOpen: (Long) -> Unit,
 ) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val wide = maxWidth >= 620.dp
+        if (wide) WideCatalog(title, categories, selected, onSelect, items, onOpen)
+        else NarrowCatalog(title, categories, selected, onSelect, items, onOpen)
+    }
+}
+
+/* ---------------- Mobile : une colonne, grosses affiches ---------------- */
+
+@Composable
+private fun NarrowCatalog(
+    title: String, categories: List<CategoryCount>, selected: String?,
+    onSelect: (String?) -> Unit, items: List<BrowseItem>, onOpen: (Long) -> Unit,
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(3),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 20.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        // Barre de catégories (pleine largeur)
+        item(span = { GridItemSpan(maxLineSpan) }) {
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                item { CatChip("Derniers ajouts", null, selected == null) { onSelect(null) } }
+                items(categories) { cat -> CatChip(cat.name, cat.count, selected == cat.name) { onSelect(cat.name) } }
+            }
+        }
+        if (items.isEmpty()) {
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Box(Modifier.fillMaxWidth().padding(40.dp), contentAlignment = Alignment.Center) {
+                    Text("Aucun contenu", color = LeBorss.colors.textMuted)
+                }
+            }
+        } else {
+            val featured = items.first()
+            item(span = { GridItemSpan(maxLineSpan) }) { CatalogHero(featured) { onOpen(featured.id) } }
+            item(span = { GridItemSpan(maxLineSpan) }) {
+                Text(selected ?: "Derniers ajouts", style = MaterialTheme.typography.titleLarge,
+                    color = LeBorss.colors.text,
+                    modifier = Modifier.padding(start = 12.dp, top = 10.dp, bottom = 2.dp))
+            }
+            gridItems(items, key = { it.id }) { item -> PosterCell(item, onOpen) }
+        }
+    }
+}
+
+/* ---------------- Grand écran / TV : deux volets ---------------- */
+
+@Composable
+private fun WideCatalog(
+    title: String, categories: List<CategoryCount>, selected: String?,
+    onSelect: (String?) -> Unit, items: List<BrowseItem>, onOpen: (Long) -> Unit,
+) {
     Row(Modifier.fillMaxSize()) {
-        // Volet catégories
         LazyColumn(
-            Modifier.width(190.dp).fillMaxHeight().background(LeBorss.colors.surface),
+            Modifier.width(220.dp).fillMaxHeight().background(LeBorss.colors.surface),
             contentPadding = PaddingValues(vertical = 12.dp),
         ) {
             item {
@@ -51,7 +111,6 @@ fun CatalogLayout(
             item { CatRow("Derniers ajouts", null, selected == null) { onSelect(null) } }
             items(categories) { cat -> CatRow(cat.name, cat.count, selected == cat.name) { onSelect(cat.name) } }
         }
-        // Contenu
         Column(Modifier.weight(1f).fillMaxHeight()) {
             if (items.isEmpty()) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -59,61 +118,71 @@ fun CatalogLayout(
                 }
             } else {
                 val featured = items.first()
-                CatalogHero(featured) { onOpen(featured.id) }
-                Text(selected ?: "Derniers ajouts", style = MaterialTheme.typography.titleLarge,
-                    color = LeBorss.colors.text, modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 8.dp))
                 LazyVerticalGrid(
-                    columns = GridCells.Adaptive(110.dp),
-                    modifier = Modifier.weight(1f),
-                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                    columns = GridCells.Adaptive(132.dp),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    items(items, key = { it.id }) { item ->
-                        Column(Modifier.tvFocus(RoundedCornerShape(10.dp)).clickable { onOpen(item.id) }) {
-                            Box {
-                                AsyncImage(
-                                    model = item.poster, contentDescription = item.title,
-                                    contentScale = ContentScale.Crop,
-                                    modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(10.dp)),
-                                )
-                                RatingBadge(item.rating, Modifier.align(Alignment.BottomStart))
-                            }
-                            Spacer(Modifier.height(4.dp))
-                            Text(item.title, style = MaterialTheme.typography.labelMedium,
-                                color = LeBorss.colors.text, maxLines = 2)
-                        }
+                    item(span = { GridItemSpan(maxLineSpan) }) { CatalogHero(featured) { onOpen(featured.id) } }
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        Text(selected ?: "Derniers ajouts", style = MaterialTheme.typography.titleLarge,
+                            color = LeBorss.colors.text, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
                     }
+                    gridItems(items, key = { it.id }) { item -> PosterCell(item, onOpen) }
                 }
             }
         }
     }
 }
 
-/** Hero avec chips (année · genre · durée · note) façon Atlas Pro. */
+/* ---------------- Cellule affiche ---------------- */
+
+@Composable
+private fun PosterCell(item: BrowseItem, onOpen: (Long) -> Unit) {
+    Column(Modifier.padding(horizontal = 2.dp).tvFocus(RoundedCornerShape(12.dp)).clickable { onOpen(item.id) }) {
+        Box {
+            AsyncImage(
+                model = item.poster, contentDescription = item.title, contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)),
+            )
+            RatingBadge(item.rating, Modifier.align(Alignment.BottomStart))
+        }
+        Spacer(Modifier.height(5.dp))
+        Text(item.title, style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.text,
+            maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp))
+    }
+}
+
+/* ---------------- Hero avec chips ---------------- */
+
 @Composable
 private fun CatalogHero(item: BrowseItem, onPlay: () -> Unit) {
     val c = container()
     val meta by produceState<MovieMeta?>(initialValue = null, item.id) {
         value = runCatching { c.channelRepo.getMovie(item.id)?.let { c.channelRepo.movieMeta(it) } }.getOrNull()
     }
-    Box(Modifier.fillMaxWidth().height(250.dp).clickable { onPlay() }) {
+    Box(Modifier.fillMaxWidth().height(230.dp).clickable { onPlay() }) {
         AsyncImage(model = meta?.backdrop ?: item.poster, contentDescription = item.title,
             contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(
-            Brush.verticalGradient(listOf(Color.Transparent, LeBorss.colors.bg))))
+            Brush.verticalGradient(0.3f to Color.Transparent, 1f to LeBorss.colors.bg)))
         Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
-            Text(item.title, style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text, maxLines = 2)
+            Text(item.title, style = MaterialTheme.typography.headlineSmall, color = LeBorss.colors.text,
+                maxLines = 2, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 (item.rating ?: meta?.rating)?.takeIf { it.isNotBlank() }?.let { HeroChip("★ $it") }
                 meta?.year?.takeIf { it.isNotBlank() }?.let { HeroChip(it) }
-                meta?.genre?.takeIf { it.isNotBlank() }?.let { HeroChip(it.take(22)) }
+                meta?.genre?.takeIf { it.isNotBlank() }?.let { HeroChip(it.take(20)) }
                 meta?.duration?.takeIf { it.isNotBlank() }?.let { HeroChip(it) }
             }
             Spacer(Modifier.height(8.dp))
             Button(onClick = onPlay, colors = ButtonDefaults.buttonColors(
-                containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent)) { Text("Lecture") }
+                containerColor = LeBorss.colors.accent, contentColor = LeBorss.colors.onAccent)) {
+                Text("▶  Lecture", fontWeight = FontWeight.SemiBold)
+            }
         }
     }
 }
@@ -127,17 +196,33 @@ private fun HeroChip(text: String) {
 }
 
 @Composable
+private fun CatChip(name: String, count: Int?, selected: Boolean, onClick: () -> Unit) {
+    Surface(
+        color = if (selected) LeBorss.colors.accent else LeBorss.colors.surface2,
+        shape = RoundedCornerShape(50),
+        modifier = Modifier.tvFocus(RoundedCornerShape(50)).clickable(onClick = onClick),
+    ) {
+        Text(
+            if (count != null) "$name  $count" else name,
+            color = if (selected) LeBorss.colors.onAccent else LeBorss.colors.textMuted,
+            style = MaterialTheme.typography.labelMedium, maxLines = 1,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+        )
+    }
+}
+
+@Composable
 private fun CatRow(name: String, count: Int?, selected: Boolean, onClick: () -> Unit) {
-    val bg = if (selected) LeBorss.colors.surface2 else androidx.compose.ui.graphics.Color.Transparent
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).background(bg)
+        Modifier.fillMaxWidth().clickable(onClick = onClick)
+            .background(if (selected) LeBorss.colors.accent.copy(alpha = 0.16f) else Color.Transparent)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(name, style = MaterialTheme.typography.bodyMedium,
             color = if (selected) LeBorss.colors.accent else LeBorss.colors.text,
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1,
-            modifier = Modifier.weight(1f, fill = false))
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (count != null) {
             Spacer(Modifier.width(8.dp))
             Text("$count", style = MaterialTheme.typography.labelMedium, color = LeBorss.colors.textMuted)

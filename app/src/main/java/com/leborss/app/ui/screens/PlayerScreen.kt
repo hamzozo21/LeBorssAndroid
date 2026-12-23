@@ -22,6 +22,7 @@ import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.Stop
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.media3.common.C
@@ -129,6 +130,16 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
     var seekFlash by remember { mutableStateOf(0) }   // -1 recul, +1 avance, 0 rien
     LaunchedEffect(seekFlash) { if (seekFlash != 0) { kotlinx.coroutines.delay(650); seekFlash = 0 } }
 
+    // Gestes volume (droite) / luminosité (gauche).
+    val audio = remember { context.getSystemService(android.content.Context.AUDIO_SERVICE) as android.media.AudioManager }
+    val maxVol = remember { audio.getStreamMaxVolume(android.media.AudioManager.STREAM_MUSIC).coerceAtLeast(1) }
+    var volLevel by remember { mutableStateOf(audio.getStreamVolume(android.media.AudioManager.STREAM_MUSIC).toFloat()) }
+    var brightness by remember {
+        mutableStateOf(((context as? android.app.Activity)?.window?.attributes?.screenBrightness ?: 0.5f).let { if (it < 0f) 0.5f else it })
+    }
+    var gestureHud by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(gestureHud) { if (gestureHud != null) { kotlinx.coroutines.delay(700); gestureHud = null } }
+
     // État de lecture pour les contrôles maison.
     var isPlaying by remember { mutableStateOf(true) }
     var position by remember { mutableStateOf(0L) }
@@ -165,6 +176,31 @@ fun PlayerScreen(url: String, title: String, onBack: () -> Unit = {}) {
                     },
                 )
             })
+        // Glissement vertical : gauche = luminosité, droite = volume
+        Box(Modifier.fillMaxSize().pointerInput(Unit) {
+            detectVerticalDragGestures { change, dragAmount ->
+                val h = size.height.coerceAtLeast(1)
+                val frac = -dragAmount / h * 1.4f   // vers le haut = augmente
+                if (change.position.x < size.width / 2f) {
+                    brightness = (brightness + frac).coerceIn(0.02f, 1f)
+                    (context as? android.app.Activity)?.let { a ->
+                        val lp = a.window.attributes; lp.screenBrightness = brightness; a.window.attributes = lp
+                    }
+                    gestureHud = "Luminosité ${(brightness * 100).toInt()} %"
+                } else {
+                    volLevel = (volLevel + frac * maxVol).coerceIn(0f, maxVol.toFloat())
+                    audio.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, volLevel.toInt(), 0)
+                    gestureHud = "Volume ${((volLevel / maxVol) * 100).toInt()} %"
+                }
+            }
+        })
+        gestureHud?.let { hud ->
+            Surface(color = Color.Black.copy(alpha = 0.55f), shape = RoundedCornerShape(12.dp),
+                modifier = Modifier.align(Alignment.Center)) {
+                Text(hud, color = Color.White, style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.padding(horizontal = 18.dp, vertical = 10.dp))
+            }
+        }
         if (seekFlash != 0) {
             val fwd = seekFlash > 0
             Box(

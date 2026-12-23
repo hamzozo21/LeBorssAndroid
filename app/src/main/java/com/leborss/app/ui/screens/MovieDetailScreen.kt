@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.compose.ui.draw.blur
 import coil.compose.AsyncImage
 import com.leborss.app.data.MovieMeta
 import com.leborss.app.data.db.MovieEntity
@@ -68,8 +69,9 @@ fun MovieDetailScreen(nav: NavController, movieId: Long) {
     BoxWithConstraints(Modifier.fillMaxSize().background(LeBorss.colors.bg).graphicsLayer { alpha = appear.value }) {
         val wide = maxWidth >= 620.dp
         AsyncImage(model = backdrop, contentDescription = m.title,
-            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(LeBorss.colors.bg.copy(alpha = 0.76f)))
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().blur(30.dp))
+        Box(Modifier.fillMaxSize().background(LeBorss.colors.bg.copy(alpha = 0.72f)))
         Box(Modifier.fillMaxSize().background(
             Brush.horizontalGradient(0f to LeBorss.colors.bg, 0.55f to LeBorss.colors.bg.copy(alpha = 0.6f), 1f to Color.Transparent)))
 

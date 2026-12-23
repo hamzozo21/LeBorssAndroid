@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.compose.ui.draw.blur
 import coil.compose.AsyncImage
 import com.leborss.app.data.xtream.XtreamClient
 import com.leborss.app.ui.container
@@ -90,8 +91,8 @@ fun SeriesDetailScreen(nav: NavController, seriesRef: Long, title: String) {
         val wide = maxWidth >= 620.dp
         // Fond plein écran assombri
         AsyncImage(model = backdrop, contentDescription = title,
-            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        Box(Modifier.fillMaxSize().background(LeBorss.colors.bg.copy(alpha = 0.78f)))
+            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(30.dp))
+        Box(Modifier.fillMaxSize().background(LeBorss.colors.bg.copy(alpha = 0.72f)))
         Box(Modifier.fillMaxSize().background(
             Brush.horizontalGradient(0f to LeBorss.colors.bg, 0.55f to LeBorss.colors.bg.copy(alpha = 0.6f), 1f to Color.Transparent)))
 

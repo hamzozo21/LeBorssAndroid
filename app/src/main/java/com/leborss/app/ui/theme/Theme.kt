@@ -22,6 +22,7 @@ fun LeBorssTheme(
     accent: Color = Mint,
     onAccent: Color = OnMint,
     textScale: Float = 1f,
+    surfaceAlpha: Float = 1f,
     content: @Composable () -> Unit,
 ) {
     val scheme = darkColorScheme(
@@ -31,7 +32,11 @@ fun LeBorssTheme(
         surfaceVariant = Surface2, onSurfaceVariant = TextMuted,
         error = Danger,
     )
-    val colors = LeBorssColors(accent = accent, onAccent = onAccent)
+    val colors = LeBorssColors(
+        accent = accent, onAccent = onAccent,
+        surface = SurfaceCard.copy(alpha = surfaceAlpha),
+        surface2 = Surface2.copy(alpha = surfaceAlpha),
+    )
     val d = LocalDensity.current
     CompositionLocalProvider(
         LocalLeBorssColors provides colors,

@@ -27,6 +27,7 @@ import com.leborss.app.data.license.LicenseState
 import com.leborss.app.ui.components.LeField
 import com.leborss.app.ui.components.PrimaryButton
 import com.leborss.app.ui.container
+import com.leborss.app.ui.tvFocus
 import com.leborss.app.ui.nav.Routes
 import com.leborss.app.ui.theme.AccentChoices
 import com.leborss.app.ui.theme.LeBorss
@@ -57,7 +58,7 @@ fun ParametresScreen(nav: NavController) {
                 Text(s.label, color = if (selected) LeBorss.colors.accent else LeBorss.colors.text,
                     fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
                     style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.fillMaxWidth().clickable { sec = s }
+                    modifier = Modifier.fillMaxWidth().tvFocus().clickable { sec = s }
                         .background(if (selected) LeBorss.colors.surface2 else Color.Transparent)
                         .padding(horizontal = 16.dp, vertical = 12.dp))
             }
@@ -97,7 +98,7 @@ fun ParametresScreen(nav: NavController) {
 
 @Composable private fun RowShell(onClick: (() -> Unit)?, content: @Composable RowScope.() -> Unit) {
     Row(
-        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+        Modifier.fillMaxWidth().then(if (onClick != null) Modifier.tvFocus().clickable { onClick() } else Modifier)
             .padding(vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically, content = content)
     Divider(color = LeBorss.colors.border, thickness = 0.5.dp)

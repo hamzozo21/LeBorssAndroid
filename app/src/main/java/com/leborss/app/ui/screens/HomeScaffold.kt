@@ -14,6 +14,8 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
@@ -40,6 +42,9 @@ private enum class Dest(val label: String, val icon: ImageVector) {
 @Composable
 fun HomeScaffold(nav: NavController) {
     var dest by rememberSaveable { mutableStateOf(Dest.ACCUEIL) }
+    // Focus initial sur le menu : la télécommande a un point de départ à l'ouverture.
+    val railFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { railFocus.requestFocus() } }
     Row(Modifier.fillMaxSize().background(LeBorss.colors.bg)) {
         // Barre latérale maison : toujours visible, défilable si l'écran est court
         Column(
@@ -60,7 +65,10 @@ fun HomeScaffold(nav: NavController) {
                 colorFilter = filter,
                 modifier = Modifier.padding(vertical = 10.dp).height(46.dp),
             )
-            Dest.entries.forEach { d -> RailItem(d, dest == d) { dest = d } }
+            Dest.entries.forEach { d ->
+                RailItem(d, dest == d,
+                    modifier = if (d == Dest.ACCUEIL) Modifier.focusRequester(railFocus) else Modifier) { dest = d }
+            }
             Spacer(Modifier.height(8.dp))
         }
         Box(Modifier.weight(1f).fillMaxHeight()) {
@@ -79,10 +87,10 @@ fun HomeScaffold(nav: NavController) {
 }
 
 @Composable
-private fun RailItem(d: Dest, selected: Boolean, onClick: () -> Unit) {
+private fun RailItem(d: Dest, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val fg = if (selected) LeBorss.colors.accent else LeBorss.colors.textMuted
     Column(
-        Modifier.fillMaxWidth().tvFocus(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 10.dp),
+        modifier.fillMaxWidth().tvFocus(RoundedCornerShape(12.dp)).clickable(onClick = onClick).padding(vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(

@@ -94,11 +94,11 @@ fun LiveScreen(nav: NavController) {
     }
     val countsK0 = if (kids) counts.filterNot { com.leborss.app.ui.Kids.adult(it.category) } else counts
     val countsK = countsK0.filterNot { it.category in hidden }
-    val countsFr = if (c.settings.bool("fr_first", false))
-        countsK.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.category) } else countsK
     val liveOrder = com.leborss.app.ui.CatOrder.parse(c.settings.get("order_live", ""))
-    val countsF = if (liveOrder.isNotEmpty())
-        com.leborss.app.ui.CatOrder.apply(countsFr, liveOrder) { it.category } else countsFr
+    val countsOrd = if (liveOrder.isNotEmpty())
+        com.leborss.app.ui.CatOrder.apply(countsK, liveOrder) { it.category } else countsK
+    val countsF = if (c.settings.bool("fr_first", false))
+        countsOrd.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.category) } else countsOrd
     Row(Modifier.fillMaxSize()) {
         // Volet gauche : catégories + compteurs
         Column(Modifier.width(240.dp).fillMaxHeight().background(LeBorss.colors.surface)) {

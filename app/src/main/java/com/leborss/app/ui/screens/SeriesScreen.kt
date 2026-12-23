@@ -25,8 +25,8 @@ fun SeriesScreen(nav: NavController) {
     val kids = c.settings.bool("kids_mode", false)
     val frFirst = c.settings.bool("fr_first", false)
     var cats = if (kids) categories.filterNot { com.leborss.app.ui.Kids.adult(it.name) } else categories
-    if (frFirst) cats = cats.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.name) }
     com.leborss.app.ui.CatOrder.parse(c.settings.get("order_series", "")).let { o -> if (o.isNotEmpty()) cats = com.leborss.app.ui.CatOrder.apply(cats, o) { it.name } }
+    if (frFirst) cats = cats.sortedByDescending { com.leborss.app.ui.Fr.isFrench(it.name) }
     val hidden = com.leborss.app.ui.HiddenCats.set(c.settings.get("hidden_series", ""))
     cats = cats.filterNot { it.name in hidden }
     val sv = series.filterNot {

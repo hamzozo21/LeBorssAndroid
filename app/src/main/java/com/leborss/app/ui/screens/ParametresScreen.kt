@@ -134,7 +134,7 @@ fun ParametresScreen(nav: NavController) {
             title = { Text(title, color = LeBorss.colors.text) },
             containerColor = LeBorss.colors.surface,
             text = {
-                Column {
+                Column(Modifier.heightIn(max = 300.dp).verticalScroll(rememberScrollState())) {
                     options.forEach { o ->
                         Row(Modifier.fillMaxWidth().clickable { st.settings.set(key, o); open = false }
                             .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -31,6 +31,7 @@ import com.leborss.app.data.db.CategoryCount
 import com.leborss.app.ui.container
 import com.leborss.app.ui.theme.LeBorss
 import com.leborss.app.ui.card3d
+import com.leborss.app.ui.clickableScale
 import com.leborss.app.ui.tvFocus
 
 /** Films/Séries responsive : barre de catégories + grosses affiches sur mobile,
@@ -153,8 +154,18 @@ private fun WideCatalog(
         }
         Column(Modifier.weight(1f).fillMaxHeight()) {
             if (items.isEmpty()) {
-                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    Text("Aucun contenu", color = LeBorss.colors.textMuted)
+                // Skeletons pendant le chargement (au lieu d'un écran vide/spinner).
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(132.dp),
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(16.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    gridItems(List(12) { it }) {
+                        com.leborss.app.ui.SkeletonBox(
+                            Modifier.fillMaxWidth().aspectRatio(2f / 3f), corner = 12)
+                    }
                 }
             } else {
                 val featured = items.first()
@@ -193,7 +204,8 @@ private fun WideCatalog(
 
 @Composable
 private fun PosterCell(item: BrowseItem, series: Boolean, onOpen: (Long) -> Unit, isNew: Boolean = false) {
-    Column(Modifier.padding(horizontal = 2.dp).tvFocus(RoundedCornerShape(12.dp)).clickable { onOpen(item.id) }) {
+    Column(Modifier.padding(horizontal = 2.dp).tvFocus(RoundedCornerShape(12.dp))
+        .clickableScale { onOpen(item.id) }) {
         Box {
             PosterImage(item.poster, item.title, series,
                 Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)))

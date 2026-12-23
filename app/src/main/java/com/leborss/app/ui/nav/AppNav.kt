@@ -1,5 +1,10 @@
 package com.leborss.app.ui.nav
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -12,7 +17,15 @@ import java.net.URLDecoder
 @Composable
 fun AppNav() {
     val nav = rememberNavController()
-    NavHost(navController = nav, startDestination = Routes.SPLASH) {
+    NavHost(
+        navController = nav,
+        startDestination = Routes.SPLASH,
+        // Transitions « premium » : ouverture en fondu + léger zoom, retour inverse.
+        enterTransition = { fadeIn(tween(240)) + scaleIn(initialScale = 0.96f, animationSpec = tween(240)) },
+        exitTransition = { fadeOut(tween(160)) },
+        popEnterTransition = { fadeIn(tween(200)) },
+        popExitTransition = { fadeOut(tween(200)) + scaleOut(targetScale = 0.96f, animationSpec = tween(200)) },
+    ) {
         composable(Routes.SPLASH) { SplashScreen(nav) }
         composable(Routes.LICENSE) { LicenseScreen(nav) }
         composable(Routes.ADD_XTREAM) { AddXtreamScreen(nav) }

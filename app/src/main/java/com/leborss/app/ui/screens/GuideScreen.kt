@@ -41,7 +41,21 @@ fun GuideScreen(nav: NavController) {
     var windowStart by remember { mutableStateOf(floor30(System.currentTimeMillis())) }
     val windowEnd = windowStart + WINDOW_MIN * 60_000L
 
-    val progs by produceState(initialValue = emptyMap<String, List<EpgProgrammeEntity>>(), windowStart, channels.size) {
+    var reload by remember { mutableStateOf(0) }
+    var epgStatus by remember { mutableStateOf<String?>(null) }
+    // Charge l'EPG automatiquement s'il est vide (téléchargement long possible).
+    LaunchedEffect(sourceId) {
+        if (sourceId == null) return@LaunchedEffect
+        val n = runCatching { c.channelRepo.epgCount() }.getOrDefault(0)
+        if (n == 0) {
+            epgStatus = "Mise à jour de l'EPG en cours… (ça peut prendre jusqu'à 1 min)"
+            val after = runCatching { c.channelRepo.refreshEpgNow() }.getOrDefault(0)
+            epgStatus = if (after == 0) "EPG indisponible pour cette source." else null
+            reload++
+        }
+    }
+
+    val progs by produceState(initialValue = emptyMap<String, List<EpgProgrammeEntity>>(), windowStart, channels.size, reload) {
         value = runCatching { c.channelRepo.epgWindow(windowStart, windowEnd) }.getOrDefault(emptyMap())
     }
 
@@ -57,6 +71,10 @@ fun GuideScreen(nav: NavController) {
             CtrlBtn("◄ 30 min") { windowStart -= 30 * 60_000L }
             CtrlBtn("Maintenant") { windowStart = floor30(System.currentTimeMillis()) }
             CtrlBtn("30 min ►") { windowStart += 30 * 60_000L }
+        }
+        epgStatus?.let {
+            Text(it, color = LeBorss.colors.accent, style = MaterialTheme.typography.labelMedium,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp))
         }
         Spacer(Modifier.height(8.dp))
         // En-tête temps

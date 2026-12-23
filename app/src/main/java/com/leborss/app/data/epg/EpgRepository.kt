@@ -6,15 +6,22 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import java.util.concurrent.TimeUnit
 
 class EpgRepository(
     private val db: AppDatabase,
     private val http: OkHttpClient,
 ) {
+    // Le XMLTV peut être volumineux (plusieurs milliers de chaînes) : délais longs.
+    private val epgHttp: OkHttpClient = http.newBuilder()
+        .readTimeout(120, TimeUnit.SECONDS)
+        .callTimeout(240, TimeUnit.SECONDS)
+        .build()
+
     /** Récupère le XMLTV complet du serveur Xtream et le stocke. */
     suspend fun refreshFromXtream(server: String, user: String, pass: String) = withContext(Dispatchers.IO) {
         val url = "${server.trimEnd('/')}/xmltv.php?username=$user&password=$pass"
-        http.newCall(Request.Builder().url(url).build()).execute().use { resp ->
+        epgHttp.newCall(Request.Builder().url(url).build()).execute().use { resp ->
             if (!resp.isSuccessful) return@withContext
             val stream = resp.body?.byteStream() ?: return@withContext
             val list = XmltvParser.parse(stream)

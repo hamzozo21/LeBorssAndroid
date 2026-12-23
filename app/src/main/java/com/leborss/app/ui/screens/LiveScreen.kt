@@ -119,21 +119,8 @@ fun LiveScreen(nav: NavController) {
     Row(Modifier.fillMaxSize()) {
         // Volet gauche : catégories + compteurs
         Column(Modifier.width(186.dp).fillMaxHeight().background(LeBorss.colors.surface.copy(alpha = catAlpha))) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(
-                    value = query, onValueChange = { query = it },
-                    placeholder = { Text("Rechercher", style = MaterialTheme.typography.bodyMedium) },
-                    leadingIcon = { Icon(Icons.Filled.Search, null, tint = LeBorss.colors.textMuted) },
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = LeBorss.colors.accent,
-                        unfocusedBorderColor = LeBorss.colors.borderInput,
-                        focusedTextColor = LeBorss.colors.text, unfocusedTextColor = LeBorss.colors.text,
-                        cursorColor = LeBorss.colors.accent,
-                    ),
-                    modifier = Modifier.weight(1f),
-                )
+            Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp),
+                horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = { c.settings.setBool("live_list_mode", !listMode) }) {
                     Icon(if (listMode) Icons.Filled.GridView else Icons.Filled.ViewList,
                         contentDescription = "Mode d'affichage", tint = LeBorss.colors.accent)

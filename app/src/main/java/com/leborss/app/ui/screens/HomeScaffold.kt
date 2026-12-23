@@ -50,7 +50,18 @@ fun HomeScaffold(nav: NavController) {
     val railAlpha = if (live.active)
         com.leborss.app.ui.LivePreview.frac(com.leborss.app.ui.container().settings.get("op_rail", "100 %")) else 1f
     Box(Modifier.fillMaxSize().background(LeBorss.colors.bg)) {
-        if (live.active) live.channel?.let { FullPlayer(it) }
+        if (live.active) {
+            val ch = live.channel
+            if (ch != null) {
+                FullPlayer(ch)
+            } else live.imageUrl?.let { url ->
+                coil.compose.AsyncImage(model = url, contentDescription = null,
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize())
+                // Voile uniforme pour garder le texte lisible ; l'opacité des panneaux révèle le fond
+                Box(Modifier.fillMaxSize().background(LeBorss.colors.bg.copy(alpha = 0.5f)))
+            }
+        }
         Row(Modifier.fillMaxSize()) {
         // Barre latérale maison : toujours visible, défilable si l'écran est court
         Column(

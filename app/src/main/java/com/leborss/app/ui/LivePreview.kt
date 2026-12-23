@@ -11,8 +11,9 @@ import com.leborss.app.data.db.ChannelEntity
  * panneaux puissent avoir une opacité réglable et laisser voir la vidéo.
  */
 object LivePreview {
-    var channel by mutableStateOf<ChannelEntity?>(null)
-    var active by mutableStateOf(false)   // vrai en Live + mode liste
+    var channel by mutableStateOf<ChannelEntity?>(null)   // vidéo live en fond
+    var imageUrl by mutableStateOf<String?>(null)         // image de fond (Films/Séries)
+    var active by mutableStateOf(false)   // vrai quand un fond doit s'afficher
 
     /** Convertit un réglage "80 %" en fraction 0..1. */
     fun frac(value: String): Float =

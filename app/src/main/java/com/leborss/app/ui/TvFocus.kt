@@ -11,6 +11,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
@@ -39,6 +41,19 @@ fun Modifier.tvFocus(shape: Shape = RoundedCornerShape(12.dp)): Modifier = compo
         .then(if (focused) Modifier.border(2.dp, accent, shape) else Modifier)
 }
 
-/** Ombre/relief permanent d'une carte (profondeur même sans focus). */
+/**
+ * Relief 3D permanent, lisible sur fond sombre : légère ombre portée + bord
+ * biseauté (haut éclairé, bas assombri) qui donne du volume à la carte.
+ */
 fun Modifier.card3d(shape: Shape = RoundedCornerShape(12.dp)): Modifier =
-    this.shadow(elevation = 6.dp, shape = shape, clip = false)
+    this
+        .shadow(elevation = 8.dp, shape = shape, clip = false)
+        .border(
+            width = 1.dp,
+            brush = Brush.verticalGradient(
+                0f to Color.White.copy(alpha = 0.28f),
+                0.45f to Color.White.copy(alpha = 0.05f),
+                1f to Color.Black.copy(alpha = 0.35f),
+            ),
+            shape = shape,
+        )

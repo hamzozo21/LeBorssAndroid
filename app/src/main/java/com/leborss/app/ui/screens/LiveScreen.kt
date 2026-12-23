@@ -232,15 +232,10 @@ private fun FullPlayer(ch: ChannelEntity) {
             .build().apply { setMediaItem(MediaItem.fromUri(ch.streamUrl)); prepare(); playWhenReady = true }
     }
     DisposableEffect(ch.streamUrl) { onDispose { player.release() } }
+    // TextureView (et non PlayerView/SurfaceView) : se compose correctement SOUS la liste,
+    // sinon la vidéo s'affiche en noir derrière les éléments Compose superposés.
     AndroidView(
-        factory = {
-            PlayerView(it).apply {
-                this.player = player
-                useController = false
-                resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
-                setBackgroundColor(android.graphics.Color.BLACK)
-            }
-        },
+        factory = { android.view.TextureView(it).apply { player.setVideoTextureView(this) } },
         modifier = Modifier.fillMaxSize(),
     )
 }

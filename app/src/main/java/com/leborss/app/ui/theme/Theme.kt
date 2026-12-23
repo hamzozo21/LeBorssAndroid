@@ -34,12 +34,8 @@ fun LeBorssTheme(
         surfaceVariant = Surface2, onSurfaceVariant = TextMuted,
         error = Danger,
     )
-    val colors = if (glass) LeBorssColors(
-        bg = bg, accent = accent, onAccent = onAccent,
-        surface = Color(0x1FFFFFFF),   // blanc translucide ~12 %
-        surface2 = Color(0x2EFFFFFF),  // blanc translucide ~18 %
-        border = Color(0x33FFFFFF),
-    ) else LeBorssColors(
+    // Effet verre supprimé : panneaux toujours sombres (jamais blancs).
+    val colors = LeBorssColors(
         bg = bg, accent = accent, onAccent = onAccent,
         surface = SurfaceCard.copy(alpha = surfaceAlpha),
         surface2 = Surface2.copy(alpha = surfaceAlpha),

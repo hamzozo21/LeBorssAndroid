@@ -68,7 +68,31 @@ class ChannelRepository(
         return id
     }
 
+    /** Détecte un serveur Xtream caché derrière une URL get.php (username/password dans l'URL). */
+    private data class XtCreds(val server: String, val user: String, val pass: String)
+    private fun xtreamCredsFromUrl(url: String?): XtCreds? {
+        if (url == null || !url.contains("get.php", ignoreCase = true)) return null
+        return runCatching {
+            val uri = java.net.URI(url)
+            val host = uri.host ?: return null
+            val port = if (uri.port > 0) ":${uri.port}" else ""
+            val server = "${uri.scheme}://$host$port"
+            val q = (uri.rawQuery ?: "").split("&").mapNotNull {
+                val i = it.indexOf('='); if (i < 0) null
+                else it.substring(0, i) to java.net.URLDecoder.decode(it.substring(i + 1), "UTF-8")
+            }.toMap()
+            val user = q["username"] ?: return null
+            val pass = q["password"] ?: return null
+            XtCreds(server, user, pass)
+        }.getOrNull()
+    }
+
     suspend fun addM3u(name: String, url: String): Long = withContext(Dispatchers.IO) {
+        // Si l'URL get.php cache un serveur Xtream, on passe par l'API (vrais titres, affiches, saisons).
+        xtreamCredsFromUrl(url)?.let { cr ->
+            if (runCatching { xtream.authenticate(cr.server, cr.user, cr.pass) }.isSuccess)
+                return@withContext addXtream(name, cr.server, cr.user, cr.pass)
+        }
         val now = System.currentTimeMillis()
         val id = db.sourceDao().insert(
             SourceEntity(
@@ -130,7 +154,23 @@ class ChannelRepository(
     suspend fun reloadActiveSource(): Int = withContext(Dispatchers.IO) {
         val s = db.sourceDao().active() ?: return@withContext 0
         when (s.type) {
-            "m3u" -> s.url?.let { fillFromM3u(s.id, it) } ?: 0
+            "m3u" -> {
+                // Upgrade M3U get.php -> Xtream API (classification propre comme TiviMate)
+                val cr = xtreamCredsFromUrl(s.url)
+                if (cr != null && runCatching { xtream.authenticate(cr.server, cr.user, cr.pass) }.isSuccess) {
+                    val channels = xtream.loadLive(s.id, cr.server, cr.user, cr.pass)
+                    db.channelDao().replaceLive(s.id, channels)
+                    runCatching {
+                        val movies = xtream.loadVod(s.id, cr.server, cr.user, cr.pass)
+                        val series = xtream.loadSeries(s.id, cr.server, cr.user, cr.pass)
+                        db.vodDao().replaceVod(s.id, movies, series)
+                    }
+                    db.sourceDao().update(s.copy(type = "xtream", server = cr.server,
+                        username = cr.user, password = cr.pass, updatedAt = System.currentTimeMillis()))
+                    runCatching { epgRepo.refreshFromXtream(cr.server, cr.user, cr.pass) }
+                    -1
+                } else s.url?.let { fillFromM3u(s.id, it) } ?: 0
+            }
             "xtream" -> {
                 val srv = s.server; val usr = s.username; val pwd = s.password
                 if (srv != null && usr != null && pwd != null) runCatching {

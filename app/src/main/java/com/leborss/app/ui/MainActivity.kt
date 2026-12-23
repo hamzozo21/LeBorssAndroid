@@ -31,9 +31,24 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() { super.onStop(); syncIcon() }
 
+    private fun applyImmersive() {
+        // Plein écran immersif (look TiviMate) : barres système masquées, réapparaissent au swipe.
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
+        val ctrl = androidx.core.view.WindowInsetsControllerCompat(window, window.decorView)
+        ctrl.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        ctrl.systemBarsBehavior =
+            androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+    }
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) applyImmersive()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         syncIcon()
+        applyImmersive()
         val c = (applicationContext as PlayerApp).container
         setContent {
             // Lectures observées : changer l'accent / la taille recompose le thème en direct.

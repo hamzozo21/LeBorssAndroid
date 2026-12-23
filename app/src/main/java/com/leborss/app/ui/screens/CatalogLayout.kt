@@ -134,8 +134,25 @@ private fun WideCatalog(
     title: String, categories: List<CategoryCount>, selected: String?,
     onSelect: (String?) -> Unit, items: List<BrowseItem>, series: Boolean, onOpen: (Long) -> Unit,
 ) {
-    val catAlpha = com.leborss.app.ui.LivePreview.frac(container().settings.get("op_cat", "100 %"))
-    Row(Modifier.fillMaxSize()) {
+    val c = container()
+    val catAlpha = com.leborss.app.ui.LivePreview.frac(c.settings.get("op_cat", "100 %"))
+    // Affiche du contenu mis en avant = fond plein écran : révélée quand on baisse
+    // l'opacité des panneaux (menu/catégories). Assombrie pour rester lisible.
+    val featuredId = items.firstOrNull()?.id
+    val heroBg by produceState<String?>(initialValue = null, featuredId) {
+        value = featuredId?.let { id ->
+            runCatching { c.channelRepo.getMovie(id)?.let { c.channelRepo.movieMeta(it)?.backdrop } }.getOrNull()
+        } ?: items.firstOrNull()?.poster
+    }
+    Box(Modifier.fillMaxSize()) {
+      val bgImg = heroBg ?: items.firstOrNull()?.poster
+      if (bgImg != null) {
+          AsyncImage(model = bgImg, contentDescription = null, contentScale = ContentScale.Crop,
+              alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
+          Box(Modifier.fillMaxSize().background(
+              Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.45f), 1f to Color.Black.copy(alpha = 0.78f))))
+      }
+      Row(Modifier.fillMaxSize()) {
         LazyColumn(
             Modifier.width(178.dp).fillMaxHeight().background(com.leborss.app.ui.theme.SurfaceCard.copy(alpha = catAlpha)),
             contentPadding = PaddingValues(vertical = 12.dp),
@@ -182,6 +199,7 @@ private fun WideCatalog(
                 }
             }
         }
+      }
     }
 }
 
@@ -218,7 +236,7 @@ private fun WideHero(item: BrowseItem, onOpen: () -> Unit) {
     }
     Box(Modifier.fillMaxWidth().height(260.dp).clip(RoundedCornerShape(14.dp)).clickable { onOpen() }) {
         AsyncImage(model = meta?.backdrop ?: item.poster, contentDescription = item.title,
-            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            contentScale = ContentScale.Crop, alignment = Alignment.TopCenter, modifier = Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(
             Brush.horizontalGradient(0f to LeBorss.colors.bg, 0.5f to LeBorss.colors.bg.copy(alpha = 0.55f), 1f to Color.Transparent)))
         Box(Modifier.fillMaxSize().background(

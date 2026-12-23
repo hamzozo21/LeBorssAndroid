@@ -57,8 +57,10 @@ fun HomeScaffold(nav: NavController) {
         if (com.leborss.app.ui.LivePreview.channel == null) runCatching {
             val sid = cont.channelRepo.activeSource()?.id
             if (sid != null) {
-                val list = cont.channelRepo.filteredChannels(sid, null, "").first()
-                com.leborss.app.ui.LivePreview.channel = list.firstOrNull()
+                // attend la première liste non vide (les chaînes se chargent au démarrage)
+                val list = cont.channelRepo.filteredChannels(sid, null, "").first { it.isNotEmpty() }
+                if (com.leborss.app.ui.LivePreview.channel == null)
+                    com.leborss.app.ui.LivePreview.channel = list.firstOrNull()
             }
         }
     }

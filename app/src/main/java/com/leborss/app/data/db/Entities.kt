@@ -99,3 +99,9 @@ data class WatchHistoryEntity(
     val position: Long = 0,
     val duration: Long = 0,
 )
+
+@androidx.room.Entity(tableName = "poster_cache")
+data class PosterCacheEntity(
+    @androidx.room.PrimaryKey val title: String,
+    val url: String,
+)

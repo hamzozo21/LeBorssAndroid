@@ -78,3 +78,10 @@ interface HistoryDao {
     fun recent(): kotlinx.coroutines.flow.Flow<List<WatchHistoryEntity>>
     @androidx.room.Query("DELETE FROM watch_history") suspend fun clear()
 }
+
+@androidx.room.Dao
+interface PosterDao {
+    @androidx.room.Query("SELECT url FROM poster_cache WHERE title = :t") suspend fun get(t: String): String?
+    @androidx.room.Insert(onConflict = androidx.room.OnConflictStrategy.REPLACE)
+    suspend fun put(e: PosterCacheEntity)
+}

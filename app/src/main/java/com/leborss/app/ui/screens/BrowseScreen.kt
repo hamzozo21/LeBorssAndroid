@@ -128,7 +128,7 @@ fun NumberedRail(title: String, items: List<BrowseItem>, onOpen: (Long) -> Unit)
                     )
                     Box(Modifier.offset(x = (-14).dp)) {
                         AsyncImage(
-                            model = item.poster, contentDescription = item.title,
+                            model = resolvePoster(item.poster, item.title, false), contentDescription = item.title,
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.width(104.dp).height(156.dp).clip(RoundedCornerShape(12.dp)),
                         )
@@ -154,7 +154,7 @@ private fun PosterCard(item: BrowseItem, onOpen: (Long) -> Unit) {
     Column(Modifier.width(120.dp).tvFocus(RoundedCornerShape(12.dp)).clickable { onOpen(item.id) }) {
         Box {
             AsyncImage(
-                model = item.poster, contentDescription = item.title,
+                model = resolvePoster(item.poster, item.title, false), contentDescription = item.title,
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.width(120.dp).height(180.dp).clip(RoundedCornerShape(12.dp)),
             )

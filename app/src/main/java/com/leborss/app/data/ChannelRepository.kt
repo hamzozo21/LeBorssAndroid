@@ -22,6 +22,7 @@ class ChannelRepository(
     private val http: OkHttpClient,
     private val epgRepo: EpgRepository,
     private val stalker: StalkerClient,
+    private val cinemeta: com.leborss.app.data.meta.CinemetaClient,
 ) {
     suspend fun activeSource(): SourceEntity? = db.sourceDao().active()
 
@@ -198,6 +199,29 @@ class ChannelRepository(
         const val BATCH = 2000
         val VOD_WORDS = listOf("vod", "film", "movie", "cinema", "ciné", "serie", "série", "séries",
             "saison", "season", "replay")
+    }
+
+    // Jaquettes auto (Cinemeta) avec cache en base
+    private val POSTER_TAGS = Regex("(?i)\\b(FHD|UHD|HD|SD|4K|MULTI|VF|VFF|VOSTFR|VOST|FRENCH|TRUEFRENCH|DUB|HEVC|H265|X265|H264|X264|AAC|DOLBY)\\b")
+    private fun cleanTitle(s: String): String {
+        var t = s
+        t = t.replace(Regex("\\(.*?\\)"), " ")
+        t = t.replace(Regex("\\[.*?\\]"), " ")
+        t = t.replace(Regex("(?i)\\bS\\d{1,2}\\s*E\\d{1,2}\\b"), " ")
+        t = t.replace(Regex("(?i)\\bsaison\\s*\\d+"), " ")
+        t = t.replace(POSTER_TAGS, " ")
+        t = t.replace("\"", " ").replace("'", " ")
+        t = t.replace(Regex("[|•\\-_]+"), " ")
+        t = t.replace(Regex("\\s+"), " ").trim()
+        return t
+    }
+    suspend fun posterFor(rawTitle: String, preferSeries: Boolean): String? = withContext(Dispatchers.IO) {
+        val t = cleanTitle(rawTitle)
+        if (t.length < 2) return@withContext null
+        db.posterDao().get(t)?.let { return@withContext it.ifBlank { null } }
+        val url = cinemeta.poster(t, preferSeries) ?: cinemeta.poster(t, !preferSeries)
+        runCatching { db.posterDao().put(com.leborss.app.data.db.PosterCacheEntity(t, url ?: "")) }
+        url
     }
 
     // Historique « Continuer à regarder »

@@ -40,13 +40,25 @@ fun CatalogLayout(
     selected: String?,
     onSelect: (String?) -> Unit,
     items: List<BrowseItem>,
+    series: Boolean = false,
     onOpen: (Long) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val wide = maxWidth >= 620.dp
-        if (wide) WideCatalog(title, categories, selected, onSelect, items, onOpen)
-        else NarrowCatalog(title, categories, selected, onSelect, items, onOpen)
+        if (wide) WideCatalog(title, categories, selected, onSelect, items, series, onOpen)
+        else NarrowCatalog(title, categories, selected, onSelect, items, series, onOpen)
     }
+}
+
+/** Jaquette : celle fournie par la liste, sinon récupérée (Cinemeta) et mise en cache. */
+@Composable
+fun resolvePoster(poster: String?, title: String, series: Boolean): String? {
+    if (!poster.isNullOrBlank()) return poster
+    val c = container()
+    val url by produceState<String?>(initialValue = null, title) {
+        value = runCatching { c.channelRepo.posterFor(title, series) }.getOrNull()
+    }
+    return url
 }
 
 /* ---------------- Mobile : une colonne, grosses affiches ---------------- */
@@ -54,7 +66,7 @@ fun CatalogLayout(
 @Composable
 private fun NarrowCatalog(
     title: String, categories: List<CategoryCount>, selected: String?,
-    onSelect: (String?) -> Unit, items: List<BrowseItem>, onOpen: (Long) -> Unit,
+    onSelect: (String?) -> Unit, items: List<BrowseItem>, series: Boolean, onOpen: (Long) -> Unit,
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
@@ -87,7 +99,7 @@ private fun NarrowCatalog(
                     color = LeBorss.colors.text,
                     modifier = Modifier.padding(start = 12.dp, top = 10.dp, bottom = 2.dp))
             }
-            gridItems(items, key = { it.id }) { item -> PosterCell(item, onOpen) }
+            gridItems(items, key = { it.id }) { item -> PosterCell(item, series, onOpen) }
         }
     }
 }
@@ -97,7 +109,7 @@ private fun NarrowCatalog(
 @Composable
 private fun WideCatalog(
     title: String, categories: List<CategoryCount>, selected: String?,
-    onSelect: (String?) -> Unit, items: List<BrowseItem>, onOpen: (Long) -> Unit,
+    onSelect: (String?) -> Unit, items: List<BrowseItem>, series: Boolean, onOpen: (Long) -> Unit,
 ) {
     Row(Modifier.fillMaxSize()) {
         LazyColumn(
@@ -128,7 +140,7 @@ private fun WideCatalog(
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    gridItems(items, key = { it.id }) { item -> PosterCell(item, onOpen) }
+                    gridItems(items, key = { it.id }) { item -> PosterCell(item, series, onOpen) }
                 }
             }
         }
@@ -138,11 +150,11 @@ private fun WideCatalog(
 /* ---------------- Cellule affiche ---------------- */
 
 @Composable
-private fun PosterCell(item: BrowseItem, onOpen: (Long) -> Unit) {
+private fun PosterCell(item: BrowseItem, series: Boolean, onOpen: (Long) -> Unit) {
     Column(Modifier.padding(horizontal = 2.dp).tvFocus(RoundedCornerShape(12.dp)).clickable { onOpen(item.id) }) {
         Box {
             AsyncImage(
-                model = item.poster, contentDescription = item.title, contentScale = ContentScale.Crop,
+                model = resolvePoster(item.poster, item.title, series), contentDescription = item.title, contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(12.dp)),
             )
             RatingBadge(item.rating, Modifier.align(Alignment.BottomStart))

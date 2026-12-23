@@ -34,7 +34,7 @@ fun SeriesScreen(nav: NavController) {
             (it.category != null && it.category in hidden)
     }
     CatalogLayout("Séries", cats, cat, { cat = it },
-        sv.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }) { id ->
+        sv.map { BrowseItem(it.id, it.title, it.poster, it.category, it.rating) }, series = true) { id ->
         sv.firstOrNull { it.id == id }?.let { s ->
             if (!s.streamUrl.isNullOrBlank()) nav.navigate(Routes.player(s.streamUrl, s.title))
             else nav.navigate(Routes.seriesDetail(s.seriesRef, s.title))

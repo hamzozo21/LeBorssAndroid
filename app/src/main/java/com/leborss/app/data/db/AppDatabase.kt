@@ -11,9 +11,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
     entities = [
         SourceEntity::class, ChannelGroupEntity::class, ChannelEntity::class,
         EpgProgrammeEntity::class, FavoriteEntity::class, SettingEntity::class,
-        MovieEntity::class, SeriesEntity::class, WatchHistoryEntity::class,
+        MovieEntity::class, SeriesEntity::class, WatchHistoryEntity::class, PosterCacheEntity::class,
     ],
-    version = 8,
+    version = 9,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -24,6 +24,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun vodDao(): VodDao
     abstract fun epgDao(): EpgDao
     abstract fun historyDao(): HistoryDao
+    abstract fun posterDao(): PosterDao
 
     companion object {
         private val MIGRATION_4_5 = object : Migration(4, 5) {
@@ -51,12 +52,17 @@ abstract class AppDatabase : RoomDatabase() {
                 db.execSQL("ALTER TABLE source ADD COLUMN epgUrl TEXT")
             }
         }
+        private val MIGRATION_8_9 = object : Migration(8, 9) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("CREATE TABLE IF NOT EXISTS poster_cache (title TEXT NOT NULL PRIMARY KEY, url TEXT NOT NULL)")
+            }
+        }
 
         @Volatile private var INSTANCE: AppDatabase? = null
         fun get(context: Context): AppDatabase = INSTANCE ?: synchronized(this) {
             INSTANCE ?: Room.databaseBuilder(
                 context.applicationContext, AppDatabase::class.java, "leborss.db"
-            ).addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8).fallbackToDestructiveMigration().build().also { INSTANCE = it }
+            ).addMigrations(MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7, MIGRATION_7_8, MIGRATION_8_9).fallbackToDestructiveMigration().build().also { INSTANCE = it }
         }
     }
 }

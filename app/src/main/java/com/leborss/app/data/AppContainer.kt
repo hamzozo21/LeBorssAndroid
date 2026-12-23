@@ -33,8 +33,9 @@ class AppContainer(context: Context) {
 
     val xtream = XtreamClient(http, json)
     val stalker = com.leborss.app.data.stalker.StalkerClient(http, json)
+    val cinemeta = com.leborss.app.data.meta.CinemetaClient(http, json)
 
     val licenseRepo = LicenseRepository(db.settingDao())
     val epgRepo = EpgRepository(db, http)
-    val channelRepo = ChannelRepository(db, xtream, http, epgRepo, stalker)
+    val channelRepo = ChannelRepository(db, xtream, http, epgRepo, stalker, cinemeta)
 }

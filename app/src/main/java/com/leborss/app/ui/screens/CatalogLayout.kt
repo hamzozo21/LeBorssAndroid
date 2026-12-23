@@ -55,16 +55,12 @@ fun CatalogLayout(
  *  l'affiche fournie et on ne cherche que si elle manque. Résultats mis en cache. */
 @Composable
 fun resolvePoster(poster: String?, title: String, series: Boolean): String? {
-    val c = container()
-    if (series) {
-        val url by produceState<String?>(initialValue = poster, title) {
-            value = runCatching { c.channelRepo.posterFor(title, true) }.getOrNull() ?: poster
-        }
-        return url
-    }
+    // Affiche fournie si présente (Xtream/M3U donnent souvent une vraie jaquette),
+    // sinon on la cherche (Cinemeta) et on met en cache.
     if (!poster.isNullOrBlank()) return poster
+    val c = container()
     val url by produceState<String?>(initialValue = null, title) {
-        value = runCatching { c.channelRepo.posterFor(title, false) }.getOrNull()
+        value = runCatching { c.channelRepo.posterFor(title, series) }.getOrNull()
     }
     return url
 }

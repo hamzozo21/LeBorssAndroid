@@ -1,6 +1,6 @@
 {
-  "versionCode": 100,
-  "versionName": "2.4.20",
+  "versionCode": 101,
+  "versionName": "2.4.21",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Retour telecommande : revient a l Accueil (puis double appui pour quitter) au lieu de sortir direct ; affiche du film/serie affichee sur la fiche ; repli de decodeur active (recupere certains cas sans son/video)"
+  "changelog": "Nouveau logo LeBorss sans fond (transparent) dans l appli et au demarrage"
 }

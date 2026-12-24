@@ -1,6 +1,6 @@
 {
-  "versionCode": 88,
-  "versionName": "2.4.8",
+  "versionCode": 89,
+  "versionName": "2.4.9",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Films r\u00e9calcitrants : r\u00e9essai auto des extensions ; gestes lecteur ; pastille de mise \u00e0 jour"
+  "changelog": "Menu de gauche et cat\u00e9gories repliables (petit onglet pour r\u00e9afficher), logo \u00e9pingl\u00e9 en haut"
 }

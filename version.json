@@ -1,6 +1,6 @@
 {
-  "versionCode": 91,
-  "versionName": "2.4.11",
+  "versionCode": 92,
+  "versionName": "2.4.12",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Mise \u00e0 jour : point rouge (R\u00e9glages, \u00c0 propos) au lieu du popup auto ; installation corrig\u00e9e (autorisation sources inconnues)"
+  "changelog": "Lecteur : t\u00e9l\u00e9commande TV (OK/fl\u00e8ches) affiche les contr\u00f4les ; appui tactile sur t\u00e9l\u00e9phone"
 }

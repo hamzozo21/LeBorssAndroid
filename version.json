@@ -1,6 +1,6 @@
 {
-  "versionCode": 103,
-  "versionName": "2.4.23",
+  "versionCode": 104,
+  "versionName": "2.4.24",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Mode d affichage Sombre/Clair (bascule tout d un coup) ; theme clair enfin coherent (surfaces, bordures, textes) ; icone de l app sans fond (transparente) ; Continuer a regarder repare (plus de chaines live ni de films finis, reprise correcte)"
+  "changelog": "Nouveau logo net applique partout (logo, demarrage, icone, banniere TV) avec fond entierement transparent"
 }

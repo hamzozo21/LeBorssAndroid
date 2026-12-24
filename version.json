@@ -1,6 +1,6 @@
 {
-  "versionCode": 104,
-  "versionName": "2.4.24",
+  "versionCode": 105,
+  "versionName": "2.4.25",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Nouveau logo net applique partout (logo, demarrage, icone, banniere TV) avec fond entierement transparent"
+  "changelog": "Fluidite : plus d observateur base de donnees par affiche (defilement films/series beaucoup plus fluide) ; flou des fiches allege pour les box TV"
 }

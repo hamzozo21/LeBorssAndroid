@@ -1,6 +1,6 @@
 {
-  "versionCode": 101,
-  "versionName": "2.4.21",
+  "versionCode": 102,
+  "versionName": "2.4.22",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Nouveau logo LeBorss sans fond (transparent) dans l appli et au demarrage"
+  "changelog": "Nouveau logo en icone + banniere TV ; formats de flux DASH/RTSP/SmoothStreaming ajoutes ; +10s qui ne reste plus affiche ; selection toujours visible (y compris theme clair) ; chips de categories lisibles ; ligne mise a jour recadree"
 }

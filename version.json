@@ -1,6 +1,6 @@
 {
-  "versionCode": 92,
-  "versionName": "2.4.12",
+  "versionCode": 93,
+  "versionName": "2.4.13",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Lecteur : t\u00e9l\u00e9commande TV (OK/fl\u00e8ches) affiche les contr\u00f4les ; appui tactile sur t\u00e9l\u00e9phone"
+  "changelog": "Dialogue MAJ navigable \u00e0 la t\u00e9l\u00e9commande + install corrig\u00e9e ; option masquage auto des menus ; bouton Quitter ; menus ne disparaissent plus pendant la navigation"
 }

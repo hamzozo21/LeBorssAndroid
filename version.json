@@ -1,6 +1,6 @@
 {
-  "versionCode": 106,
-  "versionName": "2.4.26",
+  "versionCode": 107,
+  "versionName": "2.4.27",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Icone de l app plus nette : TV + anneau seul (sans texte), sur fond transparent. Le logo complet reste au demarrage et dans l app."
+  "changelog": "Selection refaite : contour net + leger fond, sans zoom, ne deborde plus nulle part (menu, listes, reglages) ; logo nettoye (plus de noir dans les lettres) ; affiche de fiche redimensionnee (plus coupee)"
 }

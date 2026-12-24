@@ -1,6 +1,6 @@
 {
-  "versionCode": 119,
-  "versionName": "2.4.39",
+  "versionCode": 120,
+  "versionName": "2.4.40",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Organiser les categories : pour les Chaines, touche ▾ sur une categorie pour ranger ses chaines (ex TF1, France 2) avec les fleches. L'ordre est garde dans la liste live."
+  "changelog": "Organiser : la fleche pour ranger les chaines est maintenant une double-fleche ambre (distincte des fleches haut/bas)."
 }

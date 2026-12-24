@@ -1,6 +1,6 @@
 {
-  "versionCode": 102,
-  "versionName": "2.4.22",
+  "versionCode": 103,
+  "versionName": "2.4.23",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Nouveau logo en icone + banniere TV ; formats de flux DASH/RTSP/SmoothStreaming ajoutes ; +10s qui ne reste plus affiche ; selection toujours visible (y compris theme clair) ; chips de categories lisibles ; ligne mise a jour recadree"
+  "changelog": "Mode d affichage Sombre/Clair (bascule tout d un coup) ; theme clair enfin coherent (surfaces, bordures, textes) ; icone de l app sans fond (transparente) ; Continuer a regarder repare (plus de chaines live ni de films finis, reprise correcte)"
 }

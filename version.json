@@ -1,6 +1,6 @@
 {
-  "versionCode": 107,
-  "versionName": "2.4.27",
+  "versionCode": 108,
+  "versionName": "2.4.28",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Selection refaite : contour net + leger fond, sans zoom, ne deborde plus nulle part (menu, listes, reglages) ; logo nettoye (plus de noir dans les lettres) ; affiche de fiche redimensionnee (plus coupee)"
+  "changelog": "Marge de securite TV (overscan) : le menu et les listes ne sont plus coupes au bord gauche. La video de fond reste plein ecran."
 }

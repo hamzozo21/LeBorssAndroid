@@ -1,6 +1,6 @@
 {
-  "versionCode": 97,
-  "versionName": "2.4.17",
+  "versionCode": 98,
+  "versionName": "2.4.18",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Choix de la couleur du texte (blanc / noir) dans Apparence"
+  "changelog": "Menus fixes par defaut ; couleurs claires (fond + theme + blanc) ; texte par defaut petit ; selection ne deborde plus ; icone harmonisee corrigee ; bouton Quitter dans le menu"
 }

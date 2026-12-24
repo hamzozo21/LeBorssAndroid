@@ -1,6 +1,6 @@
 {
-  "versionCode": 94,
-  "versionName": "2.4.14",
+  "versionCode": 95,
+  "versionName": "2.4.15",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Contr\u00f4les lecteur navigables \u00e0 la t\u00e9l\u00e9commande + boutons -10s/+10s (films & s\u00e9ries)"
+  "changelog": "Lecteur type VLC : vitesse x0.5-x2 et format d'image (Ajust\u00e9/Zoom/Remplir) ; d\u00e9tection des MAJ sans cache"
 }

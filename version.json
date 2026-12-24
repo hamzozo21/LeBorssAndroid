@@ -1,6 +1,6 @@
 {
-  "versionCode": 89,
-  "versionName": "2.4.9",
+  "versionCode": 90,
+  "versionName": "2.4.10",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Menu de gauche et cat\u00e9gories repliables (petit onglet pour r\u00e9afficher), logo \u00e9pingl\u00e9 en haut"
+  "changelog": "Les menus (gauche + cat\u00e9gories) se replient seuls apr\u00e8s 10 s ; onglet pour les r\u00e9afficher"
 }

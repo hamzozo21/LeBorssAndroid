@@ -1,6 +1,6 @@
 {
-  "versionCode": 111,
-  "versionName": "2.4.31",
+  "versionCode": 112,
+  "versionName": "2.4.32",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Icone de l app : la marque TV+anneau est reduite pour tenir entierement dans le cadre du launcher, plus rien n est coupe (rien supprime du logo)."
+  "changelog": "Logo du rail et icone : anneau complet, plus coupe en bas, avec une marge autour."
 }

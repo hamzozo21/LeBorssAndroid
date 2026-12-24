@@ -1,6 +1,6 @@
 {
-  "versionCode": 95,
-  "versionName": "2.4.15",
+  "versionCode": 96,
+  "versionName": "2.4.16",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Lecteur type VLC : vitesse x0.5-x2 et format d'image (Ajust\u00e9/Zoom/Remplir) ; d\u00e9tection des MAJ sans cache"
+  "changelog": "Installation des MAJ corrig\u00e9e ; lecteur VLC : verrouillage, minuteur de veille, mute, vitesse, format ; effet verre retir\u00e9"
 }

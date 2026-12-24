@@ -1,6 +1,6 @@
 {
-  "versionCode": 98,
-  "versionName": "2.4.18",
+  "versionCode": 99,
+  "versionName": "2.4.19",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Menus fixes par defaut ; couleurs claires (fond + theme + blanc) ; texte par defaut petit ; selection ne deborde plus ; icone harmonisee corrigee ; bouton Quitter dans le menu"
+  "changelog": "Favoris films + series (bouton Favori + appui long sur l affiche) ; etoile affichee seulement si favori ; avance/recul 10s au lecteur avec la barre ; ecran Licence plus clair (ecritures homogenes, plus de ligne inutile) ; menu Reglages (debordement corrige, icone Quitter)"
 }

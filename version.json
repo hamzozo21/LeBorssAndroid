@@ -1,6 +1,6 @@
 {
-  "versionCode": 108,
-  "versionName": "2.4.28",
+  "versionCode": 110,
+  "versionName": "2.4.30",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Marge de securite TV (overscan) : le menu et les listes ne sont plus coupes au bord gauche. La video de fond reste plein ecran."
+  "changelog": "Selection = pastille douce sans contour blanc ; rail colle a gauche ; logo du rail = marque TV+anneau (visible en clair comme sombre) ; bouton Plein ecran sans fond bleu ; bouton Chaines sans fond, harmonise avec les controles du lecteur"
 }

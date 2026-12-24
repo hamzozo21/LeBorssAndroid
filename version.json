@@ -1,6 +1,6 @@
 {
-  "versionCode": 86,
-  "versionName": "2.4.6",
+  "versionCode": 87,
+  "versionName": "2.4.7",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Contrôles lecteur auto-masqués, expiration ligne IPTV, corrections playlist"
+  "changelog": "Contrôles lecteur r\u00e9par\u00e9s (appui pour afficher), pastille de mise \u00e0 jour, expiration ligne IPTV"
 }

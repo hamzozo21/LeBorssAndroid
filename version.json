@@ -1,6 +1,6 @@
 {
-  "versionCode": 117,
-  "versionName": "2.4.37",
+  "versionCode": 118,
+  "versionName": "2.4.38",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Logo complet (TV+anneau + texte LeBorss) dans le rail, entier et centre, plus rien de coupe."
+  "changelog": "Accueil, Films et Series : quand on survole une affiche (telecommande), elle devient la grande presentation en haut ; un clic ouvre la fiche."
 }

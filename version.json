@@ -1,6 +1,6 @@
 {
-  "versionCode": 114,
-  "versionName": "2.4.34",
+  "versionCode": 115,
+  "versionName": "2.4.35",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Icone officielle du kit appliquee (logo complet sur fond noir) pour telephone, TV et tablette, plus banniere TV du kit."
+  "changelog": "Logo officiel du kit partout : logo du rail (marque TV+anneau nette), ecran de demarrage et logo dans l app, en plus de l icone."
 }

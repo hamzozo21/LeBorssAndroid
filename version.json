@@ -1,6 +1,6 @@
 {
-  "versionCode": 99,
-  "versionName": "2.4.19",
+  "versionCode": 100,
+  "versionName": "2.4.20",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Favoris films + series (bouton Favori + appui long sur l affiche) ; etoile affichee seulement si favori ; avance/recul 10s au lecteur avec la barre ; ecran Licence plus clair (ecritures homogenes, plus de ligne inutile) ; menu Reglages (debordement corrige, icone Quitter)"
+  "changelog": "Retour telecommande : revient a l Accueil (puis double appui pour quitter) au lieu de sortir direct ; affiche du film/serie affichee sur la fiche ; repli de decodeur active (recupere certains cas sans son/video)"
 }

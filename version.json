@@ -1,6 +1,6 @@
 {
-  "versionCode": 113,
-  "versionName": "2.4.33",
+  "versionCode": 114,
+  "versionName": "2.4.34",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Icone de l app avec un fond sombre degrade (telephone, TV, tablette) : la marque TV+anneau ressort bien, comme une vraie icone."
+  "changelog": "Icone officielle du kit appliquee (logo complet sur fond noir) pour telephone, TV et tablette, plus banniere TV du kit."
 }

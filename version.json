@@ -1,6 +1,6 @@
 {
-  "versionCode": 105,
-  "versionName": "2.4.25",
+  "versionCode": 106,
+  "versionName": "2.4.26",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Fluidite : plus d observateur base de donnees par affiche (defilement films/series beaucoup plus fluide) ; flou des fiches allege pour les box TV"
+  "changelog": "Icone de l app plus nette : TV + anneau seul (sans texte), sur fond transparent. Le logo complet reste au demarrage et dans l app."
 }

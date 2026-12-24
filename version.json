@@ -1,6 +1,6 @@
 {
-  "versionCode": 116,
-  "versionName": "2.4.36",
+  "versionCode": 117,
+  "versionName": "2.4.37",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Logo du rail entier (plus coupe a droite). Securite : l appli peut maintenant s authentifier (anonyme) pour lire la base ; compatible avec l existant."
+  "changelog": "Logo complet (TV+anneau + texte LeBorss) dans le rail, entier et centre, plus rien de coupe."
 }

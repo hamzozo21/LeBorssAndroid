@@ -1,6 +1,6 @@
 {
-  "versionCode": 115,
-  "versionName": "2.4.35",
+  "versionCode": 116,
+  "versionName": "2.4.36",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Logo officiel du kit partout : logo du rail (marque TV+anneau nette), ecran de demarrage et logo dans l app, en plus de l icone."
+  "changelog": "Logo du rail entier (plus coupe a droite). Securite : l appli peut maintenant s authentifier (anonyme) pour lire la base ; compatible avec l existant."
 }

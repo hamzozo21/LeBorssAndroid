@@ -1,6 +1,6 @@
 {
-  "versionCode": 120,
-  "versionName": "2.4.40",
+  "versionCode": 122,
+  "versionName": "2.4.42",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Organiser : la fleche pour ranger les chaines est maintenant une double-fleche ambre (distincte des fleches haut/bas)."
+  "changelog": "Son : decodeur FFmpeg integre (comme VLC). Les flux en audio AC3/E-AC3/MP2/DTS qui etaient muets ont maintenant du son."
 }

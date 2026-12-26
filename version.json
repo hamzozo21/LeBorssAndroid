@@ -1,6 +1,6 @@
 {
-  "versionCode": 124,
-  "versionName": "2.4.44",
+  "versionCode": 125,
+  "versionName": "2.4.45",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Accueil/Films/Series : affiches qui s'effacent en degrade sur les bords au defilement + fondu de la grande affiche au changement. Reglages : couleur de fond regroupee Foncees/Claires comme l'accent."
+  "changelog": "Page Licence harmonisee + textes plus clairs. Options branchees : proxy UDP, afficher les notes, confirmer la sortie."
 }

@@ -1,6 +1,6 @@
 {
-  "versionCode": 125,
-  "versionName": "2.4.45",
+  "versionCode": 127,
+  "versionName": "2.4.46",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Page Licence harmonisee + textes plus clairs. Options branchees : proxy UDP, afficher les notes, confirmer la sortie."
+  "changelog": "Accueil/Films/Series : grande affiche FIXE en haut, les affiches defilent dessous et s'effacent en degrade. Menu lateral : surlignage plus fin (fini le gros carre). Controle parental : PIN pour verrouiller les Reglages."
 }

@@ -1,6 +1,6 @@
 {
-  "versionCode": 130,
-  "versionName": "2.4.50",
+  "versionCode": 131,
+  "versionName": "2.4.51",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Branchement des options : decodeurs video/audio, passthrough/surround, AFR, touches telecommande (chaine +/-, FF/RW, fleches en replay), langue de l'app, ecran de depart, derniere chaine au demarrage, demarrage auto (boot), MaJ playlist au demarrage, lecteur externe, jours EPG + descriptions, MaJ auto, PiP accueil, fonctionnalites (recherche/VOD/rappels), dossier d'enregistrement."
+  "changelog": "Activation des dernieres options : demarrage au reveil de veille, statistiques anonymes (Firebase), canal beta-test."
 }

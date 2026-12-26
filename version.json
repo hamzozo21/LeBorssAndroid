@@ -1,6 +1,6 @@
 {
-  "versionCode": 129,
-  "versionName": "2.4.49",
+  "versionCode": 130,
+  "versionName": "2.4.50",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Accueil/Films/Series : hero plus compact sur telephone -> les affiches sont bien visibles."
+  "changelog": "Branchement des options : decodeurs video/audio, passthrough/surround, AFR, touches telecommande (chaine +/-, FF/RW, fleches en replay), langue de l'app, ecran de depart, derniere chaine au demarrage, demarrage auto (boot), MaJ playlist au demarrage, lecteur externe, jours EPG + descriptions, MaJ auto, PiP accueil, fonctionnalites (recherche/VOD/rappels), dossier d'enregistrement."
 }

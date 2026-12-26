@@ -1,6 +1,6 @@
 {
-  "versionCode": 122,
-  "versionName": "2.4.42",
+  "versionCode": 123,
+  "versionName": "2.4.43",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Son : decodeur FFmpeg integre (comme VLC). Les flux en audio AC3/E-AC3/MP2/DTS qui etaient muets ont maintenant du son."
+  "changelog": "Icone unique (logo arc-en-ciel) partout, y compris sur Android TV (banniere sur le lanceur). Reglages : couleurs du theme regroupees en Foncees / Claires avec pastille."
 }

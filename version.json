@@ -1,6 +1,6 @@
 {
-  "versionCode": 123,
-  "versionName": "2.4.43",
+  "versionCode": 124,
+  "versionName": "2.4.44",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Icone unique (logo arc-en-ciel) partout, y compris sur Android TV (banniere sur le lanceur). Reglages : couleurs du theme regroupees en Foncees / Claires avec pastille."
+  "changelog": "Accueil/Films/Series : affiches qui s'effacent en degrade sur les bords au defilement + fondu de la grande affiche au changement. Reglages : couleur de fond regroupee Foncees/Claires comme l'accent."
 }

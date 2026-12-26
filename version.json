@@ -1,6 +1,6 @@
 {
-  "versionCode": 128,
-  "versionName": "2.4.48",
+  "versionCode": 129,
+  "versionName": "2.4.49",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Controle parental complet (PIN Reglages + Listes + Adulte). Texte lisible sur toutes les couleurs d'accent (contraste auto)."
+  "changelog": "Accueil/Films/Series : hero plus compact sur telephone -> les affiches sont bien visibles."
 }

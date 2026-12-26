@@ -1,6 +1,6 @@
 {
-  "versionCode": 127,
-  "versionName": "2.4.47",
+  "versionCode": 128,
+  "versionName": "2.4.48",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "EPG automatique : mise a jour periodique (6/12/24h), au demarrage, et au changement de playlist. Branche selon tes reglages."
+  "changelog": "Controle parental complet (PIN Reglages + Listes + Adulte). Texte lisible sur toutes les couleurs d'accent (contraste auto)."
 }

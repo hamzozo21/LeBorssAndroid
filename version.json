@@ -1,6 +1,6 @@
 {
-  "versionCode": 131,
-  "versionName": "2.4.51",
+  "versionCode": 132,
+  "versionName": "2.4.52",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Activation des dernieres options : demarrage au reveil de veille, statistiques anonymes (Firebase), canal beta-test."
+  "changelog": "Correctif : l'app lit desormais le nouveau format multi-playlists de l'admin (tableau playlists). Resout 'aucune playlist associee' quand l'URL est dans le tableau et pas en champ plat."
 }

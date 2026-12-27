@@ -1,6 +1,6 @@
 {
-  "versionCode": 134,
-  "versionName": "2.4.54",
+  "versionCode": 135,
+  "versionName": "2.4.55",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Correctif son : FFmpeg decode le son par defaut (comme VLC) -> le son revient sur les TV sans decodeur AC3/E-AC3/DTS materiel. Reglage 'Decodeur du son' pour forcer le materiel si besoin."
+  "changelog": "Codecs facon TiviMate : son FFmpeg (AC3, E-AC3, DTS, TrueHD, MP2...) prioritaire + video materielle rapide avec FFmpeg en secours (MPEG-2, VC-1...). FFmpeg desormais actif aussi sur le DIRECT et le lecteur plein ecran -> le son revient partout."
 }

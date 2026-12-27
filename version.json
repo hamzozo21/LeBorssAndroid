@@ -1,6 +1,6 @@
 {
-  "versionCode": 136,
-  "versionName": "2.4.56",
+  "versionCode": 137,
+  "versionName": "2.4.57",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Correctif lecture : retour a la config decodeurs eprouvee (FFmpeg son prioritaire, comme la version ou le son marchait) sur tous les lecteurs. Corrige 'Flux indisponible'."
+  "changelog": "Films/Series : tri par categorie (Ajout recent, A-Z, Z-A, Annee recent->ancien, ancien->recent) facon TiviMate, memorise. Inclut le correctif lecture 2.4.56."
 }

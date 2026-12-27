@@ -1,6 +1,6 @@
 {
-  "versionCode": 135,
-  "versionName": "2.4.55",
+  "versionCode": 136,
+  "versionName": "2.4.56",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Codecs facon TiviMate : son FFmpeg (AC3, E-AC3, DTS, TrueHD, MP2...) prioritaire + video materielle rapide avec FFmpeg en secours (MPEG-2, VC-1...). FFmpeg desormais actif aussi sur le DIRECT et le lecteur plein ecran -> le son revient partout."
+  "changelog": "Correctif lecture : retour a la config decodeurs eprouvee (FFmpeg son prioritaire, comme la version ou le son marchait) sur tous les lecteurs. Corrige 'Flux indisponible'."
 }

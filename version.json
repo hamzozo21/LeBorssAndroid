@@ -1,6 +1,6 @@
 {
-  "versionCode": 138,
-  "versionName": "2.4.58",
+  "versionCode": 139,
+  "versionName": "2.4.59",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Lecture directe stabilisee : video en materiel (rapide) + FFmpeg en secours et pour le son (tous les codecs conserves : AC3, E-AC3, DTS, MPEG-2, VC-1...). Corrige les reconnexions/'flux indisponible' du direct."
+  "changelog": "Signature v1+v2+v3 : corrige 'Application non installee' au sideload (Downloader) sur certaines box Android TV. Meme cle que les mises a jour."
 }

@@ -1,6 +1,6 @@
 {
-  "versionCode": 133,
-  "versionName": "2.4.53",
+  "versionCode": 134,
+  "versionName": "2.4.54",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Performance : defilement beaucoup plus fluide sur Accueil/Films/Series (effet de degrade des bords sans rendu hors-ecran)."
+  "changelog": "Correctif son : FFmpeg decode le son par defaut (comme VLC) -> le son revient sur les TV sans decodeur AC3/E-AC3/DTS materiel. Reglage 'Decodeur du son' pour forcer le materiel si besoin."
 }

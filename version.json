@@ -1,6 +1,6 @@
 {
-  "versionCode": 132,
-  "versionName": "2.4.52",
+  "versionCode": 133,
+  "versionName": "2.4.53",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Correctif : l'app lit desormais le nouveau format multi-playlists de l'admin (tableau playlists). Resout 'aucune playlist associee' quand l'URL est dans le tableau et pas en champ plat."
+  "changelog": "Performance : defilement beaucoup plus fluide sur Accueil/Films/Series (effet de degrade des bords sans rendu hors-ecran)."
 }

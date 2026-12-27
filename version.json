@@ -1,6 +1,6 @@
 {
-  "versionCode": 137,
-  "versionName": "2.4.57",
+  "versionCode": 138,
+  "versionName": "2.4.58",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Films/Series : tri par categorie (Ajout recent, A-Z, Z-A, Annee recent->ancien, ancien->recent) facon TiviMate, memorise. Inclut le correctif lecture 2.4.56."
+  "changelog": "Lecture directe stabilisee : video en materiel (rapide) + FFmpeg en secours et pour le son (tous les codecs conserves : AC3, E-AC3, DTS, MPEG-2, VC-1...). Corrige les reconnexions/'flux indisponible' du direct."
 }

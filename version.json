@@ -1,6 +1,6 @@
 {
-  "versionCode": 141,
-  "versionName": "2.4.61",
+  "versionCode": 142,
+  "versionName": "2.4.62",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Tri par annee ameliore : l'annee vient des metadonnees Xtream (fiable), avec repli sur le titre. Rafraichir la playlist pour recuperer les annees exactes."
+  "changelog": "Annee affichee sur chaque affiche (film/serie) comme TiviMate -> le tri par annee devient visible. Rafraichir la playlist pour recuperer les annees exactes Xtream."
 }

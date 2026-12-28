@@ -1,6 +1,6 @@
 {
-  "versionCode": 144,
-  "versionName": "2.4.64",
+  "versionCode": 145,
+  "versionName": "2.4.65",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Tri en menu compact (comme avant) avec les options Defaut/Nom/Note/Ajout/Annee + Regrouper par categories. Prise en charge de PLUSIEURS playlists (chargees depuis l'admin) + bascule dans Reglages > Listes de lecture."
+  "changelog": "Playlists : reconstruction propre (fin des doublons) et la liste selectionnee charge bien son contenu. Bascule entre playlists dans Reglages > Listes de lecture."
 }

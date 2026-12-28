@@ -1,6 +1,6 @@
 {
-  "versionCode": 145,
-  "versionName": "2.4.65",
+  "versionCode": 146,
+  "versionName": "2.4.66",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Playlists : reconstruction propre (fin des doublons) et la liste selectionnee charge bien son contenu. Bascule entre playlists dans Reglages > Listes de lecture."
+  "changelog": "Date du fournisseur IPTV affichee selon la playlist ACTIVE (par playlist, plus la derniere chargee). Nom de la playlist active affiche."
 }

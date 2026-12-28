@@ -1,6 +1,6 @@
 {
-  "versionCode": 142,
-  "versionName": "2.4.62",
+  "versionCode": 143,
+  "versionName": "2.4.63",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Annee affichee sur chaque affiche (film/serie) comme TiviMate -> le tri par annee devient visible. Rafraichir la playlist pour recuperer les annees exactes Xtream."
+  "changelog": "Tri facon AtlasPro : dialogue Trier selon (Defaut, Nom A-Z/Z-A, Mieux notes, Recemment ajoute, Annee) + interrupteur Regrouper par categories. Badge annee conserve sur les affiches."
 }

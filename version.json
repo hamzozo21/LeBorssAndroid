@@ -1,6 +1,6 @@
 {
-  "versionCode": 140,
-  "versionName": "2.4.60",
+  "versionCode": 141,
+  "versionName": "2.4.61",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Ecran reste allume pendant la lecture (film, serie, direct) sur telephone/tablette. Defilement plus fluide (affiches plus legeres en memoire)."
+  "changelog": "Tri par annee ameliore : l'annee vient des metadonnees Xtream (fiable), avec repli sur le titre. Rafraichir la playlist pour recuperer les annees exactes."
 }

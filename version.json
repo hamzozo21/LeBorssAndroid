@@ -1,6 +1,6 @@
 {
-  "versionCode": 155,
-  "versionName": "2.4.75",
+  "versionCode": 156,
+  "versionName": "2.4.76",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Selection allegee PARTOUT : fini les pastilles pleines. Menus (nav gauche, Reglages, categories) = texte colore + petite barre, sans boite. Affiches = fin contour au focus. Puces en version legere."
+  "changelog": "Selection bien plus visible partout : element actif en couleur accent + gras + petite barre, les autres attenues en gris. Contour plus marque sur les vignettes."
 }

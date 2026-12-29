@@ -1,6 +1,6 @@
 {
-  "versionCode": 150,
-  "versionName": "2.4.70",
+  "versionCode": 151,
+  "versionName": "2.4.71",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Accueil : 'Top du jour' films + series (change chaque jour, base sur les mieux notes). Reglages : recharger chaque playlist separement (bouton rond) ou toutes d'un coup."
+  "changelog": "Telephone : accueil plus harmonieux. Le bandeau du haut est plus compact pour mieux voir les affiches. (TV inchangee, grand format conserve.)"
 }

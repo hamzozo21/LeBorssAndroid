@@ -1,6 +1,6 @@
 {
-  "versionCode": 156,
-  "versionName": "2.4.76",
+  "versionCode": 157,
+  "versionName": "2.4.77",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Selection bien plus visible partout : element actif en couleur accent + gras + petite barre, les autres attenues en gris. Contour plus marque sur les vignettes."
+  "changelog": "TV : bouton Recharger par liste enfin atteignable a la telecommande (va a droite sur la ligne). Rechargement M3U securise : ne vide plus la liste si le fournisseur echoue. Message d erreur clair si une liste ne se recharge pas."
 }

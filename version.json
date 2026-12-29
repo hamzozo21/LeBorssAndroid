@@ -1,6 +1,6 @@
 {
-  "versionCode": 157,
-  "versionName": "2.4.77",
+  "versionCode": 158,
+  "versionName": "2.4.78",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "TV : bouton Recharger par liste enfin atteignable a la telecommande (va a droite sur la ligne). Rechargement M3U securise : ne vide plus la liste si le fournisseur echoue. Message d erreur clair si une liste ne se recharge pas."
+  "changelog": "Ecran Licence : affiche TOUTES vos playlists (Digital, Atlas...) avec la validite du compte fournisseur de chacune, au lieu de la seule playlist active."
 }

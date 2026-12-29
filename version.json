@@ -1,6 +1,6 @@
 {
-  "versionCode": 160,
-  "versionName": "2.4.80",
+  "versionCode": 161,
+  "versionName": "2.4.81",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Accueil : le grand visuel du haut est maintenant le #1 de Top films du jour (au lieu d un titre au hasard). Il change donc chaque jour comme le classement."
+  "changelog": "CORRECTIF URGENT : la lecture (films, series, live) qui bouclait sur Reconnexion est reparee. Video en materiel (fluide) + son FFmpeg en secours, sans le decodeur audio qui cassait le flux."
 }

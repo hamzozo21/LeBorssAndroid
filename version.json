@@ -1,6 +1,6 @@
 {
-  "versionCode": 148,
-  "versionName": "2.4.68",
+  "versionCode": 149,
+  "versionName": "2.4.69",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Accueil : 'Top films/series de la semaine' change desormais chaque semaine (selection stable du lundi au dimanche) au lieu d'etre toujours identique."
+  "changelog": "Top de la semaine : vrai classement par note (films + series). Nouveau bouton Reglages : Recharger TOUTES les playlists d'un coup pour tout mettre a jour."
 }

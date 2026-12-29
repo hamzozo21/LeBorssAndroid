@@ -1,6 +1,6 @@
 {
-  "versionCode": 158,
-  "versionName": "2.4.78",
+  "versionCode": 159,
+  "versionName": "2.4.79",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Ecran Licence : affiche TOUTES vos playlists (Digital, Atlas...) avec la validite du compte fournisseur de chacune, au lieu de la seule playlist active."
+  "changelog": "Films/series : correction de la vitesse qui accelerait/ralentissait. La video est maintenant decodee en MATERIEL (fluide) et le son par FFmpeg (tous codecs). Reglage Decodeur du son > Logiciel si un fichier precis pose souci."
 }

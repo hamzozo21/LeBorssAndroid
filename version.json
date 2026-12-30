@@ -1,6 +1,6 @@
 {
-  "versionCode": 164,
-  "versionName": "2.4.84",
+  "versionCode": 165,
+  "versionName": "2.4.85",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Moins de coupures Reconnexion : delais reseau allonges a 30s (films, series, direct) pour tolerer les micro-coupures du fournisseur. Accueil : en remontant, la 1ere rangee s affiche entierement (plus masquee par le degrade)."
+  "changelog": "Accueil : en remontant, on revient bien tout en haut (le titre Continuer a regarder ne reste plus cache sous le degrade). Correspond a la photo 2."
 }

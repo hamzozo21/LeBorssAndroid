@@ -1,6 +1,6 @@
 {
-  "versionCode": 161,
-  "versionName": "2.4.81",
+  "versionCode": 162,
+  "versionName": "2.4.82",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "CORRECTIF URGENT : la lecture (films, series, live) qui bouclait sur Reconnexion est reparee. Video en materiel (fluide) + son FFmpeg en secours, sans le decodeur audio qui cassait le flux."
+  "changelog": "Categories decochees (Organiser les categories) : elles disparaissent maintenant PARTOUT sur l accueil (Top films du jour, Top series du jour, grand visuel), pas seulement dans Films/Series."
 }

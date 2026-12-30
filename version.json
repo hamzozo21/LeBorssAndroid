@@ -1,6 +1,6 @@
 {
-  "versionCode": 162,
-  "versionName": "2.4.82",
+  "versionCode": 163,
+  "versionName": "2.4.83",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Categories decochees (Organiser les categories) : elles disparaissent maintenant PARTOUT sur l accueil (Top films du jour, Top series du jour, grand visuel), pas seulement dans Films/Series."
+  "changelog": "Live : le bandeau de chaines en bas reste ouvert tant que tu defiles (le minuteur se rearme a chaque chaine survolee) et le delai est allonge. Plus le temps de choisir."
 }

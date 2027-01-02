@@ -1,6 +1,6 @@
 {
-  "versionCode": 168,
-  "versionName": "2.4.88",
+  "versionCode": 169,
+  "versionName": "2.4.89",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Ecran Licence : affiche maintenant le compte (serveur + identifiant) sous chaque playlist. Permet de voir si deux playlists pointent sur le meme compte Xtream."
+  "changelog": "Navigation telecommande plus fluide : le grand visuel du haut ne se recharge plus a chaque affiche survolee (il attend que le focus se pose). Moins de lag dans Accueil, Films et Series."
 }

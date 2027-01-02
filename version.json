@@ -1,6 +1,6 @@
 {
-  "versionCode": 165,
-  "versionName": "2.4.85",
+  "versionCode": 166,
+  "versionName": "2.4.86",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Accueil : en remontant, on revient bien tout en haut (le titre Continuer a regarder ne reste plus cache sous le degrade). Correspond a la photo 2."
+  "changelog": "Le son se coupe maintenant quand on quitte l application ou qu elle passe en arriere-plan (avant, le son continuait alors que l image avait disparu)."
 }

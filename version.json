@@ -1,6 +1,6 @@
 {
-  "versionCode": 171,
-  "versionName": "2.4.91",
+  "versionCode": 172,
+  "versionName": "2.4.92",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Ajouter/editer une playlist dans l admin ne casse plus les autres : le rechargement garde les listes qui marchent, ajoute seulement les nouvelles, et ne retire que celles supprimees. Fini le -tout disparait- quand une liste echoue."
+  "changelog": "Repli de port automatique : si le port d une playlist (ex. 8080) est bloque par ta box/reseau, l app reessaie tout seul sur le port par defaut (80) puis en HTTPS, et memorise celui qui marche. Fini les listes qui ne chargent que sur la 5G."
 }

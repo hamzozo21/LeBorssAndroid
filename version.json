@@ -1,6 +1,6 @@
 {
-  "versionCode": 167,
-  "versionName": "2.4.87",
+  "versionCode": 168,
+  "versionName": "2.4.88",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Liens M3U : ajout du User-Agent type VLC lors du chargement (beaucoup de fournisseurs refusaient la requete sans, d ou Aucune chaine trouvee). Les liens M3U directs marchent maintenant comme les Xtream."
+  "changelog": "Ecran Licence : affiche maintenant le compte (serveur + identifiant) sous chaque playlist. Permet de voir si deux playlists pointent sur le meme compte Xtream."
 }

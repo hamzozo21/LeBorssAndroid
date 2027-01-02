@@ -1,6 +1,6 @@
 {
-  "versionCode": 170,
-  "versionName": "2.4.90",
+  "versionCode": 171,
+  "versionName": "2.4.91",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Films/Series plus rapides a l ouverture : les listes sont mises en cache (plus recalculees a chaque image). Combine avec l anti-lag du grand visuel."
+  "changelog": "Ajouter/editer une playlist dans l admin ne casse plus les autres : le rechargement garde les listes qui marchent, ajoute seulement les nouvelles, et ne retire que celles supprimees. Fini le -tout disparait- quand une liste echoue."
 }

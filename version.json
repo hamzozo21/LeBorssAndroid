@@ -1,6 +1,6 @@
 {
-  "versionCode": 169,
-  "versionName": "2.4.89",
+  "versionCode": 170,
+  "versionName": "2.4.90",
   "apkUrl": "https://raw.githubusercontent.com/hamzozo21/LeBorssAndroid/apk-dist/LeBorss.apk",
-  "changelog": "Navigation telecommande plus fluide : le grand visuel du haut ne se recharge plus a chaque affiche survolee (il attend que le focus se pose). Moins de lag dans Accueil, Films et Series."
+  "changelog": "Films/Series plus rapides a l ouverture : les listes sont mises en cache (plus recalculees a chaque image). Combine avec l anti-lag du grand visuel."
 }
